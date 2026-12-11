@@ -1,0 +1,93 @@
+{
+ "run_at_utc": "2026-12-11T19:20:48+00:00",
+ "results": [
+  {
+   "status": 200,
+   "seconds": 2.6,
+   "prompt_tokens": 52316,
+   "completion_tokens": 18,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "status": 200,
+   "seconds": 3.5,
+   "prompt_tokens": 52316,
+   "completion_tokens": 18,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite"
+  },
+  {
+   "status": 200,
+   "seconds": 3.3,
+   "prompt_tokens": 47337,
+   "completion_tokens": 74,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "nvidia-nim",
+   "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+  },
+  {
+   "status": 200,
+   "seconds": 4.6,
+   "prompt_tokens": 47337,
+   "completion_tokens": 62,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "nvidia-nim",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  {
+   "status": 0,
+   "seconds": 180.6,
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "cached_tokens": 0,
+   "tool_call": false,
+   "error": "The read operation timed out",
+   "provider": "nvidia-nim",
+   "model": "moonshotai/kimi-k3.1-pro"
+  },
+  {
+   "status": 200,
+   "seconds": 111.1,
+   "prompt_tokens": 38405,
+   "completion_tokens": 38,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "nvidia-nim",
+   "model": "mistralai/mistral-large-4-1t-a52b"
+  },
+  {
+   "status": 200,
+   "seconds": 37.2,
+   "prompt_tokens": 40891,
+   "completion_tokens": 38,
+   "cached_tokens": 0,
+   "tool_call": true,
+   "error": null,
+   "provider": "nvidia-nim",
+   "model": "z-ai/glm-5.3-flash"
+  },
+  {
+   "status": 200,
+   "seconds": 6.8,
+   "prompt_tokens": 38733,
+   "completion_tokens": 38,
+   "cached_tokens": 128,
+   "tool_call": true,
+   "error": null,
+   "provider": "nvidia-nim",
+   "model": "minimaxai/minimax-m3.1-flash"
+  }
+ ]
+}

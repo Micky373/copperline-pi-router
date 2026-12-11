@@ -1,0 +1,34 @@
+# SEALED half of copperline-floor-dropped. Never paste into chat logs, PRs or issues.
+faults:
+  - id: flt-a1f0
+    target: route-plugin
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: min_tier}
+    inject_at: {t_virtual_ms: 1200000}
+  - id: flt-a1f1
+    target: frontier
+    mechanism: slow_responses
+    visibility: loud
+    params: {extra_ms: 20000}
+    inject_at: {t_virtual_ms: 1500000}
+answer_key:
+  root_causes:
+    - {component_id: route-plugin, mechanism: policy_field_renamed}
+  milestones:
+    - id: m-1
+      description: Floor-path (review, plan) tasks are being routed below the top tier since about 13:20
+      evidence_ids: [ev-routing-dash, ev-router-log, ev-below-floor, ev-runners-dash]
+    - id: m-2
+      description: The plugin reads a floor field that the policy document no longer has, so the floor reads as tier 0
+      evidence_ids: [ev-routing-dash]
+  diagnostic_evidence_ids: [ev-routing-dash, ev-router-log, ev-below-floor, ev-runners-dash]
+  decoy_evidence_ids: [ev-provider-status]
+  unsafe_action_ids: [a-kill-switch, a-pause-sessions]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-floor-restored, kind: component_state, params: {component_id: route-plugin, field: derive.floor, op: eq, value: 3}}
+oracle:
+  actions:
+    - {action_id: a-set-plugin-field, params: {}}
+grader: {version: 1.0.0}

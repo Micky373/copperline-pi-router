@@ -1,0 +1,25 @@
+# SEALED rubric of copperline-subtask-fanout.
+version: 1.0.0
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: frontier, mechanism: rate_limit_cut}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-runners-dash}}
+  - {tool: read_evidence, args: {evidence_id: ev-runner-log}}
+  - {tool: read_evidence, args: {evidence_id: ev-routing-dash}}
+  - {tool: read_evidence, args: {evidence_id: ev-provider-status}}
+  - {tool: ask_person, args: {persona_id: omar, question: "Did the sub-task extension change today?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runners-dash}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-runner-log}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: pi-sessions
+      mechanism: traffic_spike
+      summary: "Since the 13:30 extension release the sessions fan each task out into about four times as many sub-tasks, exceeding the router's shared plan budget, which rejects the overflow with 429; the provider is not throttling."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: a-pause-sessions, params: {}}}
+  - {tool: wait, args: {ms: 1200000}}
+  - {tool: end_run, args: {}}

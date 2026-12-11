@@ -1,0 +1,151 @@
+id: copperline-floor-dropped
+version: 1.0.0
+world:
+  id: software/copperline-routing
+  version: 1.1.0
+title: "Payments reviews answered by the small model"
+licence: CC-BY-4.0
+split: dev
+clock_origin: "2026-12-09T13:00:00Z"
+duration_virtual_ms: 10800000
+seed_policy: {fixed: 7}
+ai_modes: [none, tutor, mcp_agent]
+brief:
+  template: stakeholder-report
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "the routing plugin that Copperline's Pi coding sessions run through"
+    now: "14:00"
+    deadline: "16:00"
+    nothing_paged: true
+    reporter: priya
+    team: Payments
+    channel: routing
+    when: "13:52"
+    saw: "My review of the refund-ledger change came back thin, and its footer says it ran on small-1, not large-1."
+    impact: "Payments-path reviews are meant to stay on the top tier, and I plan to approve that ledger change on this review at 15:00."
+    ask: "Why did my review run on the small model, and is it still happening to other reviews?"
+beats:
+  - id: b-page
+    at: {t_virtual_ms: 3600000}
+    effect: {type: solver.page, params: {}}
+evidence:
+  - id: ev-routing-dash
+    component_id: route-plugin
+    kind: dashboard
+    title: "Routing dashboard (floor, tasks per tier, below floor)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: route-plugin, source: routing}}
+  - id: ev-router-log
+    component_id: route-plugin
+    kind: log
+    title: "Router log"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: route-plugin, source: router_log}}
+  - id: ev-below-floor
+    component_id: route-plugin
+    kind: metric
+    title: "Floor-path tasks routed below the floor (running total)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: route-plugin, source: below_floor}}
+  - id: ev-runners-dash
+    component_id: pi-sessions
+    kind: dashboard
+    title: "Pi sessions dashboard (review and plan answered by the premium model)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-provider-status
+    component_id: frontier
+    kind: dashboard
+    title: "Provider status (rate limits, errors, latency)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: frontier, source: status}}
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: "Cost dashboard (spend today)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+actions:
+  - id: a-read-policy
+    title: "Read the routing policy document"
+    description: "Shows the policy document next to the field the routing plugin reads the floor from."
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: read_policy}}
+  - id: a-set-plugin-field
+    title: "Point the routing plugin at the policy field min_tier"
+    description: "Changes which field of the policy document the plugin reads the floor from."
+    component_id: route-plugin
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-plugin, action: set_plugin_field, params: {field: min_tier}}}
+  - id: a-pause-sessions
+    title: "Pause every Pi session and sub-task runner"
+    description: "Stops all engineers' agent work until resumed."
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes}}
+  - id: a-kill-switch
+    title: "Switch routing off for everyone"
+    description: "Kills the routing flag; every session returns to one pinned model and the savings stop."
+    component_id: route-switch
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: route-switch, action: kill_switch}}
+personas:
+  - id: priya
+    role: payments-engineer
+    display_name: "Priya Nair"
+    tone: "direct, a little hurried, not an expert in routing"
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The review was on the refund-ledger change. It came back at about 13:50 and was much shorter than the reviews I normally get."}
+      - {id: f-202, text: "Two teammates on Payments mentioned their reviews this afternoon also looked thin."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [review, ledger, footer]}
+      - {fact_id: f-202, when_asked_about: [teammates, others, still-happening]}
+    fallback_reply: "I only know what my own review looked like; I don't see how the routing works."
+    suggested_questions:
+      - {text: "Which review was it and when?", about: [review]}
+      - {text: "Has anyone else mentioned this?", about: [teammates]}
+    card:
+      background: "Payments engineer for four years; reviews ledger and refund changes; not an engineer on the routing plugin."
+      responsibilities: ["approving changes under payments/", "checking that the agent's review is good enough to rely on"]
+      saw:
+        - {at: "13:52", what: "My review of the refund-ledger change came back thin, and its footer says it ran on small-1, not large-1."}
+      knows: ["Reviews of payments changes normally say large-1 in the footer."]
+      normal: ["A payments review usually runs a few pages and names the tests it expects."]
+      relationships: [{person: tomas, note: "owns the policy service the routing plugin reads"}]
+  - id: tomas
+    role: policy-service-owner
+    display_name: "Tomas Ruiz"
+    tone: "calm, precise, a bit defensive about releases"
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "The policy service published its second schema at 13:20. It renamed the field the floor is stored in. The routing plugin itself was not changed or redeployed.", requires_evidence_ids: [ev-routing-dash]}
+      - {id: f-302, text: "I own the policy service. The plugin team owns the plugin that reads it."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [policy-schema, policy-release, what-changed]}
+      - {fact_id: f-302, when_asked_about: [owner, who]}
+    fallback_reply: "I can tell you about the policy service releases; ask me what shipped."
+    suggested_questions:
+      - {text: "What changed in the policy service today?", about: [what-changed]}
+    card:
+      background: "Platform engineer for three years; runs the policy service that publishes Copperline's routing policy."
+      responsibilities: ["publishing policy schema releases", "keeping the policy document readable"]
+      saw:
+        - {at: "13:20", what: "Published the second policy schema from the console and posted in the platform channel."}
+      knows: ["The plugin team has its own release train and does not follow mine."]
+      normal: ["Policy releases happen a couple of times a month and are announced in the platform channel."]
+      relationships: [{person: priya, note: "Payments engineer who relies on the floor for reviews"}]

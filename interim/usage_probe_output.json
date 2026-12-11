@@ -1,0 +1,66 @@
+{
+ "run_at_utc": "2026-12-10T14:03:06+00:00",
+ "providers": {
+  "gemini": {
+   "cached_field_to_look_at": "cachedContentTokenCount",
+   "calls": [
+    {
+     "promptTokenCount": 2111,
+     "candidatesTokenCount": 1,
+     "totalTokenCount": 2112,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 2111
+      }
+     ],
+     "serviceTier": "standard"
+    },
+    {
+     "promptTokenCount": 2111,
+     "candidatesTokenCount": 1,
+     "totalTokenCount": 2112,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 2111
+      }
+     ],
+     "serviceTier": "standard"
+    }
+   ]
+  },
+  "groq": {
+   "cached_field_to_look_at": "prompt_tokens_details.cached_tokens",
+   "calls": [
+    {
+     "queue_time": 0.04782184,
+     "prompt_tokens": 2181,
+     "prompt_time": 0.145679389,
+     "completion_tokens": 16,
+     "completion_time": 0.017277192,
+     "total_tokens": 2197,
+     "total_time": 0.162956581,
+     "completion_tokens_details": {
+      "reasoning_tokens": 6
+     }
+    },
+    {
+     "queue_time": 0.047539881,
+     "prompt_tokens": 2181,
+     "prompt_time": 0.015539387,
+     "completion_tokens": 20,
+     "completion_time": 0.023283755,
+     "total_tokens": 2201,
+     "total_time": 0.038823142,
+     "prompt_tokens_details": {
+      "cached_tokens": 2048
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 18
+     }
+    }
+   ]
+  }
+ }
+}

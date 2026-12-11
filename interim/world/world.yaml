@@ -1,0 +1,89 @@
+id: software/copperline-routing
+version: 1.1.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline is a Toronto payments company. Its 220 engineers run the Pi coding agent on most of
+  their work. Every session used to be pinned to one frontier model. The tooling team now runs a
+  readable model router inside Pi: a policy file, a decision engine, per-call and per-sub-task
+  routing, decision records, a cost dashboard, and a switch that pins Pi back to one model.
+
+  This world is the healthy platform those people operate. It holds no fault.
+
+  Path of a request: Pi sessions and sub-tasks (`pi-sessions`) -> the routing plugin (`route-plugin`:
+  policy floors for review, plan, payments and auth paths, fallbacks, a shared plan budget) -> the
+  model provider (`frontier`: three tiers, prices, prompt cache) -> the cost dashboard
+  (`cost-meter`). Decision records go to `decision-db` and the audit log (`decision-traces`).
+  `route-switch` is the routing kill switch. `harbor-eval` is the nightly Harbor SWE-rebench job.
+
+  Owners: ai-platform owns `pi-sessions`, `route-plugin`, `decision-db` and `decision-traces`;
+  platform owns `route-switch`; the provider is an external vendor reached with the shared team key.
+
+  A healthy day: about 80% of each prompt is a repeated prefix the provider serves from its cache,
+  review and plan work stays on the top tier, the shared key stays under its 36 requests a minute
+  plan, and spend sits well under the daily budget.
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi coding sessions
+    props: {cached_share_bp: 8000, floor_share_bp: 3000, input_tokens: 8000, output_tokens: 600, processes: 8, retry_copies: 0, tasks_per_min: 4}
+    layout: {col: 0, row: 0}
+  - id: route-plugin
+    use: software/model-router@1.0.0
+    title: Routed Harness plugin
+    props:
+      budget_scope: shared
+      default_tier: 1
+      economy_model: small-1
+      fallback_respects_floor: true
+      floor_paths: [review, plan, payments, auth]
+      floor_tier: 3
+      max_fallbacks: 1
+      plan_rpm: 36
+      policy_field: floor
+      premium_model: large-1
+      processes: 4
+      standard_model: medium-1
+    layout: {col: 1, row: 0}
+  - id: frontier
+    use: software/llm-provider@1.0.0
+    title: Frontier model provider
+    props: {api_version: v1, base_latency_ms: 400, cached_price_bp: 500, economy_model: small-1, economy_price: 25, ms_per_output_token: 15, output_price_multiple: 5, premium_model: large-1, premium_price: 300, rpm_per_key: 120, standard_model: medium-1, standard_price: 80, tpm_per_key: 400000}
+    layout: {col: 2, row: 0}
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Agent cost dashboard
+    props: {cached_field: cached_tokens, cached_price_bp: 500, daily_budget_minor: 20000, output_price_multiple: 5}
+    layout: {col: 2, row: 1}
+  - id: harbor-eval
+    use: software/cron-scheduler@1.0.0
+    title: Harbor eval job
+    props: {grace_min: 10, job: harbor-swe-rebench, job_duration_min: 30, job_every_min: 1440, offset_min: 120}
+    layout: {col: 3, row: 0}
+  - id: prompt-cache
+    use: software/kv-cache@1.0.0
+    title: Prompt-prefix cache
+    props: {base_hit_bp: 8000, keys: 500000, memory_mb: 8192, reads_per_min: 20000, ttl_min: 5, working_set_mb: 6000, writes_per_min: 800}
+    layout: {col: 1, row: 1}
+  - id: decision-db
+    use: software/relational-db@1.0.0
+    title: Decision records
+    props: {disk_gb: 200, growth_mb_per_min: 2, max_connections: 100, queries_per_min: 2000, query_ms: 15, used_gb: 40, write_share_bp: 4000}
+    layout: {col: 0, row: 1}
+  - id: route-switch
+    use: software/feature-flag-service@1.0.0
+    title: Routing kill switch
+    props: {cache_refresh: true, cache_ttl_min: 5, flag: route-enabled, inverted: false, ramp_every_min: 60, ramp_step_bp: 1000, target_bp: 10000}
+    layout: {col: 3, row: 1}
+  - id: decision-traces
+    use: builtin/audit_log@1
+    title: Decision traces and audit log
+    props: {team: ai-platform, label: traces, stat: one JSONL record per routing decision}
+    layout: {col: 0, row: 2}
+connectors:
+  - {id: provider-to-meter, from: frontier.usage_out, to: cost-meter.usage_in, kind: stream}
+  - {id: provider-to-router, from: frontier.responses_out, to: route-plugin.responses_in, kind: query}
+  - {id: sessions-to-router, from: pi-sessions.tasks_out, to: route-plugin.tasks_in, kind: query}
+  - {id: cache-to-records, from: prompt-cache.backend_out, to: decision-db.queries_in, kind: query}
+  - {id: router-to-provider, from: route-plugin.requests_out, to: frontier.requests_in, kind: query}
+  - {id: router-to-sessions, from: route-plugin.results_out, to: pi-sessions.results_in, kind: query}

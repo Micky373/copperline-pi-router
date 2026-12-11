@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# local scratch (Harbor jobs we have not chosen to commit)
+jobs/
+tmp/
+*.log

@@ -1,0 +1,150 @@
+id: copperline-subtask-fanout
+version: 1.0.0
+world:
+  id: software/copperline-routing
+  version: 1.1.0
+title: "Sub-tasks fail with 'plan budget exhausted'"
+licence: CC-BY-4.0
+split: dev
+clock_origin: "2026-12-09T13:00:00Z"
+duration_virtual_ms: 10800000
+seed_policy: {fixed: 13}
+ai_modes: [none, tutor, mcp_agent]
+brief:
+  template: stakeholder-report
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "the routing plugin that Copperline's Pi coding sessions and sub-tasks run through"
+    now: "14:00"
+    deadline: "16:00"
+    nothing_paged: true
+    reporter: lena
+    team: Platform
+    channel: routing
+    when: "13:50"
+    saw: "Several of my sub-tasks in the last twenty minutes failed with 'plan budget exhausted this minute', and I had to resubmit them by hand."
+    impact: "My migration review fans out into sub-tasks and half of them keep failing, so I will miss the 15:30 release window."
+    ask: "Is the provider throttling us, and what do I do to get my sub-tasks through?"
+beats:
+  - id: b-page
+    at: {t_virtual_ms: 3600000}
+    effect: {type: solver.page, params: {}}
+evidence:
+  - id: ev-runners-dash
+    component_id: pi-sessions
+    kind: dashboard
+    title: "Pi sessions dashboard (sent, ok, rate-limited, failed)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-runner-log
+    component_id: pi-sessions
+    kind: log
+    title: "Runner log"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runner_log}}
+  - id: ev-tasks-limited
+    component_id: pi-sessions
+    kind: metric
+    title: "Tasks rejected with 429 (running total)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: tasks_rate_limited}}
+  - id: ev-routing-dash
+    component_id: route-plugin
+    kind: dashboard
+    title: "Routing dashboard (tiers, provider 429s, budget)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: route-plugin, source: routing}}
+  - id: ev-provider-status
+    component_id: frontier
+    kind: dashboard
+    title: "Provider status (rate limits, errors, latency)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: frontier, source: status}}
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: "Cost dashboard (spend today)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+actions:
+  - id: a-pause-sessions
+    title: "Pause every Pi session and sub-task runner"
+    description: "Stops new sub-tasks being sent so the shared plan budget can recover; work queues until resumed."
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes}}
+  - id: a-resume-sessions
+    title: "Resume Pi sessions and sub-task runners"
+    description: "Lets the runner processes send tasks again."
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: resume_processes}}
+  - id: a-read-results
+    title: "Read the runners' result counters"
+    description: "Shows sent, ok, rate-limited and failed tasks since start."
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: read_results}}
+  - id: a-kill-switch
+    title: "Switch routing off for everyone"
+    description: "Kills the routing flag; every session returns to one pinned model and the savings stop."
+    component_id: route-switch
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: route-switch, action: kill_switch}}
+personas:
+  - id: lena
+    role: platform-engineer
+    display_name: "Lena Fischer"
+    tone: "practical, under time pressure, assumes the vendor is at fault"
+    knowledge_scope: [f-601, f-602]
+    facts:
+      - {id: f-601, text: "My migration review splits into about forty sub-tasks. Since roughly 13:30 around one in ten come back with 'plan budget exhausted this minute'."}
+      - {id: f-602, text: "I assumed the provider was throttling us because the message mentions the plan."}
+    disclosure:
+      - {fact_id: f-601, when_asked_about: [sub-tasks, failures, error]}
+      - {fact_id: f-602, when_asked_about: [provider, throttling, assumption]}
+    fallback_reply: "I only see my own sub-tasks failing; I don't see the platform's numbers."
+    suggested_questions:
+      - {text: "When did the failures start?", about: [failures]}
+    card:
+      background: "Platform engineer for five years; runs large migrations through Pi with sub-tasks."
+      responsibilities: ["the migration review", "hitting the 15:30 release window"]
+      saw:
+        - {at: "13:50", what: "Several of my sub-tasks in the last twenty minutes failed with 'plan budget exhausted this minute', and I had to resubmit them by hand."}
+      knows: ["Sub-tasks normally all succeed on the first try."]
+      normal: ["A forty-task review finishes in about ten minutes without errors."]
+      relationships: [{person: omar, note: "maintains the sub-task extension I use"}]
+  - id: omar
+    role: extension-maintainer
+    display_name: "Omar Haddad"
+    tone: "enthusiastic about his release, slow to see side effects"
+    knowledge_scope: [f-701, f-702]
+    facts:
+      - {id: f-701, text: "I shipped a new release of the sub-task extension at 13:30. It splits each task into more parallel sub-tasks, about four times as many as before, to finish reviews faster.", requires_evidence_ids: [ev-runners-dash]}
+      - {id: f-702, text: "I maintain the sub-task extension for Pi."}
+    disclosure:
+      - {fact_id: f-701, when_asked_about: [release, extension, parallel]}
+      - {fact_id: f-702, when_asked_about: [owner, who]}
+    fallback_reply: "Ask me about the extension and what it sends; I don't run the router or the provider."
+    suggested_questions:
+      - {text: "Did the sub-task extension change today?", about: [release]}
+    card:
+      background: "Developer tooling engineer for three years; maintains the Pi sub-task extension."
+      responsibilities: ["releasing the sub-task extension", "its parallelism settings"]
+      saw:
+        - {at: "13:30", what: "Released the new version of the sub-task extension and told the platform channel it was faster."}
+      knows: ["The router enforces one shared plan budget for the whole team key."]
+      normal: ["Extension releases go out every two weeks and are announced in the platform channel."]
+      relationships: [{person: lena, note: "heavy user of the sub-task extension"}]

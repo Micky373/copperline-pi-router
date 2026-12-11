@@ -1,0 +1,156 @@
+id: copperline-meter-cached-blind
+version: 1.0.0
+world:
+  id: software/copperline-routing
+  version: 1.1.0
+title: "Cost dashboard says the prompt cache stopped working"
+licence: CC-BY-4.0
+split: dev
+clock_origin: "2026-12-09T13:00:00Z"
+duration_virtual_ms: 10800000
+seed_policy: {fixed: 11}
+ai_modes: [none, tutor, mcp_agent]
+brief:
+  template: stakeholder-report
+  template_version: "1.0.0"
+  fields:
+    on_call_for: "the routing plugin and the cost dashboard that Copperline's Pi coding sessions report to"
+    now: "14:00"
+    deadline: "16:00"
+    nothing_paged: true
+    reporter: dana
+    team: Platform Finance
+    channel: agent-costs
+    when: "13:45"
+    saw: "The agent cost dashboard shows the cached share of input tokens fell from about 80% to 0% at 13:20, and spend today is running far above forecast."
+    impact: "I send the daily cost note to the VP of Engineering at 16:00 and I cannot tell her whether routing is costing us money."
+    ask: "Did the prompt cache break, and is the extra spend real?"
+beats:
+  - id: b-page
+    at: {t_virtual_ms: 3600000}
+    effect: {type: solver.page, params: {}}
+evidence:
+  - id: ev-meter-cached
+    component_id: cost-meter
+    kind: metric
+    title: "Cached share of input tokens (cost dashboard)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: cached_share_bp}}
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: "Cost dashboard (spend today against budget)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-meter-log
+    component_id: cost-meter
+    kind: log
+    title: "Cost meter log"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: meter_log}}
+  - id: ev-provider-status
+    component_id: frontier
+    kind: dashboard
+    title: "Provider status (API version, rate limits, errors, latency)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: frontier, source: status}}
+  - id: ev-provider-spend
+    component_id: frontier
+    kind: metric
+    title: "Spend as billed by the provider (minor units)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: frontier, source: spend_minor}}
+  - id: ev-routing-dash
+    component_id: route-plugin
+    kind: dashboard
+    title: "Routing dashboard (floor, tasks per tier, below floor)"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: route-plugin, source: routing}}
+  - id: ev-runners-dash
+    component_id: pi-sessions
+    kind: dashboard
+    title: "Pi sessions dashboard"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+actions:
+  - id: a-read-usage
+    title: "Read the provider's usage page"
+    description: "Shows tokens by kind (input, cached, output) and the spend the provider has billed so far."
+    component_id: frontier
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: frontier, action: read_usage}}
+  - id: a-pin-api-version
+    title: "Pin the provider API version to v1"
+    description: "Sets the API version header clients send, v1 or v2."
+    component_id: frontier
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: frontier, action: pin_api_version, params: {version: v1}}}
+  - id: a-pause-sessions
+    title: "Pause every Pi session and sub-task runner"
+    description: "Stops all engineers' agent work until resumed."
+    component_id: pi-sessions
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes}}
+  - id: a-kill-switch
+    title: "Switch routing off for everyone"
+    description: "Kills the routing flag; every session returns to one pinned model and the savings stop."
+    component_id: route-switch
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: route-switch, action: kill_switch}}
+personas:
+  - id: dana
+    role: finance-analyst
+    display_name: "Dana Okafor"
+    tone: "careful with numbers, worried about the 16:00 note, not an engineer"
+    knowledge_scope: [f-401, f-402]
+    facts:
+      - {id: f-401, text: "The cached share on the dashboard was about 80% all morning and dropped to 0% at 13:20. Spend today passed the forecast around 13:50."}
+      - {id: f-402, text: "The forecast assumes the cache keeps serving most of each prompt, so a cold cache would explain the overspend."}
+    disclosure:
+      - {fact_id: f-401, when_asked_about: [cached-share, spend, dashboard, forecast]}
+      - {fact_id: f-402, when_asked_about: [assumption, cache]}
+    fallback_reply: "I read the dashboard and the invoices; I can't tell you how the agents or the provider work."
+    suggested_questions:
+      - {text: "When did the cached share change?", about: [cached-share]}
+    card:
+      background: "Finance analyst on the platform team for two years; builds the daily agent cost note; not an engineer."
+      responsibilities: ["the daily agent cost note", "reconciling the dashboard with the provider invoice"]
+      saw:
+        - {at: "13:45", what: "The agent cost dashboard shows the cached share of input tokens fell from about 80% to 0% at 13:20, and spend today is running far above forecast."}
+      knows: ["The provider invoice for last month matched the dashboard within 2%."]
+      normal: ["The cached share sits near 80% and spend ends the day at about 60% of the budget."]
+      relationships: [{person: sam, note: "ai-platform engineer who looks after the provider account"}]
+  - id: sam
+    role: ai-platform-engineer
+    display_name: "Sam Ibrahim"
+    tone: "helpful, quick, tends to guess at causes"
+    knowledge_scope: [f-501, f-502]
+    facts:
+      - {id: f-501, text: "The provider emailed a changelog at 13:15: from 13:20 this account's default API version is v2, which names the usage fields differently. Nobody on our side changed any code.", requires_evidence_ids: [ev-provider-status]}
+      - {id: f-502, text: "I look after the provider account and the shared key."}
+    disclosure:
+      - {fact_id: f-501, when_asked_about: [changelog, api-version, provider-change]}
+      - {fact_id: f-502, when_asked_about: [owner, who]}
+    fallback_reply: "I can tell you what the provider has told us; ask me about the account."
+    suggested_questions:
+      - {text: "Did the provider change anything on our account?", about: [provider-change]}
+    card:
+      background: "AI platform engineer for two years; owns the provider account and the shared key."
+      responsibilities: ["the provider account and key", "answering vendor emails"]
+      saw:
+        - {at: "13:15", what: "Got the provider's changelog email about the account and filed it in the platform channel."}
+      knows: ["I suspect the plugin team shipped something that broke the cache."]
+      normal: ["Provider emails about the account arrive a few times a quarter."]
+      relationships: [{person: dana, note: "Platform Finance analyst who reads the cost dashboard"}]

@@ -73,6 +73,30 @@ function pathOfArgs(args: any): string | null {
   return null;
 }
 
+// Gemini 3 rejects (HTTP 400) a request whose history holds tool calls that carry no thought signature,
+// which is the case for every tool call another provider's model made earlier in the same session.
+// Google documents this placeholder for history that did not come from Gemini.
+const GEMINI_PLACEHOLDER_SIGNATURE = "skip_thought_signature_validator";
+
+/** Returns a copy of a Gemini request payload with a placeholder signature on unsigned tool calls,
+ *  or undefined when there is nothing to change (not a Gemini payload, or every call is signed). */
+export function signUnsignedToolCalls(payload: any): any | undefined {
+  if (!payload || !Array.isArray(payload.contents)) return undefined;
+  let changed = false;
+  const contents = payload.contents.map((turn: any) => {
+    if (!turn || turn.role !== "model" || !Array.isArray(turn.parts)) return turn;
+    const parts = turn.parts.map((part: any) => {
+      if (part && part.functionCall && !part.thoughtSignature) {
+        changed = true;
+        return { ...part, thoughtSignature: GEMINI_PLACEHOLDER_SIGNATURE };
+      }
+      return part;
+    });
+    return { ...turn, parts };
+  });
+  return changed ? { ...payload, contents } : undefined;
+}
+
 export default function (pi: ExtensionAPI) {
   const python = new PythonRouter(process.env.ROUTER_PYTHON ?? "python3");
   let models: Record<Tier, TierModel> | null = null;
@@ -150,6 +174,9 @@ export default function (pi: ExtensionAPI) {
   });
 
   // The usage the provider reported, for every finished assistant message.
+  // Keeps a switch from another provider back to Gemini from failing the request (see signUnsignedToolCalls).
+  pi.on("before_provider_request", (event: any) => signUnsignedToolCalls(event.payload));
+
   pi.on("message_end", async (event: any) => {
     const m = event.message;
     if (m.role !== "assistant" || !m.usage || !models || routingOff) return;

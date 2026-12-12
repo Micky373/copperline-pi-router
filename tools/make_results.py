@@ -144,9 +144,6 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
                 if ts and prev_ts:
                     gaps.append((ts - prev_ts).total_seconds())
             prev_ts = ts or prev_ts
-    out["calls"] = calls
-    out["n_calls"] = len(calls)
-    out["median_call_gap_seconds"] = statistics.median(gaps) if gaps else None
     out["trace_decisions"] = None
     out["switches"] = None
     trace = run_dir / "trace.jsonl"
@@ -154,12 +151,22 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
         records = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
         out["trace_decisions"] = len(records)
         out["switches"] = sum(1 for r in records if r["decision"]["switched"])
+        # Harbor labels every step of a routed run with the virtual model's name, so it cannot say which
+        # model answered. The trace records the answering tier per call: price a routed run from it.
+        traced = [r["usage"] for r in records if r.get("usage")]
+        calls = [{"model": u["model"], "tier": u["tier"],
+                  "prompt": u["uncached_input_tokens"] + u["cached_input_tokens"],
+                  "cached": u["cached_input_tokens"], "output": u["output_tokens"]}
+                 for u in traced if u["uncached_input_tokens"] + u["cached_input_tokens"] > 0]
+    out["calls"] = calls
+    out["n_calls"] = len(calls)
+    out["median_call_gap_seconds"] = statistics.median(gaps) if gaps else None
     if policy is not None:
         est = Estimator(policy)
         unc = cac = outp = 0.0
         prompt_total = cached_total = 0
         for call in calls:
-            tier = tier_of(call["model"], policy)
+            tier = call.get("tier") or tier_of(call["model"], policy)
             uncached = call["prompt"] - call["cached"]
             m = policy.models[tier]
             unc += uncached * m.input / 1e6
@@ -259,8 +266,9 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
 
     lines += ["", "## How these were computed", "",
               "- Passed means the Harbor verifier gave reward 1.0 and the trial had no exception.",
-              "- Tokens come from each run's `trajectory.json` (one entry per model call); the model that",
-              "  answered each call is priced at its own tier's price.",
+              "- Tokens come from each run's `trajectory.json` (one entry per model call). For a routed run Harbor",
+              "  cannot say which model answered, so the router's `trace.jsonl` supplies the tier of each call.",
+              "  Each call is priced at its own tier's price.",
               "- Seconds between calls are gaps between step timestamps, so they include tool execution time.",
               "- Single run per task and configuration; see KNOWN_GAPS.md.", ""]
     return "\n".join(lines)

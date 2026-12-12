@@ -82,6 +82,28 @@ class LoadRunTests(unittest.TestCase):
                 mr.load_run(Path(tmp), POLICY)
 
 
+class RoutedRunTests(unittest.TestCase):
+    def test_routed_run_is_priced_from_the_trace_because_harbor_names_every_step_the_virtual_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            write_run(folder, "t", 1.0)
+            traj = json.loads((folder / "trajectory.json").read_text())
+            for step in traj["steps"]:
+                if step["source"] == "agent":
+                    step["model_name"] = "copperline/router"
+            (folder / "trajectory.json").write_text(json.dumps(traj))
+            usage = lambda tier, model, unc, cac, out: {"tier": tier, "model": model, "uncached_input_tokens": unc,
+                                                        "cached_input_tokens": cac, "output_tokens": out}
+            recs = [{"decision": {"switched": False}, "usage": usage("strong", "gemini-3.5-flash-lite", 600, 400, 100)},
+                    {"decision": {"switched": True}, "usage": usage("cheap", "nvidia/nemotron-3.5-lightning-30b-a3b", 2000, 0, 500)},
+                    {"decision": {"switched": False}, "usage": usage("strong", "gemini-3.5-flash-lite", 0, 0, 0)}]
+            (folder / "trace.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+            run = mr.load_run(folder, POLICY)
+        self.assertEqual(run["n_calls"], 2)                       # the empty call is not counted
+        self.assertEqual(run["switches"], 1)
+        self.assertAlmostEqual(run["cost_total"], 0.000442 + 0.000220, places=9)
+
+
 class CollectTests(unittest.TestCase):
     def make_job(self, root: Path, reward):
         job = root / "job"

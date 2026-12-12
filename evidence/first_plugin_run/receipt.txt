@@ -1,0 +1,11 @@
+Routing receipt
+---------------
+Calls: 17    Switches: 2
+  gemini-3.5-flash-lite                        7 calls  $0.0068 reference
+  nvidia/nemotron-3.5-lightning-30b-a3b       10 calls  $0.0045 reference
+Cache hit rate: 66.9%
+Median time per call: 1.7 s
+Reference cost (what these tokens would cost at list prices): $0.0113
+Actual spend: $0.00 (free tiers)
+ESTIMATE, not a measurement: pinned to gemini-3.5-flash-lite the same work would cost about $0.0140
+Estimated saving from routing: $0.0027

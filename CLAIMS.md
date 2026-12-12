@@ -17,6 +17,18 @@ Files: `evidence/smoke/trajectory.json`, `evidence/smoke/trial_result.json`, `ev
 | C5 | Harbor reported a cost of $0.02250154. The estimator's formula `(prompt - cached) x 0.30 + cached x 0.03 + output x 2.50` (per million) gives the same figure, so the formula and the reading of Pi's usage fields are right. | `evidence/smoke/trial_result.json`, `evidence/prices.md` |
 | C6 | Gemini's implicit cache started around call 6, once the prompt passed about 2K tokens, and the cached count varied slightly between calls. | `evidence/smoke/trajectory.json` |
 
+## First run with the plugin (smoke task, not a held-out id)
+
+Job `2026-12-12__11-32-07`, config `best`. Files: `evidence/first_plugin_run/` (`trace.jsonl`, `trajectory.json`, `result.json`, `models_seen_in_pi_log.txt`, `receipt.txt`).
+
+| # | Claim | Evidence |
+|---|-------|----------|
+| C9 | The plugin loaded inside a Harbor run: Pi accepted `copperline/router`, `route()` ran before each of 17 requests, and `trace.jsonl` has 17 decision records. | `evidence/first_plugin_run/trace.jsonl` |
+| C10 | A model change takes effect at the next LLM call. The router chose the cheap model at decision 6 (rule D1), and that call's usage record shows the cheap model answered; Pi's log shows 28 messages from `google` and 40 from `nvidia`. | `trace.jsonl` (decisions 5 and 6), `models_seen_in_pi_log.txt` |
+| C11 | Token totals in the trace equal Harbor's totals exactly (132,481 prompt, 88,621 cached, 2,172 output). | `trace.jsonl`, `result.json` |
+| C12 | Harbor labels every step of a routed run with the virtual model name (`copperline/router`), so it cannot say which model answered. The trace is the only record of that. Harbor's own cost ($0.0068) does not use our reference prices; the trace-priced reference cost is $0.0113. | `trajectory.json`, `result.json`, `trace.jsonl` |
+| C13 | The estimator's cost for a call was close on a call after the cache was warm (decision 6: estimated $0.00036, reported $0.00032) but far off early in the session (decision 1: estimated $0.00020, reported $0.00079, 4x), because it assumed a warm cache while Gemini cached nothing on prompts that small. | `trace.jsonl` (`estimate_check`) |
+
 ## Pool probe
 
 | # | Claim | Evidence |

@@ -1,0 +1,882 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26968-89fa-7121-933f-afc0c4b78e30",
+  "agent": {
+    "name": "pi",
+    "version": "1.9.1",
+    "model_name": "copperline/router"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T08:39:49.058Z",
+      "source": "user",
+      "message": "Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+      "extra": {
+        "pi_event_id": "eb76b246",
+        "pi_parent_id": "867e5dd1"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T08:39:50.947Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6921198827437869631",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git status || ls -la",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6921198827437869631",
+            "content": "fatal: not a git repository (or any of the parent directories): .git\ntotal 84\ndrwxr-xr-x   1 root root 4096 Dec 12 08:39 .\ndrwxr-xr-x   1 root root 4096 Dec 12 08:39 ..\n-rwxr-xr-x   1 root root    0 Dec 12 08:32 .dockerenv\n-rw-r--r--   1 root root  247 Nov 27  2025 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 08:32 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 08:32 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 08:32 installed-agent\n-rw-rw-rw-   1 root root  152 Nov 27  2025 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 08:32 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 opt\ndr-xr-xr-x 409 root root    0 Dec 12 08:32 proc\ndrwx------   1 root root 4096 Dec 12 08:39 root\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  13 root root    0 Dec 12 08:32 sys\ndrwxr-xr-x  10 root root 4096 Feb 13  2026 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 08:39 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1398,
+        "completion_tokens": 61,
+        "cached_tokens": 0,
+        "cost_usd": 0.0005719,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 37,
+          "pi_total_tokens": 1459
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "1cb06236",
+        "pi_parent_id": "eb76b246",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Vggda7DZDYO8kdUPz-qMsAQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T08:39:52.009Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16689698015773378216",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /testbed",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_16689698015773378216",
+            "content": "total 128\ndrwxr-xr-x 10 root root  4096 Feb 13  2026 .\ndrwxr-xr-x  1 root root  4096 Dec 12 08:39 ..\ndrwxr-xr-x  8 root root  4096 Feb 13  2026 .git\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .github\n-rw-r--r--  1 root root  3161 Nov 27  2025 .gitignore\n-rw-r--r--  1 root root 21741 Nov 27  2025 .pylintrc\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .specify\n-rw-r--r--  1 root root  2211 Nov 27  2025 CONTRIBUTING.md\n-rw-r--r--  1 root root  6210 Nov 27  2025 DEVELOPER.md\n-rw-r--r--  1 root root 11357 Nov 27  2025 LICENSE\n-rw-r--r--  1 root root 11744 Nov 27  2025 README.md\n-rw-r--r--  1 root root  6992 Nov 27  2025 action.yml\ndrwxr-xr-x  3 root root  4096 Nov 27  2025 docs\ndrwxr-xr-x  2 root root  4096 Nov 27  2025 examples\n-rw-r--r--  1 root root  2399 Nov 27  2025 main.py\n-rw-r--r--  1 root root   182 Nov 27  2025 pyproject.toml\ndrwxr-xr-x  8 root root  4096 Nov 27  2025 release_notes_generator\ndrwxr-xr-x  2 root root  4096 Feb 13  2026 release_notes_generator.egg-info\n-rw-r--r--  1 root root   239 Nov 27  2025 requirements.txt\n-rw-r--r--  1 root root  3649 Nov 27  2025 steps.txt\ndrwxr-xr-x  4 root root  4096 Nov 27  2025 tests",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2206,
+        "completion_tokens": 52,
+        "cached_tokens": 0,
+        "cost_usd": 0.0007918,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 28,
+          "pi_total_tokens": 2258
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2c37ffec",
+        "pi_parent_id": "11ad1438",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Vwgda8PBFbOFkdUPuNfYiAs",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T08:39:53.089Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15470042660505858148",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "cat /issue.md"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15470042660505858148",
+            "content": "### Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2874,
+        "completion_tokens": 59,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010096999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 36,
+          "pi_total_tokens": 2933
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "177bd8c0",
+        "pi_parent_id": "77433dcb",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "WAgda8aqGZTrkdUPpO6R8Qg",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T08:39:54.729Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1679830210489109590",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "grep -rn \"verify\" /testbed"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1679830210489109590",
+            "content": "/testbed/tests/integration/integration_test.py:19:    cfg = CollectorConfig(verify_tls=False)\n/testbed/tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:27:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\n/testbed/tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:33:                \"verify\": verify,\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:116:    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:120:        captured[\"verify\"] = verify\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:133:    assert captured[\"verify\"] is False\n/testbed/main.py:49:    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n/testbed/.github/prompts/speckit.constitution.prompt.md:43:   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.\n/testbed/.github/prompts/speckit.implement.prompt.md:55:   - **REQUIRED**: Create/verify ignore files based on actual project setup:\n/testbed/.github/prompts/speckit.implement.prompt.md:58:   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):\n/testbed/.github/prompts/speckit.implement.prompt.md:63:   - Check if Dockerfile* exists or Docker in plan.md \u2192 create/verify .dockerignore\n/testbed/.github/prompts/speckit.implement.prompt.md:64:   - Check if .eslintrc* or eslint.config.* exists \u2192 create/verify .eslintignore\n/testbed/.github/prompts/speckit.implement.prompt.md:65:   - Check if .prettierrc* exists \u2192 create/verify .prettierignore\n/testbed/.github/prompts/speckit.implement.prompt.md:66:   - Check if .npmrc or package.json exists \u2192 create/verify .npmignore (if publishing)\n/testbed/.github/prompts/speckit.implement.prompt.md:67:   - Check if terraform files (*.tf) exist \u2192 create/verify .terraformignore\n/testbed/.github/prompts/speckit.implement.prompt.md:68:   - Check if .helmignore needed (helm charts present) \u2192 create/verify .helmignore\n/testbed/.github/prompts/speckit.clarify.prompt.md:25:   - If JSON parsing fails, abort and instruct user to re-run `/speckit.specify` or verify feature branch environment.\n/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:29:    verify_tls: bool = True\n/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:205:                    verify=self._cfg.verify_tls,\n/testbed/release_notes_generator/data/miner.py:111:        cfg = CollectorConfig(verify_tls=False)\n/testbed/release_notes_generator/utils/pull_request_utils.py:72:    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n/testbed/.git/hooks/pre-applypatch.sample:3:# An example hook script to verify what is about to be committed\n/testbed/.git/hooks/pre-push.sample:3:# An example hook script to verify what is about to be pushed.  Called by \"git\n/testbed/.git/hooks/pre-commit.sample:3:# An example hook script to verify what is about to be committed.\n/testbed/.git/hooks/pre-commit.sample:10:if git rev-parse --verify HEAD >/dev/null 2>&1\n/testbed/.git/hooks/pre-merge-commit.sample:3:# An example hook script to verify what is about to be committed.\n/testbed/.specify/constitution.md:79:A scheduled audit SHALL verify:\n/testbed/.specify/templates/tasks-template.md:39:- [ ] T005 [P] Configure/verify linting, typing (mypy) and formatting tools (PIDs: A-1, K-1)\n/testbed/.specify/templates/tasks-template.md:65:**Independent Test**: [How to verify]\n/testbed/.specify/templates/tasks-template.md:87:**Independent Test**: [How to verify]\n/testbed/.specify/templates/tasks-template.md:107:**Independent Test**: [How to verify]",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2978,
+        "completion_tokens": 46,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010084,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 19,
+          "pi_total_tokens": 3024
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f84bddbc",
+        "pi_parent_id": "9a38d859",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Wggda8yKBb2_vdIP1IKoyAc",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T08:39:56.612Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "**Scrutinizing SSL verification parameters**\n\nI am now examining how SSL certificate verification is handled across the codebase, specifically noting the disabled verification flag in the main module and tracing how the miner configuration propagates this setting to ensure secure API interactions during release note generation.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_18387851716197756933",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/main.py",
+            "limit": 200,
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_18387851716197756933",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains the main script for the Release Notes Generator GH Action.\nIt sets up logging, loads action inputs, generates the release notes and sets the output\nfor the GH Action.\n\"\"\"\n\nimport logging\nimport warnings\n\nfrom github import Github, Auth\nfrom urllib3.exceptions import InsecureRequestWarning\n\nfrom release_notes_generator.generator import ReleaseNotesGenerator\nfrom release_notes_generator.chapters.custom_chapters import CustomChapters\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.gh_action import set_action_output\nfrom release_notes_generator.utils.logging_config import setup_logging\n\nwarnings.filterwarnings(\"ignore\", category=InsecureRequestWarning)\n\n\ndef run() -> None:\n    \"\"\"\n    The main function to run the Release Notes Generator.\n\n    @return: None\n    \"\"\"\n    setup_logging()\n    logger = logging.getLogger(__name__)\n    logger.info(\"Starting 'Release Notes Generator' GitHub Action\")\n\n    # Authenticate with GitHub\n    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n\n    ActionInputs.validate_inputs()\n\n    custom_chapters = CustomChapters(print_empty_chapters=ActionInputs.get_print_empty_chapters()).from_yaml_array(\n        ActionInputs.get_chapters()\n    )\n\n    generator = ReleaseNotesGenerator(py_github, custom_chapters)\n    rls_notes = generator.generate()\n    logger.debug(\"Generated release notes: \\n%s\", rls_notes)\n\n    # Set the output for the GitHub Action\n    set_action_output(\n        \"release-notes\",\n        rls_notes if rls_notes is not None else \"Failed to generate release notes. See logs for details.\",\n    )\n    logger.info(\"GitHub Action 'Release Notes Generator' completed successfully\")\n\n\nif __name__ == \"__main__\":\n    run()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4291,
+        "completion_tokens": 334,
+        "cached_tokens": 0,
+        "cost_usd": 0.0021222999999999997,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 304,
+          "pi_total_tokens": 4625
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f72d8ff0",
+        "pi_parent_id": "1c215f83",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "Wwgda_G1F6_n28oPqYGjgAk",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T08:39:57.986Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15381489157390380090",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "path": "/testbed/release_notes_generator/miner.py",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15381489157390380090",
+            "content": "ENOENT: no such file or directory, access '/testbed/release_notes_generator/miner.py'",
+            "extra": {
+              "tool_name": "read",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5294,
+        "completion_tokens": 92,
+        "cached_tokens": 2029,
+        "cost_usd": 0.0012703699999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 56,
+          "pi_total_tokens": 5386
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ce359046",
+        "pi_parent_id": "d983a440",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "XQgda8uNEdKkkdUPioqX6Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T08:39:59.503Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Let me find the correct path for miner.py",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-069015cf-673c-40f7-acb0-3ad2062f9073",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find /testbed -name \"miner.py\" -type f 2>/dev/null",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-069015cf-673c-40f7-acb0-3ad2062f9073",
+            "content": "/testbed/release_notes_generator/data/miner.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5180,
+        "completion_tokens": 63,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 9,
+          "pi_total_tokens": 5243
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "74d0ea06",
+        "pi_parent_id": "ce8077fd",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-ef2f3c31-24dc-429a-980d-22f163ff3080",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T08:40:00.632Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Found it. Let me read the miner.py file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-8e711aaa-c7a6-4652-ae16-4674a3812cc8",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/data/miner.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-8e711aaa-c7a6-4652-ae16-4674a3812cc8",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains logic for mining data from GitHub, including issues, pull requests, commits, and releases.\n\"\"\"\nimport logging\nimport sys\nimport traceback\nfrom concurrent.futures import ThreadPoolExecutor, as_completed, CancelledError\nfrom typing import Optional, Callable\n\nimport semver\nfrom github import Github\nfrom github.GitRelease import GitRelease\nfrom github.Issue import Issue\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.data.utils.bulk_sub_issue_collector import CollectorConfig, BulkSubIssueCollector\nfrom release_notes_generator.model.record.issue_record import IssueRecord\nfrom release_notes_generator.model.mined_data import MinedData\nfrom release_notes_generator.model.record.pull_request_record import PullRequestRecord\nfrom release_notes_generator.utils.decorators import safe_call_decorator\nfrom release_notes_generator.utils.github_rate_limiter import GithubRateLimiter\nfrom release_notes_generator.utils.record_utils import get_id, parse_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\nclass DataMiner:\n    \"\"\"\n    Class responsible for mining data from GitHub.\n    \"\"\"\n\n    def __init__(self, github_instance: Github, rate_limiter: GithubRateLimiter):\n        self.github_instance = github_instance\n        self._safe_call = safe_call_decorator(rate_limiter)\n\n    def mine_data(self) -> MinedData:\n        \"\"\"\n        Mines data from GitHub, including repository information, issues, pull requests, commits, and releases.\n        \"\"\"\n        logger.info(\"Starting data mining from GitHub...\")\n        repo: Optional[Repository] = self.get_repository(ActionInputs.get_github_repository())\n        if repo is None:\n            raise ValueError(\"Repository not found\")\n\n        data = MinedData(repo)\n        data.release = self.get_latest_release(repo)\n\n        self._get_issues(data)\n\n        # pulls and commits, and then reduce them by the latest release since time\n        pull_requests = list(\n            self._safe_call(repo.get_pulls)(state=PullRequestRecord.PR_STATE_CLOSED, base=repo.default_branch)\n        )\n        data.pull_requests = {pr: data.home_repository for pr in pull_requests}\n        if data.since:\n            commits = list(self._safe_call(repo.get_commits)(since=data.since))\n        else:\n            commits = list(self._safe_call(repo.get_commits)())\n        data.commits = {c: data.home_repository for c in commits}\n\n        logger.info(\"Initial data mining from GitHub completed.\")\n\n        logger.info(\"Filtering duplicated issues from the list of issues...\")\n        de_duplicated_data = self.__filter_duplicated_issues(data)\n        logger.info(\"Filtering duplicated issues from the list of issues finished.\")\n\n        return de_duplicated_data\n\n    def mine_missing_sub_issues(self, data: MinedData) -> tuple[dict[Issue, Repository], dict[str, list[PullRequest]]]:\n        \"\"\"\n        Mines missing sub-issues from GitHub.\n        Parameters:\n            data (MinedData): The mined data containing origin sets of issues and pull requests.\n        Returns:\n            dict[Issue, Repository]: A dictionary mapping fetched issues to their repositories.\n            dict[str, list[PullRequest]]: A dictionary mapping fetched cross-repo issue with its pull requests.\n        \"\"\"\n        logger.info(\"Mapping sub-issues...\")\n        data.parents_sub_issues = self._scan_sub_issues_for_parents([get_id(i, r) for i, r in data.issues.items()])\n\n        logger.info(\"Fetch all repositories in cache...\")\n        self._fetch_all_repositories_in_cache(data)\n\n        logger.info(\"Fetching missing issues...\")\n        fetched_issues = self._fetch_missing_issues(data)\n\n        logger.info(\"Getting PRs and Commits for missing issues...\")\n        prs_of_fetched_cross_repo_issues = self._fetch_prs_for_fetched_cross_issues(fetched_issues)\n\n        return fetched_issues, prs_of_fetched_cross_repo_issues\n\n    def _make_bulk_sub_issue_collector(self) -> BulkSubIssueCollector:\n        cfg = CollectorConfig(verify_tls=False)\n        return BulkSubIssueCollector(ActionInputs.get_github_token(), cfg)\n\n    def _scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> dict[str, list[str]]:\n        \"\"\"\n        Scan sub-issues for parents.\n\n        Parameters:\n            parents_to_check (list[str]): List of parent issue IDs to check.\n        Returns:\n            dict[str, list[str]]: A dictionary mapping parent issue IDs to their sub-issue IDs.\n        \"\"\"\n        new_parent_ids: list[str] = parents_to_check\n        bulk_sub_issue_collector = self._make_bulk_sub_issue_collector()\n        parents_sub_issues: dict[str, list[str]] = {}\n\n        # run in cycle to get all levels of hierarchy\n        while new_parent_ids:\n            logger.debug(\"Scanning sub-issues with parent ids: %s\", new_parent_ids)\n            new_parent_ids = bulk_sub_issue_collector.scan_sub_issues_for_parents(new_parent_ids)\n            parents_sub_issues.update(bulk_sub_issue_collector.parents_sub_issues)\n\n        return parents_sub_issues\n\n    def _fetch_all_repositories_in_cache(self, data: MinedData) -> None:\n        def _check_repo_and_add(iid: str):\n            org, repo, _num = parse_issue_id(iid)\n            full_name = f\"{org}/{repo}\"\n            if data.get_repository(full_name) is None:\n                new_repo = self._fetch_repository(full_name=full_name)\n                if new_repo is None:\n                    logger.error(\"Repository fetch returned None for %s\", full_name)\n                    return\n\n                data.add_repository(new_repo)\n                logger.debug(\"Fetched missing repository: %s\", full_name)\n\n        # check keys\n        for iid in data.parents_sub_issues.keys():\n            _check_repo_and_add(iid)\n\n        # check values\n        for ids in data.parents_sub_issues.values():\n            for iid in ids:\n                _check_repo_and_add(iid)\n\n    def _fetch_missing_issues(\n        self,\n        data: MinedData,\n        max_workers: int = 8,\n    ) -> dict[Issue, Repository]:\n        \"\"\"\n        Parallel version of _fetch_missing_issues.\n        Threaded to speed up GitHub API calls while avoiding data races.\n        \"\"\"\n        fetched_issues: dict[Issue, Repository] = {}\n        origin_issue_ids = {get_id(i, r) for i, r in data.issues.items()}\n\n        # Worklist: only parents not already present among origin_issue_ids\n        to_check: list[str] = [pid for pid in data.parents_sub_issues.keys() if pid not in origin_issue_ids]\n\n        # Collect IDs to remove (those that don't meet criteria) and errors\n        issues_for_remove: set[str] = set()\n        errors: list[tuple[str, str]] = []  # (parent_id, error_msg)\n\n        if not to_check:\n            logger.debug(\"Fetched 0 missing issues (nothing to check).\")\n            return fetched_issues\n\n        # Thread pool\n        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix=\"fetch-issue\") as ex:\n            futures = {ex.submit(self.__worker, pid, data, self._safe_call): pid for pid in to_check}\n            for fut in as_completed(futures):\n                parent_id = futures[fut]\n                try:\n                    pid, issue, repo, err = fut.result()\n                except CancelledError as e:\n                    errors.append((parent_id, f\"worker cancelled: {e}\"))\n                    continue\n                except TimeoutError as e:\n                    errors.append((parent_id, f\"worker timed out: {e}\"))\n                    continue\n                except Exception as e:  # pylint: disable=broad-exception-caught\n                    errors.append((parent_id, f\"worker crash: {e}\"))\n                    continue\n\n                if err:\n                    logger.error(\"Error fetching %s: %s\", pid, err)\n\n                if issue is None:\n                    # Did not meet criteria => schedule removal\n                    issues_for_remove.add(pid)\n                else:\n                    # Add to results\n                    fetched_issues[issue] = repo  # type: ignore[assignment]\n\n        # Apply removals AFTER parallelism to avoid concurrent mutation\n        if issues_for_remove:\n            for iid in issues_for_remove:\n                data.parents_sub_issues.pop(iid, None)\n                for sub_issues in data.parents_sub_issues.values():\n                    # parents_sub_issues can be dict[str, list[str]] or now dict[str, str] per your later change;\n                    # if it's list[str], this removal is ok; if changed to str, guard it.\n                    if isinstance(sub_issues, list) and iid in sub_issues:\n                        sub_issues.remove(iid)\n\n        logger.debug(\n            \"Fetched %d missing issues in parallel (removed %d).\",\n            len(fetched_issues),\n            len(issues_for_remove),\n        )\n\n        return fetched_issues\n\n    @staticmethod\n    def __should_fetch(issue: Issue, data: MinedData) -> bool:\n        # Mirrors original logic\n        if not issue.closed_at:\n            return False\n        if data.since:\n            # if since > closed_at => skip\n            if issue.closed_at and data.since > issue.closed_at:\n                return False\n        return True\n\n    @staticmethod\n    def __worker(\n        parent_id: str, data: MinedData, safe_call: Callable\n    ) -> tuple[str, Optional[Issue], Optional[Repository], Optional[str]]:\n        \"\"\"\n        Returns (parent_id, issue|None, repo|None, error|None)\n        - issue=None & error=None  => mark for remove (didn't meet criteria)\n        - issue=None & error!=None => log error\n        \"\"\"\n        try:\n            org, repo, num = parse_issue_id(parent_id)\n        except Exception as e:  # pylint: disable=broad-exception-caught\n            return (parent_id, None, None, f\"parse_issue_id failed: {e}\")\n\n        r = data.get_repository(f\"{org}/{repo}\")\n        if r is None:\n            return (parent_id, None, None, f\"Cannot get repository for {org}/{repo}\")\n\n        # GitHub call\n        try:\n            logger.debug(\"Fetching missing issue: %s\", parent_id)\n            issue = safe_call(r.get_issue)(num)\n        except Exception as e:  # pylint: disable=broad-exception-caught\n            return (parent_id, None, r, f\"get_issue failed: {e}\")\n\n        if issue is None:\n            return (parent_id, None, r, \"Issue not found\")\n\n        # Criteria\n        if DataMiner.__should_fetch(issue, data):\n            return (parent_id, issue, r, None)\n\n        return (parent_id, None, r, None)  # means: mark for remove\n\n    def _fetch_repository(self, full_name: str) -> Optional[Repository]:\n        \"\"\"\n        Fetch a repository by its full name.\n\n        Returns:\n            Optional[Repository]: The GitHub repository if found, None otherwise.\n        \"\"\"\n        repo: Optional[Repository] = self._safe_call(self.github_instance.get_repo)(full_name)\n        if repo is None:\n            logger.error(\"Repository not found: %s\", full_name)\n            return None\n        return repo\n\n    def check_repository_exists(self) -> bool:\n        \"\"\"\n        Checks if the specified GitHub repository exists.\n\n        Returns:\n            bool: True if the repository exists, False otherwise.\n        \"\"\"\n        repo: Repository = self._safe_call(self.github_instance.get_repo)(ActionInputs.get_github_repository())\n        if repo is None:\n            logger.error(\"Repository not found: %s\", ActionInputs.get_github_repository())\n            return False\n        return True\n\n    def get_repository(self, full_name: str) -> Optional[Repository]:\n        \"\"\"\n        Retrieves the specified GitHub repository.\n\n        Returns:\n            Optional[Repository]: The GitHub repository if found, None otherwise.\n        \"\"\"\n        repo: Optional[Repository] = self._safe_call(self.github_instance.get_repo)(full_name)\n        if repo is None:\n            logger.error(\"Repository not found: %s\", full_name)\n            return None\n        return repo\n\n    def get_latest_release(self, repository: Repository) -> Optional[GitRelease]:\n        \"\"\"\n        Get the latest release of the repository.\n\n        @param repository: The repository to get the latest release from.\n        @return: The latest release of the repository, or None if no releases are found.\n        \"\"\"\n\n        rls: Optional[GitRelease] = None\n\n        # check if from-tag name is defined\n        if ActionInputs.is_from_tag_name_defined():\n            logger.info(\"Getting latest release by from-tag name %s\", ActionInputs.get_from_tag_name())\n            rls = self._safe_call(repository.get_release)(ActionInputs.get_from_tag_name())\n\n            if rls is None:\n                logger.error(\n                    \"Latest release not found for received from-tag %s. Ending!\", ActionInputs.get_from_tag_name()\n                )\n                sys.exit(1)\n\n        else:\n            logger.info(\"Getting latest release by semantic ordering (could not be the last one by time).\")\n            gh_releases: list = list(self._safe_call(repository.get_releases)())\n            rls = self.__get_latest_semantic_release(gh_releases)\n\n            if rls is None:\n                logger.info(\"Latest release not found for %s. 1st release for repository!\", repository.full_name)\n                return None\n\n        if rls is not None:\n            logger.debug(\n                \"Latest release with tag:'%s' created_at: %s, published_at: %s\",\n                rls.tag_name,\n                rls.created_at,\n                rls.published_at,\n            )\n\n        return rls\n\n    def _get_issues(self, data: MinedData) -> None:\n        \"\"\"\n        Populate data.issues.\n\n        Logic:\n          - If no release: fetch all issues.\n          - If release exists: fetch issues updated since the release timestamp AND all currently open issues\n            (to include long-lived open issues not updated recently). De-duplicate by issue.number.\n        \"\"\"\n        assert data.home_repository is not None, \"Repository must not be None\"\n        logger.info(\"Fetching issues from repository...\")\n\n        if data.release is None:\n            issues = list(self._safe_call(data.home_repository.get_issues)(state=IssueRecord.ISSUE_STATE_ALL))\n            data.issues = {i: data.home_repository for i in issues}\n\n            logger.info(\"Fetched %d issues\", len(data.issues.items()))\n            return\n\n        # Derive 'since' from release\n        prefer_published = ActionInputs.get_published_at()\n        # Ensure data.since is only set if a valid datetime is available\n        data.since = None\n        if prefer_published and getattr(data.release, \"published_at\", None) is not None:\n            data.since = data.release.published_at  # type: ignore[assignment]\n        elif getattr(data.release, \"created_at\", None) is not None:\n            data.since = data.release.created_at  # type: ignore[assignment]\n\n        issues_since = self._safe_call(data.home_repository.get_issues)(\n            state=IssueRecord.ISSUE_STATE_ALL,\n            since=data.since,\n        )\n        open_issues = self._safe_call(data.home_repository.get_issues)(\n            state=IssueRecord.ISSUE_STATE_OPEN,\n        )\n\n        issues_since = list(issues_since or [])\n        open_issues = list(open_issues or [])\n\n        by_number = {}\n        for issue in issues_since:\n            num = getattr(issue, \"number\", None)\n            if num is not None and num not in by_number:\n                by_number[num] = issue\n        for issue in open_issues:\n            num = getattr(issue, \"number\", None)\n            if num is not None and num not in by_number:\n                by_number[num] = issue\n\n        data.issues = {i: data.home_repository for i in list(by_number.values())}\n        logger.info(\"Fetched %d issues (deduplicated).\", len(data.issues))\n\n    @staticmethod\n    def __get_latest_semantic_release(releases) -> Optional[GitRelease]:\n        published_releases = [release for release in releases if not release.draft and not release.prerelease]\n        latest_version: Optional[semver.Version] = None\n        rls: Optional[GitRelease] = None\n\n        for release in published_releases:\n            try:\n                version_str = release.tag_name.lstrip(\"v\")\n                current_version: Optional[semver.Version] = semver.VersionInfo.parse(version_str)\n            except ValueError:\n                logger.error(\"Skipping invalid value of version tag: %s\", release.tag_name)\n                continue\n            except TypeError as error:\n                logger.error(\"Skipping invalid type of version tag: %s | Error: %s\", release.tag_name, str(error))\n                logger.error(\"Full traceback:\\n%s\", traceback.format_exc())\n                continue\n\n            if latest_version is None or current_version > latest_version:  # type: ignore[operator]\n                # mypy: check for None is done first\n                latest_version = current_version\n                rls = release\n\n        return rls\n\n    @staticmethod\n    def __filter_duplicated_issues(data: MinedData) -> \"MinedData\":\n        \"\"\"\n        Filters out duplicated issues from the list of issues.\n        This method address problem in output of GitHub API where issues list contains PR values.\n\n        Parameters:\n            data (MinedData): The mined data containing issues and pull requests.\n\n        Returns:\n            MinedData: The mined data with duplicated issues removed.\n        \"\"\"\n        filtered_issues = {issue: repo for issue, repo in data.issues.items() if \"/issues/\" in issue.html_url}\n\n        logger.debug(\"Duplicated issues removed: %s\", len(data.issues.items()) - len(filtered_issues.items()))\n\n        data.issues = filtered_issues\n        return data\n\n    def _fetch_prs_for_fetched_cross_issues(self, issues: dict[Issue, Repository]) -> dict[str, list[PullRequest]]:\n        prs_of_cross_repo_issues: dict[str, list[PullRequest]] = {}\n        for i, repo in issues.items():\n            prs_of_cross_repo_issues[iid := get_id(i, repo)] = []\n            try:\n                for ev in i.get_timeline():  # timeline includes cross-references\n                    if ev.event == \"cross-referenced\" and getattr(ev, \"source\", None):\n                        # <- this is a github.Issue.Issue\n                        src_issue = ev.source.issue  # type: ignore[union-attr]\n                        if getattr(src_issue, \"pull_request\", None):\n                            pr = src_issue.as_pull_request()  # github.PullRequest.PullRequest\n                            prs_of_cross_repo_issues[iid].append(pr)\n            except Exception as e:  # pylint: disable=broad-exception-caught\n                logger.warning(\"Failed to fetch timeline events for issue %s: %s\", iid, str(e))\n\n        return prs_of_cross_repo_issues",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5271,
+        "completion_tokens": 47,
+        "cached_tokens": 4224,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 11,
+          "pi_total_tokens": 5318
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "98a0ceb6",
+        "pi_parent_id": "d0c937b0",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-5e89badf-cd20-4d70-be1b-a8da5a88685f",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T08:40:02.918Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now let me read the pull_request_utils.py file where there's another `verify=False`:",
+      "reasoning_content": "Now let me also look at the pull_request_utils.py file to understand the other usage:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-0a6f46be-5b29-41a3-a9ba-6cbeb901af60",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/utils/pull_request_utils.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-0a6f46be-5b29-41a3-a9ba-6cbeb901af60",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains utility functions for extracting and fetching issue numbers from pull requests.\n\"\"\"\n\nimport re\nfrom functools import lru_cache\n\nimport requests\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.constants import ISSUES_FOR_PRS, LINKED_ISSUES_MAX\n\n\ndef extract_issue_numbers_from_body(pr: PullRequest, repository: Repository) -> set[str]:\n    \"\"\"\n    Extracts the numbers of the issues mentioned in the body of the pull request.\n\n    Parameters:\n        pr (PullRequest): The pull request to extract numbers from.\n\n    Returns:\n        Set of issue numbers mentioned in the pull request body.\n    \"\"\"\n    # Regex pattern to match issue numbers following keywords like \"Close\", \"Fix\", \"Resolve\"\n    regex_pattern = re.compile(r\"([Cc]los(e|es|ed)|[Ff]ix(es|ed)?|[Rr]esolv(e|es|ed))\\s*#\\s*([0-9]+)\")\n\n    # Extract all issue numbers from the PR body\n    issue_matches = regex_pattern.findall(pr.body if pr.body else \"\")\n\n    # Extract the issue numbers from the matches\n    issue_numbers = {int(match[-1]) for match in issue_matches}\n    issue_ids = {f\"{repository.full_name}#{number}\" for number in issue_numbers}\n\n    return issue_ids\n\n\n@lru_cache(maxsize=1024)\ndef get_issues_for_pr(pull_number: int) -> set[str]:\n    \"\"\"Fetch closing issue numbers for a PR via GitHub GraphQL and return them as a set.\"\"\"\n    github_api_url = \"https://api.github.com/graphql\"\n    owner = ActionInputs.get_github_owner()\n    name = ActionInputs.get_github_repo_name()\n    query = ISSUES_FOR_PRS.format(\n        number=pull_number,\n        owner=owner,\n        name=name,\n        first=LINKED_ISSUES_MAX,\n    )\n    headers = {\n        \"Authorization\": f\"Bearer {ActionInputs.get_github_token()}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n    response.raise_for_status()  # Raise an error for HTTP issues\n    data = response.json()\n    if data.get(\"errors\"):\n        raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n    return {\n        f\"{owner}/{name}#{node['number']}\"\n        for node in data[\"data\"][\"repository\"][\"pullRequest\"][\"closingIssuesReferences\"][\"nodes\"]\n    }",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 9728,
+        "completion_tokens": 73,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 18,
+          "pi_total_tokens": 9801
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d415d8fe",
+        "pi_parent_id": "69302fbb",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-63821975-2520-4eba-b7e5-83cdfce4910e",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T08:40:06.918Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Now I have a clear picture. There are three places where `verify=False` is used:\n\n1. `/testbed/main.py:49` - `py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)`\n2. `/testbed/release_notes_generator/data/miner.py:29` - `cfg = CollectorConfig(verify_tls=False)` and line 205 - `verify=self._cfg.verify_tls`\n3. `/testbed/release_notes_generator/utils/pull_request_utils.py:72` - `verify=False` in the GraphQL request\n\nThe issue is about CWE-295: Improper Certificate Validation, which is about using `verify=false` in SSL/TLS requests, disabling certificate verification.\n\nLet me also check the bulk_sub_issue_collector.py to understand the verify_tls config:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-06ed0482-67b1-418b-abfe-268069e5acfb",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-06ed0482-67b1-418b-abfe-268069e5acfb",
+            "content": "\"\"\"\nCollect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport logging\nimport time\nfrom dataclasses import dataclass\nfrom typing import Dict, List, Optional, Set, Tuple\n\nimport requests\n\nfrom release_notes_generator.utils.record_utils import parse_issue_id, format_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\n@dataclass(frozen=True)\nclass CollectorConfig:\n    \"\"\"\n    Configuration options for BulkSubIssueCollector.\n    Override defaults when instantiating if you need custom behavior.\n    \"\"\"\n\n    api_url: str = \"https://api.github.com/graphql\"\n    timeout: float = 12.0\n    verify_tls: bool = True\n\n    # Retry/backoff\n    max_retries: int = 3\n    base_backoff: float = 1.0\n\n    # Pagination and batching\n    per_page: int = 100  # Max allowed by GitHub for subIssues\n    max_parents_per_repo: int = 100  # Max issue aliases per repository(...) block\n    max_repos_per_request: int = 1  # Max repository blocks per query\n\n    # Pacing\n    gentle_pacing_seconds: float = 0.05\n\n\nclass BulkSubIssueCollector:\n    \"\"\"\n    Collect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n    Prepare list of new parents build from found sub-issues.\n    \"\"\"\n\n    def __init__(\n        self,\n        token: str,\n        cfg: Optional[CollectorConfig] = None,\n        session: Optional[requests.Session] = None,\n    ):\n        self._cfg = cfg or CollectorConfig()\n        self._session = session or requests.Session()\n        self._headers = {\n            \"Authorization\": f\"Bearer {token}\",\n            \"Content-Type\": \"application/json\",\n        }\n\n        # Parent -> list of its direct sub-issues (\"org/repo#n\")\n        self.parents_sub_issues: dict[str, list[str]] = {}\n\n    # pylint: disable=too-many-locals,too-many-statements,too-many-branches\n    def scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> list[str]:\n        \"\"\"\n        Input:  [\"org/repo#123\", \"org2/repo2#77\", ...]\n        Output: list of *new parent* IDs in the same format (unique, sorted).\n        Side-effect: self.parents_sub_issues[parent_id] = [child_ids...]\n        \"\"\"\n        if not parents_to_check:\n            return []\n\n        new_parents_to_check: Set[str] = set()\n        self.parents_sub_issues = {}\n\n        by_repo: dict[tuple[str, str], list[int]] = {}\n        originals: set[str] = set()\n\n        for raw in parents_to_check:\n            org, repo, num = parse_issue_id(raw)\n            by_repo.setdefault((org, repo), []).append(num)\n            originals.add(raw)\n\n        # Outer chunk by repositories to keep queries within safe length.\n        repo_items = list(by_repo.items())\n        for i in range(0, len(repo_items), self._cfg.max_repos_per_request):\n            repo_chunk = repo_items[i : i + self._cfg.max_repos_per_request]\n\n            # Maintain cursors per (org, repo, issue).\n            cursors: Dict[Tuple[str, str, int], Optional[str]] = {}\n            remaining_by_repo: Dict[Tuple[str, str], Set[int]] = {k: set(v) for k, v in repo_chunk}\n            for (org, repo), nums in remaining_by_repo.items():\n                for n in nums:\n                    cursors[(org, repo, n)] = None\n\n            # Continue until all parents in this chunk are fully paginated.\n            while any(remaining_by_repo.values()):\n                # Build one GraphQL query with up to max_repos_per_request repos,\n                # each with up to max_parents_per_repo parent issues that still have pages.\n                repo_blocks: List[str] = []\n                alias_maps: Dict[str, Tuple[str, str, int]] = {}  # alias -> (org, repo, parent_num)\n\n                for r_idx, ((org, repo), parents_rem) in enumerate(remaining_by_repo.items()):\n                    if not parents_rem:\n                        continue\n                    current_parents = list(parents_rem)[: self._cfg.max_parents_per_repo]\n                    issue_blocks: List[str] = []\n                    for p_idx, parent_num in enumerate(current_parents):\n                        alias = f\"i{r_idx}_{p_idx}\"\n                        alias_maps[alias] = (org, repo, parent_num)\n                        after = cursors[(org, repo, parent_num)]\n                        after_part = f', after: \"{after}\"' if after else \"\"\n                        issue_blocks.append(\n                            f\"\"\"{alias}: issue(number: {parent_num}) {{\n                                  number\n                                  subIssues(first: {self._cfg.per_page}{after_part}) {{\n                                    nodes {{\n                                      number\n                                      repository {{ owner {{ login }} name }}\n                                      # only count to decide if child is also a parent\n                                      subIssues(first: 0) {{ totalCount }}\n                                    }}\n                                    pageInfo {{ hasNextPage endCursor }}\n                                  }}\n                                }}\"\"\"\n                        )\n                    if issue_blocks:\n                        repo_alias = f\"r{r_idx}\"\n                        repo_blocks.append(\n                            f\"\"\"{repo_alias}: repository(owner: \"{org}\", name: \"{repo}\") {{\n                                   {' '.join(issue_blocks)}\n                                 }}\"\"\"\n                        )\n\n                if not repo_blocks:\n                    break\n\n                query = f\"query Bulk {{ {' '.join(repo_blocks)} }}\"\n                data = self._post_graphql({\"query\": query})\n\n                # Parse results: top-level 'data' contains our repo aliases\n                d_repo = data.get(\"data\", {})\n\n                for alias, (org, repo, parent_num) in alias_maps.items():\n                    issue_node = self._find_alias_node(d_repo, alias)\n                    parent_id = format_issue_id(org, repo, parent_num)\n\n                    if issue_node is None:\n                        # Parent not found / no access \u2014 mark as complete\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n                        # Ensure map key exists (empty list)\n                        self.parents_sub_issues.setdefault(parent_id, [])\n                        logger.info(\"No sub-issues found for parent %s.\", parent_id)\n                        continue\n\n                    conn = issue_node[\"subIssues\"]\n                    child_ids: list[str] = self.parents_sub_issues.setdefault(parent_id, [])\n\n                    for child in conn.get(\"nodes\", []):\n                        child_num = child[\"number\"]\n                        child_org = child[\"repository\"][\"owner\"][\"login\"]\n                        child_repo = child[\"repository\"][\"name\"]\n                        child_id = format_issue_id(child_org, child_repo, child_num)\n                        # Save every direct child in the mapping (no duplicates)\n                        if child_id not in child_ids:\n                            child_ids.append(child_id)\n\n                        # If the child has children, it's a \"new parent\"\n                        if child_id not in originals:\n                            if child[\"subIssues\"][\"totalCount\"] > 0:\n                                new_parents_to_check.add(child_id)\n                            else:\n                                # save no sub-issues for non-parents\n                                self.parents_sub_issues.setdefault(child_id, [])\n\n                    logger.debug(\"Sub-issues found for parent %s: %s\", parent_id, child_ids)\n\n                    page = conn[\"pageInfo\"]\n                    if page[\"hasNextPage\"]:\n                        cursors[(org, repo, parent_num)] = page[\"endCursor\"]\n                    else:\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n\n                # Gentle pacing to avoid secondary limits\n                time.sleep(self._cfg.gentle_pacing_seconds)\n\n        # Deterministic order\n        # return sorted(new_parents_to_check, key=lambda s: (lambda o, r, n: (o, r, n))(*parse_issue_id(s)))\n        return sorted(new_parents_to_check, key=parse_issue_id)\n\n    # ---------- internals ----------\n\n    def _post_graphql(self, payload: dict) -> dict:\n        last_exc: Optional[Exception] = None\n        for attempt in range(1, self._cfg.max_retries + 1):\n            try:\n                logger.debug(\"Posting graphql query\")\n                resp = self._session.post(\n                    self._cfg.api_url,\n                    headers=self._headers,\n                    data=json.dumps(payload),\n                    verify=self._cfg.verify_tls,\n                    timeout=self._cfg.timeout,\n                )\n                resp.raise_for_status()\n                data = resp.json()\n                if data.get(\"errors\"):\n                    logger.error(\"GraphQL errors: %s\", data[\"errors\"])\n                    raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n                logger.debug(\"Posted graphql query\")\n                return data\n            except Exception as e:  # pylint: disable=broad-exception-caught\n                logger.exception(\"GraphQL query failed\")\n                last_exc = e\n                if attempt == self._cfg.max_retries:\n                    raise\n                time.sleep(self._cfg.base_backoff * attempt)\n        if last_exc:\n            raise last_exc\n        raise RuntimeError(\"GraphQL POST failed without exception.\")\n\n    def _find_alias_node(self, repo_block: dict, alias: str) -> Optional[dict]:\n        \"\"\"\n        Given top-level 'data' (mapping of repo aliases -> repo object),\n        return the 'issue' object under whichever repo alias contains our issue alias.\n        \"\"\"\n        for _, repo_obj in repo_block.items():\n            if isinstance(repo_obj, dict) and alias in repo_obj:\n                return repo_obj[alias]\n        return None",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 10542,
+        "completion_tokens": 240,
+        "cached_tokens": 8448,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 196,
+          "pi_total_tokens": 10782
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "641bebc9",
+        "pi_parent_id": "daf7d3ab",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-88a2e3f9-51ee-4332-b6e3-56c5a2dfee99",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T08:40:12.196Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now I have a clear picture of the issue. There are three places where `verify=False` is used, which triggers CWE-295 (Improper Certificate Validation):\n\n1. **`/testbed/main.py:49`** - `py_github = Github(auth=..., verify=False, timeout=60)`\n2. **`/testbed/release_notes_generator/data/miner.py:29`** - `cfg = CollectorConfig(verify_tls=False)` \n3. **`/testbed/release_notes_generator/utils/pull_request_utils.py:72`** - `requests.post(..., verify=False, timeout=10)`\n\nLet me fix all three issues:",
+      "reasoning_content": "Now I have a complete picture of all the issues. Let me identify the three places where `verify=False` is used:\n\n1. **`/testbed/main.py:49`**: `py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)`\n   - This is using the PyGithub library's `Github` constructor with `verify=False`. This disables SSL certificate verification for the Github API calls.\n\n2. **`/testbed/release_notes_generator/data/miner.py`**: \n   - Line 29: `cfg = CollectorConfig(verify_tls=False)` \n   - Line 205: `verify=self._cfg.verify_tls`\n   - This is in the `_make_bulk_sub_issue_collector` method that creates a `BulkSubIssueCollector` with `verify_tls=False`.\n\n3. **`/testbed/release_notes_generator/utils/pull_request_utils.py:72`**: \n   - `response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)`\n   - This disables SSL certificate verification for the GraphQL API request.\n\nThe fix for CWE-295 is to remove `verify=False` and instead properly validate certificates. The best approach is:\n\n1. For `main.py`: Remove `verify=False` - the default is `True` for PyGithub, so just remove that parameter.\n2. For `pull_request_utils.py`: Remove `verify=False` - the default for `requests.post` is `verify=True`, so just remove that parameter.\n3. For `miner.py`: Change `verify_tls=False` to `verify_tls=True` (or simply remove the setting since `True` is the default).\n\nLet me make these fixes.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-4c6622f2-545d-4ce1-ac94-2599ddfefa3a",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/main.py",
+            "edits": [
+              {
+                "oldText": "py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)",
+                "newText": "py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, timeout=60)"
+              }
+            ]
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-4c6622f2-545d-4ce1-ac94-2599ddfefa3a",
+            "content": "Successfully replaced 1 block(s) in /testbed/main.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12924,
+        "completion_tokens": 660,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 400,
+          "pi_total_tokens": 13584
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0763cbcc",
+        "pi_parent_id": "e1ec34a3",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-fecc7bdd-dc49-448d-b76f-111d9b23d328",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T08:40:14.595Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Now let me fix the pull_request_utils.py file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6f4e776e-9362-4589-8c41-0da45f4d44d2",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/utils/pull_request_utils.py",
+            "edits": "[{\"oldText\": \"response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\", \"newText\": \"response = requests.post(github_api_url, json={\"query\": query}, headers=headers, timeout=10)\"}]"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6f4e776e-9362-4589-8c41-0da45f4d44d2",
+            "content": "Validation failed for tool \"edit\":\n  - edits.0: expected object, got string\n\nReceived arguments:\n{\n  \"path\": \"/testbed/release_notes_generator/utils/pull_request_utils.py\",\n  \"edits\": \"[{\\\"oldText\\\": \\\"response = requests.post(github_api_url, json={\\\"query\\\": query}, headers=headers, verify=False, timeout=10)\\\", \\\"newText\\\": \\\"response = requests.post(github_api_url, json={\\\"query\\\": query}, headers=headers, timeout=10)\\\"}]\"\n}",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13614,
+        "completion_tokens": 120,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 11,
+          "pi_total_tokens": 13734
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0598af01",
+        "pi_parent_id": "75df8000",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-a515bddc-5e62-4495-9181-96bda0bb6c5a",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T08:40:16.320Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "The edit call format seems to have an issue. Let me try a different approach - perhaps the json inside the oldText needs escaping or I need to use a different format. Let me read the file again and make the edit properly.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-07996c17-1f80-4fbc-ab6e-92ffb1453ba5",
+          "function_name": "bash",
+          "arguments": {
+            "command": "sed -i 's/verify=False, timeout/verify=False removed, timeout/' /testbed/release_notes_generator/utils/pull_request_utils.py",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-07996c17-1f80-4fbc-ab6e-92ffb1453ba5",
+            "content": "(no output)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13865,
+        "completion_tokens": 112,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 47,
+          "pi_total_tokens": 13977
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6f354f8e",
+        "pi_parent_id": "0e80da8f",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-10065805-6686-482a-bc4f-da500e07ad55",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T08:40:18.453Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Let me check what happened:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-159e8480-2892-487b-b2db-d8fe6cab3861",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"verify\" /testbed/release_notes_generator/utils/pull_request_utils.py",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-159e8480-2892-487b-b2db-d8fe6cab3861",
+            "content": "72:    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False removed, timeout=10)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13996,
+        "completion_tokens": 60,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 6,
+          "pi_total_tokens": 14056
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9f9f32fe",
+        "pi_parent_id": "27e959b1",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-06f1b59b-8669-40dc-ad20-9ab425d7f6f5",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-12T08:40:23.152Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let me fix that properly:",
+      "reasoning_content": "The sed command replaced `verify=False,` with `verify=False removed,` which is wrong. Let me fix it properly.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-8d294c78-53cd-48ea-98ce-d78a4c56988c",
+          "function_name": "bash",
+          "arguments": {
+            "command": "sed -i 's/verify=False removed, timeout/timeout/' /testbed/release_notes_generator/utils/pull_request_utils.py",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-8d294c78-53cd-48ea-98ce-d78a4c56988c",
+            "content": "(no output)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 14104,
+        "completion_tokens": 93,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 26,
+          "pi_total_tokens": 14197
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0c03a5d0",
+        "pi_parent_id": "466c6ca9",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-4d9495fa-a6bc-4269-b231-bd4aff4acede",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-12T08:40:24.535Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Let me check the result:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-5477f3b3-610d-474a-bdd9-e44916fecabd",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -n \"verify\" /testbed/release_notes_generator/utils/pull_request_utils.py",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-5477f3b3-610d-474a-bdd9-e44916fecabd",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 14216,
+        "completion_tokens": 60,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 6,
+          "pi_total_tokens": 14276
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "af810dc1",
+        "pi_parent_id": "7e776bf2",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-ea6628ae-8ffb-4278-8e1e-65b08dbc7a49",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-12T08:40:25.474Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "bd926c47",
+        "pi_parent_id": "b0b3af93",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 132481,
+    "total_completion_tokens": 2172,
+    "total_cached_tokens": 88621,
+    "total_cost_usd": 0.0067744699999999995,
+    "total_steps": 18,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1210,
+      "pi_total_tokens": 134653
+    }
+  }
+}

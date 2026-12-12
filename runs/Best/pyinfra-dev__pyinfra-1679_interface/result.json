@@ -1,0 +1,145 @@
+{
+    "schema_version": 1,
+    "id": "95c497ef-252c-438c-b8b0-e2e8185dfa45",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__6yadPRq",
+    "trial_uri": "file:///home/micky/Desktop/trp_2/week_1_new/copperline-pi-router/jobs/Best__pyinfra-dev__pyinfra-1679_interface__171755/pyinfra-dev__pyinfra-1679_interf__6yadPRq",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__6yadPRq",
+        "trials_dir": "jobs/Best__pyinfra-dev__pyinfra-1679_interface__171755",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_adapter.copperline_pi:CopperlinePi",
+            "import_path": null,
+            "model_name": "copperline/router",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.9.1",
+                "max_turns": 50,
+                "router_config": "best"
+            },
+            "env": {
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "NVIDIA_API_KEY": "${NVIDIA_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "0b050423-5c52-46c9-a6c4-3ad8229b5dbb",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.9.1",
+        "model_info": {
+            "name": "copperline/router",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 779529,
+        "n_cache_tokens": 609649,
+        "n_output_tokens": 23050,
+        "cost_usd": 0.08819600999999999,
+        "model_usage": {
+            "copperline/router": {
+                "n_input_tokens": 779529,
+                "n_cache_tokens": 609649,
+                "n_output_tokens": 23050,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T14:18:03.426163Z",
+    "finished_at": "2026-12-12T14:25:09.516723Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T14:18:03.456986Z",
+        "finished_at": "2026-12-12T14:18:09.995304Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T14:18:09.995420Z",
+        "finished_at": "2026-12-12T14:20:04.325908Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T14:20:04.326360Z",
+        "finished_at": "2026-12-12T14:24:54.259171Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T14:24:54.876168Z",
+        "finished_at": "2026-12-12T14:24:57.415617Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

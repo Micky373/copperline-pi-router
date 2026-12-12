@@ -12,7 +12,7 @@ Status: work in progress. Sections marked **pending** are not yet proven by a ru
 | `plugin/tests/` | Unit tests (`cd plugin && python3 -m unittest discover -s tests`). | me |
 | `policy/policy.yaml`, `POLICY.md` | The policy (data) and its plain-words description. Kept separate from the engines. | me |
 | `harbor_adapter/` | `CopperlinePi`: a subclass of Harbor's built-in `Pi` agent that uploads the plugin into the task container and adds one `--extension` flag. | me, on top of Harbor's `harbor.agents.installed.pi.Pi` (all install and run logic is Harbor's) |
-| `tools/make_results.py` | Collects Harbor runs into `runs/` and computes `RESULTS.md` from them. | me |
+| `tools/make_results.py`, `tools/run_config.sh`, `tools/status.sh`, `tools/brier.py` | Run a config over the held-out ids, collect the runs, compute `RESULTS.md` and the Brier score. | me |
 | `tools/pool_probe.py`, `evidence/` | The probe that checked the model pool, its output, price sources and the smoke run. | me |
 | `interim/`, `PREDICTIONS.md` | The interim submission (world, scenarios, predictions). `PREDICTIONS.md` is unchanged since the interim. | me |
 | `HELDOUT.md` | The five held-out ids, copied unchanged from the program team's list. | program team |
@@ -65,51 +65,42 @@ cd plugin && python3 -m unittest discover -s tests
 
 ## Run
 
-All commands run from the repo root. Load the keys first:
-```bash
-set -a; source .env; set +a
-```
-Run one task at a time (`-n 1`). The first run in a container spends about 5 minutes installing Node and Pi, hence the longer setup timeout. Replace `<task id>` with an id from `HELDOUT.md`.
+All commands run from the repo root. The runner loads your keys from an env file, runs one task at a time, and collects each finished trial into `runs/<config>/<task id>/`:
 
-**Config A: Pi pinned to the strong model** (Harbor's built-in agent, no plugin):
 ```bash
-harbor run -a pi -m google/gemini-3.5-flash-lite --skip-credential-checks \
-  --ak version=1.9.1 --ak max_turns=25 \
-  --ae GEMINI_API_KEY="$GEMINI_API_KEY" \
-  --agent-setup-timeout-multiplier 3 \
-  -t swe-rebench/<task id> -n 1
+ENV_FILE=.env tools/run_config.sh A      # Pi pinned to the strong model, all five held-out ids
+ENV_FILE=.env tools/run_config.sh B      # Pi pinned to the cheap model
+ENV_FILE=.env tools/run_config.sh Best   # Pi with the plugin
+ENV_FILE=.env tools/run_config.sh B copier-org__copier-2646     # one task only
 ```
 
-**Config B: Pi pinned to the cheap model:**
-```bash
-harbor run -a pi -m nvidia/nemotron-3.5-lightning-30b-a3b --skip-credential-checks \
-  --ak version=1.9.1 --ak max_turns=25 \
-  --ae NVIDIA_API_KEY="$NVIDIA_API_KEY" \
-  --agent-setup-timeout-multiplier 3 \
-  -t swe-rebench/<task id> -n 1
-```
+A and B can run in two terminals at once (different providers, so they do not share a rate limit; watch memory). Follow progress and elapsed time from a third terminal with `watch -n 15 tools/status.sh`. A task already collected is skipped, so the script is safe to re-run.
 
-**Config Best: Pi with the plugin** (**pending**: this command is being proven; see `runs/RUNLOG.md`):
-```bash
-PYTHONPATH=. harbor run -a harbor_adapter.copperline_pi:CopperlinePi \
-  -m copperline/router --skip-credential-checks \
-  --ak version=1.9.1 --ak max_turns=25 --ak router_config=best \
-  --ae GEMINI_API_KEY="$GEMINI_API_KEY" --ae NVIDIA_API_KEY="$NVIDIA_API_KEY" \
-  --agent-setup-timeout-multiplier 3 \
-  -t swe-rebench/<task id> -n 1
-```
-The router writes its decision trace inside the container to `/logs/agent/trace.jsonl`; Harbor copies it to `jobs/<job>/<trial>/agent/trace.jsonl`.
+**What each config runs.** All three go through one Harbor agent class, `harbor_adapter.copperline_pi:CopperlinePi` (a subclass of Harbor's built-in `Pi`), so they share the same Pi retry settings:
 
-`max_turns=25` caps the number of model turns per run. All three configs use the same cap.
+| Config | Harbor model | Plugin |
+|---|---|---|
+| A | `google/gemini-3.5-flash-lite` | off (`--ak router_enabled=false`) |
+| B | `nvidia/nemotron-3.5-lightning-30b-a3b` | off |
+| Best | `copperline/router` | on (the shim is passed to Pi with `--extension`) |
+
+The runner's exact command is in `tools/run_config.sh`. Common settings: `--ak version=1.9.1 --ak max_turns=25 --agent-setup-timeout-multiplier 3 -n 1 -r 0 --skip-credential-checks`.
+
+- `max_turns=25` caps the model calls per run, the same for all three configs.
+- Harbor installs Node and Pi inside each container, which takes 5 to 9 minutes and sometimes fails on the network; the adapter retries only that install (up to 4 times). Pi's own API retries are set to 15 attempts up to 60 s, because Gemini's free tier rate-limits and sometimes answers 503.
+- The router writes its decision trace inside the container to `/logs/agent/trace.jsonl`; Harbor copies it to `jobs/<job>/<trial>/agent/trace.jsonl`, and `collect` copies it into `runs/Best/<task id>/trace.jsonl`.
+- A trial that ends with an exception is refused by `collect` and printed as `[FAIL]`, so it never fills a table cell.
+
+To run a single task by hand, copy the command from `tools/run_config.sh` and add `-t swe-rebench/<task id> --job-name <name>`.
 
 ## Collect results and build RESULTS.md
 
-After each run, copy it into `runs/` under its config name, then rebuild the table:
 ```bash
-python3 tools/make_results.py collect jobs/<job folder> --config A      # or B, or Best
-python3 tools/make_results.py build
+python3 tools/make_results.py collect jobs/<job folder> --config A      # or B, or Best (the runner does this for you)
+python3 tools/make_results.py build                                    # writes RESULTS.md
+python3 tools/brier.py evidence/failure_outcomes.json                  # Brier score for FAILURES.md
 ```
-`RESULTS.md` is computed only from `runs/`. A task or config with no run prints `MISSING`.
+`RESULTS.md` is computed only from `runs/`. A task or config with no run prints `MISSING`; a run whose last model call ended on an API error is marked.
 
 ## Secrets
 

@@ -18,19 +18,21 @@ Nothing else can run (rule F2). Prices were checked on 2026-12-11. In practice b
 | Id | Rule, in plain words |
 |---|---|
 | F2 | Only the two models above may be used. |
-| F1 | Work under `payments/` or `auth/` must always run on the strong model. A suggestion from the router cannot lower this. |
-| E1 | The router's suggestion is advice. It is followed only if its confidence is at least 0.6, and never below a minimum (F1). |
-| U1 | If two or more commands fail within the last five model calls, move up to the strong model. |
-| U2 | If the same file has been edited three or more times, move up to the strong model. |
-| D1 | After six calm calls in a row (no step-up signal), the router may move back down to the cheap model. |
-| N1 | Do not switch if staying costs less than switching. A switch is priced first, because a new model cannot reuse the old model's cached conversation. |
-| N2 | Do not switch again within five calls of the last switch. |
-| C1 | A task has a cost ceiling of $1.00 (reference cost). |
-| L1 | The target is 20 seconds or less per model call. |
-| Start | Every task starts on the strong model. |
+| Start | The first call of every task uses the strong model. |
+| U1 | If two or more commands fail within the last five model calls, use the strong model. Cannot be held back by N1 or N2. |
+| U2 | If the same file has been edited three or more times, use the strong model. Cannot be held back by N1 or N2. |
+| E1 | Otherwise the router's suggestion is advice. It is followed only if its confidence is at least 0.6. |
+| D1 | The router may move down to the cheap model only after six calm calls in a row (no step-up signal). Before that, a suggestion to move down is held. |
+| C1 | A task has a cost ceiling of $1.00 (reference cost). Once spent, the router steers to the cheap model. It never stops the task. |
+| N2 | A move that was not forced is held if the last switch was fewer than five calls ago. |
+| N1 | A move down is held if switching would cost more than staying on the very next call. A switch is priced first, because a new model cannot reuse the old model's cached conversation. |
+| F1 | Work under `payments/` or `auth/` must always run on the strong model. This is checked last, after every rule above, so nothing, including the router's suggestion and the cost ceiling, can lower it. |
+| L1 | The target is 20 seconds or less per model call. It is reported in the receipt, not enforced. |
 | Sub-tasks | A sub-task, handed to a fresh context with a written brief, starts on the cheap model. |
 
-Cheap moments to switch: after a long pause (the saved conversation has expired), after the session is compacted, and at the start of a sub-task. The N1 price check accounts for this.
+Rules apply in this order: Start, U1/U2, E1/D1, C1, N2/N1, then F1 last. Moves forced by Start, U1, U2 and C1 skip N1 and N2. Moving up to the strong model never saves money per call, so N1 only ever holds a move down; moves up are justified by trouble in the run (U1, U2) or by a minimum (F1).
+
+Cheap moments to switch: after a long pause (the saved conversation has expired), after the session is compacted, and at the start of a sub-task. The N1 price check accounts for this: with a cold cache, staying is no cheaper than switching.
 
 ## Turning it off
 

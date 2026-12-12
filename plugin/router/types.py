@@ -68,3 +68,4 @@ class Decision:
     rule: str                          # the policy rule that fired, e.g. "F1", "U1", "N1"
     switched: bool
     estimate: SwitchEstimate
+    note: str = ""                     # one plain sentence for /route and the receipt

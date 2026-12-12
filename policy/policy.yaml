@@ -11,6 +11,7 @@ models:
   strong:
     id: gemini-3.5-flash-lite
     provider: google
+    pi_provider: google          # the provider id Pi uses (checked in Pi 1.9.1)
     input: 0.30
     output: 2.50
     cached_input: 0.03
@@ -19,6 +20,7 @@ models:
   cheap:
     id: nvidia/nemotron-3.5-lightning-30b-a3b
     provider: nvidia-nim
+    pi_provider: nvidia          # the provider id Pi uses (checked in Pi 1.9.1)
     input: 0.06
     output: 0.20
     cached_input: 0.03

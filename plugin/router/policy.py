@@ -36,6 +36,7 @@ class ModelSpec:
     cached_input: float
     cache_write_premium: float  # multiple of the input price paid to write a cache entry
     cache_ttl_seconds: float
+    pi_provider: str            # the provider id Pi knows this model under
 
 
 @dataclass(frozen=True)
@@ -175,6 +176,7 @@ def _parse_models(raw: Any) -> Dict[str, ModelSpec]:
             cached_input=_number(_get(m, "cached_input", where), where + ".cached_input"),
             cache_write_premium=_number(_get(m, "cache_write_premium", where), where + ".cache_write_premium", 1.0),
             cache_ttl_seconds=_number(_get(m, "cache_ttl_seconds", where), where + ".cache_ttl_seconds", 0, strictly_above=True),
+            pi_provider=_text(_get(m, "pi_provider", where), where + ".pi_provider"),
         )
     return models
 

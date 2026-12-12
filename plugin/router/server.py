@@ -58,7 +58,9 @@ class RouterServer:
         self.engine = ENGINES[name]()
         self.trace = TraceWriter(msg["trace_path"], self.estimator, msg["task_id"], msg["config"])
         self.session = Session(self.policy)
-        return {"ok": True, "policy_version": self.policy.version, "engine": self.engine.name}
+        models = {t: {"pi_provider": m.pi_provider, "id": m.id} for t, m in self.policy.models.items()}
+        return {"ok": True, "policy_version": self.policy.version, "engine": self.engine.name,
+                "models": models, "start_tier": self.policy.start_tier}
 
     def _route(self, msg):
         features, profile, cost = self.session.build(msg.get("recent", []), msg.get("paths", []), msg["now"])

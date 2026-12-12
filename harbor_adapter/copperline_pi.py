@@ -38,9 +38,9 @@ class CopperlineOptions(PiOptions):
 
 
 # Pi's default is 3 retries starting at 2 s, which gives up after about 14 s. Gemini's free tier allows
-# 15 requests a minute and asks callers to wait about 37 s, so with the default a run ends on a 429 error
-# around call 16. All three configs get these same settings, so rate limiting does not decide the comparison.
-PI_RETRY_SETTINGS = {"retry": {"enabled": True, "maxRetries": 8, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}
+# 15 requests a minute and 250,000 input tokens a minute, and sometimes answers 503 "high demand", so with the
+# default a run ends on an API error around call 16 to 24. All three configs get these same settings, so rate limiting does not decide the comparison.
+PI_RETRY_SETTINGS = {"retry": {"enabled": True, "maxRetries": 15, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}
 
 
 class CopperlinePi(Pi):

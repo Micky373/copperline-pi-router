@@ -39,15 +39,21 @@ case "$CONFIG" in
 esac
 
 mkdir -p jobs
+SUMMARY=()
 for id in "${IDS[@]}"; do
   if [ -f "runs/$CONFIG/$id/result.json" ]; then echo "[skip] $CONFIG $id already collected"; continue; fi
   job="${CONFIG}__${id}__$(date +%H%M%S)"
-  echo "[run ] $CONFIG $id  ($(date +%T))  job=$job"
+  echo "[run ] $CONFIG $id  ($(date +%T))  job=$job   (watch it from another terminal: tools/status.sh)"
+  started=$(date +%s)
   "${CMD[@]}" -t "swe-rebench/$id" --job-name "$job" 2>&1 | tail -n 25 >> "jobs/run_config.log"
+  took=$(( $(date +%s) - started ))
   if python3 tools/make_results.py collect "jobs/$job" --config "$CONFIG"; then
-    echo "[ok  ] $CONFIG $id collected"
+    reward=$(cat "runs/$CONFIG/$id/reward.txt" 2>/dev/null || echo "?")
+    echo "[ok  ] $CONFIG $id collected, reward $reward, took $((took/60))m$((took%60))s"
+    SUMMARY+=("ok    $id  reward $reward  $((took/60))m")
   else
-    echo "[FAIL] $CONFIG $id: nothing collected; see jobs/$job and jobs/run_config.log"
+    echo "[FAIL] $CONFIG $id: nothing collected (took $((took/60))m$((took%60))s); see jobs/$job and jobs/run_config.log"
+    SUMMARY+=("FAIL  $id  $((took/60))m")
   fi
 done
-echo "done: $CONFIG"
+echo; echo "done: $CONFIG"; printf "  %s\n" "${SUMMARY[@]:-nothing run}"

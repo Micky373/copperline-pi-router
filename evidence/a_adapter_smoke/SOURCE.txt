@@ -1,0 +1,2 @@
+harbor job folder: A__AbsaOSS__generate-release-notes-207__121240
+trial: AbsaOSS__generate-release-notes__5kU5Nei

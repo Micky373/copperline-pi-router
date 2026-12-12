@@ -82,6 +82,27 @@ class LoadRunTests(unittest.TestCase):
                 mr.load_run(Path(tmp), POLICY)
 
 
+class EndedOnErrorTests(unittest.TestCase):
+    def test_a_last_call_with_stop_reason_error_is_flagged_and_shown_in_the_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "HELDOUT.md").write_text("1. task_one\n")
+            write_run(tmp / "runs" / "A" / "task_one", "task_one", 0.0)
+            traj_path = tmp / "runs" / "A" / "task_one" / "trajectory.json"
+            traj = json.loads(traj_path.read_text())
+            traj["steps"][-1]["extra"] = {"stop_reason": "error"}
+            traj_path.write_text(json.dumps(traj))
+            self.assertTrue(mr.load_run(traj_path.parent, POLICY)["ended_on_error"])
+            text = mr.build(tmp / "runs", tmp / "HELDOUT.md", REPO / "policy" / "policy.yaml")
+        self.assertIn("FAIL $0.0007 (ended on API error)", text)
+        self.assertIn("ended on an API error | 1 | 0 | 0 |", text)
+
+    def test_a_normal_run_is_not_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_run(Path(tmp), "t", 1.0)
+            self.assertFalse(mr.load_run(Path(tmp), POLICY)["ended_on_error"])
+
+
 class RoutedRunTests(unittest.TestCase):
     def test_routed_run_is_priced_from_the_trace_because_harbor_names_every_step_the_virtual_model(self):
         with tempfile.TemporaryDirectory() as tmp:

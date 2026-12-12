@@ -133,8 +133,12 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
     }
     traj_path = run_dir / "trajectory.json"
     calls, gaps = [], []
+    ended_on_error = False
     if traj_path.exists():
         steps = json.loads(traj_path.read_text(encoding="utf-8"))["steps"]
+        agent_steps = [st for st in steps if st.get("source") == "agent"]
+        if agent_steps:                          # the session's last model call failed with an API error
+            ended_on_error = (agent_steps[-1].get("extra") or {}).get("stop_reason") == "error"
         prev_ts = None
         for step in steps:
             ts = _ts(step["timestamp"]) if step.get("timestamp") else None
@@ -161,6 +165,7 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
                   "prompt": u["uncached_input_tokens"] + u["cached_input_tokens"],
                   "cached": u["cached_input_tokens"], "output": u["output_tokens"]}
                  for u in traced if u["uncached_input_tokens"] + u["cached_input_tokens"] > 0]
+    out["ended_on_error"] = ended_on_error
     out["calls"] = calls
     out["n_calls"] = len(calls)
     out["median_call_gap_seconds"] = statistics.median(gaps) if gaps else None
@@ -197,7 +202,8 @@ def cell(run: Optional[Dict[str, Any]]) -> str:
         return "MISSING"
     if run["error"]:
         return "ERROR (not counted as passed)"
-    return f"{'PASS' if run['passed'] else 'FAIL'} {_money(run.get('cost_total'))}"
+    flag = " (ended on API error)" if run.get("ended_on_error") else ""
+    return f"{'PASS' if run['passed'] else 'FAIL'} {_money(run.get('cost_total'))}{flag}"
 
 
 def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
@@ -257,6 +263,7 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
         return str(sum(vals)) if vals else "- (no router)"
 
     row("Tasks passed", passed_of)
+    row("Runs whose last model call ended on an API error", lambda runs: str(sum(bool(r["ended_on_error"]) for r in runs)))
     row("Reference cost per passed task", per_pass)
     row("Reference cost, uncached input (all runs)", split("cost_uncached"))
     row("Reference cost, cached input (all runs)", split("cost_cached"))

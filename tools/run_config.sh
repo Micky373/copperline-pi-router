@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Run one configuration (A, B or Best) over the held-out ids, one task at a time, and collect each
+# finished trial into runs/<config>/<task id>/. Safe to re-run: a task that is already collected is skipped.
+#
+#   ENV_FILE=../pi_router/.env tools/run_config.sh A            # all five held-out ids
+#   ENV_FILE=../pi_router/.env tools/run_config.sh B copier-org__copier-2646
+#
+# A and B use Harbor's built-in `pi` agent pinned to one model; Best uses the plugin adapter.
+# Retries: -r 1 (one retry after an exception, mostly network flakiness during the container install).
+# Every retry is visible in the job folder and is disclosed in KNOWN_GAPS.md.
+set -uo pipefail
+
+CONFIG="${1:?usage: run_config.sh A|B|Best [task id ...]}"; shift
+cd "$(dirname "$0")/.."
+ENV_FILE="${ENV_FILE:-.env}"
+[ -f "$ENV_FILE" ] || { echo "no env file at $ENV_FILE (set ENV_FILE=...)"; exit 1; }
+set -a; . "$ENV_FILE"; set +a
+
+if [ "$#" -gt 0 ]; then IDS=("$@"); else
+  mapfile -t IDS < <(sed -nE 's/^[[:space:]]*[0-9]+[.)][[:space:]]+([A-Za-z0-9_.-]+)[[:space:]]*$/\1/p' HELDOUT.md)
+fi
+[ "${#IDS[@]}" -gt 0 ] || { echo "no task ids found"; exit 1; }
+
+COMMON=(--skip-credential-checks --ak version=1.9.1 --ak max_turns=25
+        --agent-setup-timeout-multiplier 3 -n 1 -r 1 -o jobs)
+case "$CONFIG" in
+  A)    CMD=(harbor run -a pi -m google/gemini-3.5-flash-lite "${COMMON[@]}" --ae GEMINI_API_KEY="$GEMINI_API_KEY") ;;
+  B)    CMD=(harbor run -a pi -m nvidia/nemotron-3.5-lightning-30b-a3b "${COMMON[@]}" --ae NVIDIA_API_KEY="$NVIDIA_API_KEY") ;;
+  Best) export PYTHONPATH=.
+        CMD=(harbor run -a harbor_adapter.copperline_pi:CopperlinePi -m copperline/router "${COMMON[@]}"
+             --ak router_config=best --ae GEMINI_API_KEY="$GEMINI_API_KEY" --ae NVIDIA_API_KEY="$NVIDIA_API_KEY") ;;
+  *)    echo "config must be A, B or Best"; exit 1 ;;
+esac
+
+mkdir -p jobs
+for id in "${IDS[@]}"; do
+  if [ -f "runs/$CONFIG/$id/result.json" ]; then echo "[skip] $CONFIG $id already collected"; continue; fi
+  job="${CONFIG}__${id}__$(date +%H%M%S)"
+  echo "[run ] $CONFIG $id  ($(date +%T))  job=$job"
+  "${CMD[@]}" -t "swe-rebench/$id" --job-name "$job" 2>&1 | tail -n 25 >> "jobs/run_config.log"
+  if python3 tools/make_results.py collect "jobs/$job" --config "$CONFIG"; then
+    echo "[ok  ] $CONFIG $id collected"
+  else
+    echo "[FAIL] $CONFIG $id: nothing collected; see jobs/$job and jobs/run_config.log"
+  fi
+done
+echo "done: $CONFIG"

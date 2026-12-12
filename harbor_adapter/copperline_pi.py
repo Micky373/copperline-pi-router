@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import Field
 
-from harbor.agents.installed.pi import Pi, PiOptions, _REMOTE_PI_CONFIG_DIR
+from harbor.agents.installed.pi import Pi, PiOptions
 
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = PurePosixPath("/tmp/copperline")
@@ -54,6 +54,14 @@ class CopperlinePi(Pi):
 
     INSTALL_ATTEMPTS = 4
 
+    @staticmethod
+    def settings_command() -> str:
+        """Shell command that writes the retry settings to Pi's default agent directory (same for A, B and Best)."""
+        body = json.dumps(PI_RETRY_SETTINGS, indent=2)
+        return ('mkdir -p "$HOME/.pi/agent" && cat > "$HOME/.pi/agent/settings.json" <<\'COPPERLINE_EOF\'\n'
+                + body + '\nCOPPERLINE_EOF\n'
+                'cat "$HOME/.pi/agent/settings.json"')
+
     async def _install_with_retries(self, environment) -> None:
         """Harbor's own Node + Pi install, unchanged, tried again when the network resets the download.
 
@@ -74,10 +82,11 @@ class CopperlinePi(Pi):
 
     async def install(self, environment) -> None:
         await self._install_with_retries(environment)
-        await self._ensure_config_dir(environment)
-        await self._upload_config_text(          # same retry settings for A, B and Best
-            environment, content=json.dumps(PI_RETRY_SETTINGS, indent=2) + "\n",
-            remote_path=(_REMOTE_PI_CONFIG_DIR / "settings.json").as_posix(), filename="settings.json")
+        # Pi reads settings from its agent directory. Harbor points PI_CODING_AGENT_DIR at its own folder only for
+        # custom-endpoint or MCP runs, so for the built-in google and nvidia providers the directory is Pi's default,
+        # ~/.pi/agent. (A first version wrote to Harbor's folder and was silently ignored: Pi's retry events showed
+        # "maxAttempts": 3, its default. See runs/RUNLOG.md.)
+        await self.exec_as_agent(environment, command=self.settings_command())
         if not self.options.router_enabled:      # configs A and B: pinned model, no plugin
             return
         await self.exec_as_agent(environment, command=f"mkdir -p {REMOTE}/plugin")

@@ -1,0 +1,1282 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26975-86b0-762f-8acd-16d275a9ab1c",
+  "agent": {
+    "name": "pi",
+    "version": "1.9.1",
+    "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T08:53:59.901Z",
+      "source": "user",
+      "message": "Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+      "extra": {
+        "pi_event_id": "98ff07ae",
+        "pi_parent_id": "ea9c9ae4"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T08:54:03.017Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "The user wants me to fix issues detected by Aquasec scanner related to CWE-295: Improper Certificate Validation. This typically involves fixing code that uses `verify: false` in HTTP requests, which disables SSL certificate verification and can lead to man-in-the-middle attacks.\n\nLet me first explore the codebase to find where `verify: false` is being used, and then fix those issues properly by either removing the `verify: false` or replacing it with proper certificate validation.\n\nLet me start by searching for `verify false` or `verify: false` in the codebase.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-ca3ca03a-07b5-4d0c-8575-0999680c1d4c",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -r \"verify.*false\" --include=\"*.js\" --include=\"*.ts\" --include=\"*.json\" --include=\"*.py\" . 2>/dev/null | head -50"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-ca3ca03a-07b5-4d0c-8575-0999680c1d4c",
+            "content": "ig?.format}function maybeParseBetaMessage(message,params,opts){let outputFormat=getOutputFormat(params);return!params||!(\"parse\"in(outputFormat??{}))?{...message,content:message.content.map(block=>{if(block.type===\"text\"){let parsedBlock=Object.defineProperty({...block},\"parsed_output\",{value:null,enumerable:!1});return Object.defineProperty(parsedBlock,\"parsed\",{get(){return opts.logger.warn(\"The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.\"),null},enumerable:!1})}return block}),parsed_output:null}:parseBetaMessage(message,params,opts)}function parseBetaMessage(message,params,opts){let firstParsedOutput=null,content=message.content.map(block=>{if(block.type===\"text\"){let parsedOutput=parseBetaOutputFormat(params,block.text);firstParsedOutput===null&&(firstParsedOutput=parsedOutput);let parsedBlock=Object.defineProperty({...block},\"parsed_output\",{value:parsedOutput,enumerable:!1});return Object.defineProperty(parsedBlock,\"parsed\",{get(){return opts.logger.warn(\"The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.\"),parsedOutput},enumerable:!1})}return block});return{...message,content,parsed_output:firstParsedOutput}}function parseBetaOutputFormat(params,content){let outputFormat=getOutputFormat(params);if(outputFormat?.type!==\"json_schema\")return null;try{return\"parse\"in outputFormat?outputFormat.parse(content):JSON.parse(content)}catch(error){throw new AnthropicError(`Failed to parse structured output: ${error}`)}}var tokenize=input=>{let current=0,tokens=[];for(;current<input.length;){let char=input[current];if(char===\"\\\\\"){current++;continue}if(char===\"{\"){tokens.push({type:\"brace\",value:\"{\"}),current++;continue}if(char===\"}\"){tokens.push({type:\"brace\",value:\"}\"}),current++;continue}if(char===\"[\"){tokens.push({type:\"paren\",value:\"[\"}),current++;continue}if(char===\"]\"){tokens.push({type:\"paren\",value:\"]\"}),current++;continue}if(char===\":\"){tokens.push({type:\"separator\",value:\":\"}),current++;continue}if(char===\",\"){tokens.push({type:\"delimiter\",value:\",\"}),current++;continue}if(char==='\"'){let start=current+1,end=start,danglingQuote=!1;for(;;){if(end=input.indexOf('\"',end),end===-1){danglingQuote=!0;break}let backslashes=0,i=end-1;for(;i>=start&&input[i]===\"\\\\\";)backslashes++,i--;if(backslashes%2===0)break;end++}danglingQuote?current=input.length:(tokens.push({type:\"string\",value:input.slice(start,end)}),current=end+1);continue}if(char&&/\\s/.test(char)){current++;continue}let NUMBERS=/[0-9]/;if(char&&NUMBERS.test(char)||char===\"-\"||char===\".\"){let value=\"\";for(char===\"-\"&&(value+=char,char=input[++current]);char&&(NUMBERS.test(char)||char===\".\"||char===\"e\"||char===\"E\"||(char===\"-\"||char===\"+\")&&(value[value.length-1]===\"e\"||value[value.length-1]===\"E\"));)value+=char,char=input[++current];tokens.push({type:\"number\",value,unterminated:current===input.length});continue}let LETTERS=/[a-z]/i;if(char&&LETTERS.test(char)){let value=\"\";for(;char&&LETTERS.test(char)&&current!==input.length;)value+=char,char=input[++current];if(value==\"true\"||value==\"false\"||value===\"null\")tokens.push({type:\"name\",value});else{current++;continue}continue}current++}return tokens},strip=tokens=>{let open=[];for(let token of tokens)(token.type===\"brace\"||token.type===\"paren\")&&(token.value===\"{\"||token.value===\"[\"?open.push(token.value):open.pop());let innermostOpenBracket=open[open.length-1],length=tokens.length,JSON_NUMBER=/^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?$/;for(;length>0;){let lastToken=tokens[length-1];switch(lastToken.type){case\"separator\":length--;continue;case\"number\":if(lastToken.unterminated||!JSON_NUMBER.test(lastToken.value)){length--;continue}break;case\"string\":let tokenBeforeTheLastToken=tokens[length-2];if(innermostOpenBracket===\"{\"&&(tokenBeforeTheLastToken?.type===\"delimiter\"||tokenBeforeTheLastToken?.type===\"brace\"&&tokenBeforeTheLastToken.value===\"{\")){length--;continue}break;case\"delimiter\":length--;break}break}return tokens.slice(0,length)},unstrip=tokens=>{let tail=[];return tokens.map(token=>{token.type===\"brace\"&&(token.value===\"{\"?tail.push(\"}\"):tail.splice(tail.lastIndexOf(\"}\"),1)),token.type===\"paren\"&&(token.value===\"[\"?tail.push(\"]\"):tail.splice(tail.lastIndexOf(\"]\"),1))}),tail.length>0&&tail.reverse().map(item=>{item===\"}\"?tokens.push({type:\"brace\",value:\"}\"}):item===\"]\"&&tokens.push({type:\"paren\",value:\"]\"})}),tokens},generate=tokens=>{let output=\"\";return tokens.map(token=>{token.type===\"string\"?output+='\"'+token.value+'\"':output+=token.value}),output},partialParse=input=>JSON.parse(generate(unstrip(strip(tokenize(input)))));var JSON_BUF_PROPERTY=\"__json_buf\";function withLazyInput(prev,jsonBuf){let next={};for(let key of Object.keys(prev))key!==\"input\"&&(next[key]=prev[key]);Object.defineProperty(next,JSON_BUF_PROPERTY,{value:jsonBuf,enumerable:!1,writable:!0});let input,parsed=!1;return Object.defineProperty(next,\"input\",{enumerable:!0,configurable:!0,get(){return parsed||(input=jsonBuf?partialParse(jsonBuf):{},parsed=!0),input}}),next}var _BetaMessageStream_instances,_BetaMessageStream_currentMessageSnapshot,_BetaMessageStream_params,_BetaMessageStream_connectedPromise,_BetaMessageStream_resolveConnectedPromise,_BetaMessageStream_rejectConnectedPromise,_BetaMessageStream_endPromise,_BetaMessageStream_resolveEndPromise,_BetaMessageStream_rejectEndPromise,_BetaMessageStream_listeners,_BetaMessageStream_ended,_BetaMessageStream_errored,_BetaMessageStream_aborted,_BetaMessageStream_catchingPromiseCreated,_BetaMessageStream_response,_BetaMessageStream_request_id,_BetaMessageStream_workspace_id,_BetaMessageStream_logger,_BetaMessageStream_getFinalMessage,_BetaMessageStream_getFinalText,_BetaMessageStream_handleError,_BetaMessageStream_beginRequest,_BetaMessageStream_addStreamEvent,_BetaMessageStream_endRequest,_BetaMessageStream_accumulateMessage,_BetaMessageStream_toolInputParseError;function tracksToolInput(content){return content.type===\"tool_use\"||content.type===\"server_tool_use\"||content.type===\"mcp_tool_use\"}var BetaMessageStream=(()=>{class BetaMessageStream2{constructor(params,opts){_BetaMessageStream_instances.add(this),this.messages=[],this.receivedMessages=[],_BetaMessageStream_currentMessageSnapshot.set(this,void 0),_BetaMessageStream_params.set(this,null),this.controller=new AbortController,_BetaMessageStream_connectedPromise.set(this,void 0),_BetaMessageStream_resolveConnectedPromise.set(this,()=>{}),_BetaMessageStream_rejectConnectedPromise.set(this,()=>{}),_BetaMessageStream_endPromise.set(this,void 0),_BetaMessageStream_resolveEndPromise.set(this,()=>{}),_BetaMessageStream_rejectEndPromise.set(this,()=>{}),_BetaMessageStream_listeners.set(this,{}),_BetaMessageStream_ended.set(this,!1),_BetaMessageStream_errored.set(this,!1),_BetaMessageStream_aborted.set(this,!1),_BetaMessageStream_catchingPromiseCreated.set(this,!1),_BetaMessageStream_response.set(this,void 0),_BetaMessageStream_request_id.set(this,void 0),_BetaMessageStream_workspace_id.set(this,void 0),_BetaMessageStream_logger.set(this,void 0),_BetaMessageStream_handleError.set(this,error=>{if(__classPrivateFieldSet(this,_BetaMessageStream_errored,!0,\"f\"),isAbortError(error)&&(error=new APIUserAbortError),error instanceof APIUserAbortError)return __classPrivateFieldSet(this,_BetaMessageStream_aborted,!0,\"f\"),this._emit(\"abort\",error);if(error instanceof AnthropicError)return this._emit(\"error\",error);if(error instanceof Error){let anthropicError=new AnthropicError(error.message);return anthropicError.cause=error,this._emit(\"error\",anthropicError)}return this._emit(\"error\",new AnthropicError(String(error)))}),__classPrivateFieldSet(this,_BetaMessageStream_connectedPromise,new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_resolveConnectedPromise,resolve,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_rejectConnectedPromise,reject,\"f\")}),\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_endPromise,new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_resolveEndPromise,resolve,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_rejectEndPromise,reject,\"f\")}),\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_connectedPromise,\"f\").catch(()=>{}),__classPrivateFieldGet(this,_BetaMessageStream_endPromise,\"f\").catch(()=>{}),__classPrivateFieldSet(this,_BetaMessageStream_params,params,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_logger,opts?.logger??console,\"f\")}get response(){return __classPrivateFieldGet(this,_BetaMessageStream_response,\"f\")}get request_id(){return __classPrivateFieldGet(this,_BetaMessageStream_request_id,\"f\")}get workspace_id(){return __classPrivateFieldGet(this,_BetaMessageStream_workspace_id,\"f\")}async withResponse(){__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\");let response=await __classPrivateFieldGet(this,_BetaMessageStream_connectedPromise,\"f\");if(!response)throw new Error(\"Could not resolve a `Response` object\");return{data:this,response,request_id:response.headers.get(\"request-id\"),workspace_id:response.headers.get(\"anthropic-workspace-id\")}}static fromReadableStream(stream){let runner=new BetaMessageStream2(null);return runner._run(()=>runner._fromReadableStream(stream)),runner}static createMessage(messages,params,options,{logger}={}){let runner=new BetaMessageStream2(params,{logger});for(let message of params.messages)runner._addMessageParam(message);return __classPrivateFieldSet(runner,_BetaMessageStream_params,{...params,stream:!0},\"f\"),runner._run(()=>runner._createMessage(messages,{...params,stream:!0},{...options,headers:{...options?.headers,[STAINLESS_HELPER_METHOD_HEADER]:\"stream\"}})),runner}_run(executor){executor().then(()=>{this._emitFinal(),this._emit(\"end\")},__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\"))}_addMessageParam(message){this.messages.push(message)}_addMessage(message,emit=!0){this.receivedMessages.push(message),emit&&this._emit(\"message\",message)}async _createMessage(messages,params,options){let signal=options?.signal,abortHandler;signal&&(signal.aborted&&this.controller.abort(),abortHandler=this.controller.abort.bind(this.controller),signal.addEventListener(\"abort\",abortHandler));try{__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_beginRequest).call(this);let{response,data:stream}=await messages.create({...params,stream:!0},{...options,signal:this.controller.signal}).withResponse();this._connected(response);for await(let event of stream)__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_addStreamEvent).call(this,event);if(stream.controller.signal?.aborted)throw new APIUserAbortError;__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_endRequest).call(this)}finally{signal&&abortHandler&&signal.removeEventListener(\"abort\",abortHandler)}}_connected(response){this.ended||(__classPrivateFieldSet(this,_BetaMessageStream_response,response,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_request_id,response?.headers.get(\"request-id\"),\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_workspace_id,response?.headers.get(\"anthropic-workspace-id\"),\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_resolveConnectedPromise,\"f\").call(this,response),this._emit(\"connect\"))}get ended(){return __classPrivateFieldGet(this,_BetaMessageStream_ended,\"f\")}get errored(){return __classPrivateFieldGet(this,_BetaMessageStream_errored,\"f\")}get aborted(){return __classPrivateFieldGet(this,_BetaMessageStream_aborted,\"f\")}abort(){this.controller.abort()}on(event,listener){return(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]||(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=[])).push({listener}),this}off(event,listener){let listeners=__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event];if(!listeners)return this;let index=listeners.findIndex(l=>l.listener===listener);return index>=0&&listeners.splice(index,1),this}once(event,listener){return(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]||(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=[])).push({listener,once:!0}),this}emitted(event){return new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\"),event!==\"error\"&&this.once(\"error\",reject),this.once(event,resolve)})}async done(){__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\"),await __classPrivateFieldGet(this,_BetaMessageStream_endPromise,\"f\")}get currentMessage(){return __classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\")}async finalMessage(){return await this.done(),__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalMessage).call(this)}async finalText(){return await this.done(),__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalText).call(this)}_emit(event,...args){if(__classPrivateFieldGet(this,_BetaMessageStream_ended,\"f\"))return;event===\"end\"&&(__classPrivateFieldSet(this,_BetaMessageStream_ended,!0,\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_resolveEndPromise,\"f\").call(this));let listeners=__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event];if(listeners&&(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=listeners.filter(l=>!l.once),listeners.forEach(({listener})=>listener(...args))),event===\"abort\"){let error=args[0];!__classPrivateFieldGet(this,_BetaMessageStream_catchingPromiseCreated,\"f\")&&!listeners?.length&&Promise.reject(error),__classPrivateFieldGet(this,_BetaMessageStream_rejectConnectedPromise,\"f\").call(this,error),__classPrivateFieldGet(this,_BetaMessageStream_rejectEndPromise,\"f\").call(this,error),this._emit(\"end\");return}if(event===\"error\"){let error=args[0];!__classPrivateFieldGet(this,_BetaMessageStream_catchingPromiseCreated,\"f\")&&!listeners?.length&&Promise.reject(error),__classPrivateFieldGet(this,_BetaMessageStream_rejectConnectedPromise,\"f\").call(this,error),__classPrivateFieldGet(this,_BetaMessageStream_rejectEndPromise,\"f\").call(this,error),this._emit(\"end\")}}_emitFinal(){this.receivedMessages.at(-1)&&this._emit(\"finalMessage\",__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalMessage).call(this))}async _fromReadableStream(readableStream,options){let signal=options?.signal,abortHandler;signal&&(signal.aborted&&this.controller.abort(),abortHandler=this.controller.abort.bind(this.controller),signal.addEventListener(\"abort\",abortHandler));try{__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_beginRequest).call(this),this._connected(null);let stream=Stream.fromReadableStream(readableStream,this.controller);for await(let event of stream)__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_addStreamEvent).call(this,event);if(stream.controller.signal?.aborted)throw new APIUserAbortError;__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_endRequest).call(this)}finally{signal&&abortHandler&&signal.removeEventListener(\"abort\",abortHandler)}}[(_BetaMessageStream_currentMessageSnapshot=new WeakMap,_BetaMessageStream_params=new WeakMap,_BetaMessageStream_connectedPromise=new WeakMap,_BetaMessageStream_resolveConnectedPromise=new WeakMap,_BetaMessageStream_rejectConnectedPromise=new WeakMap,_BetaMessageStream_endPromise=new WeakMap,_BetaMessageStream_resolveEndPromise=new WeakMap,_BetaMessageStream_rejectEndPromise=new WeakMap,_BetaMessageStream_listeners=new WeakMap,_BetaMessageStream_ended=new WeakMap,_BetaMessageStream_errored=new WeakMap,_BetaMessageStream_aborted=new WeakMap,_BetaMessageStream_catchingPromiseCreated=new WeakMap,_BetaMessageStream_response=new WeakMap,_BetaMessageStream_request_id=new WeakMap,_BetaMessageStream_workspace_id=new WeakMap,_BetaMessageStream_logger=new WeakMap,_BetaMessageStream_handleError=new WeakMap,_BetaMessageStream_instances=new WeakSet,_BetaMessageStream_getFinalMessage=function(){if(this.receivedMessages.length===0)throw new AnthropicError(\"stream ended without producing a Message with role=assistant\");return this.receivedMessages.at(-1)},_BetaMessageStream_getFinalText=function(){if(this.receivedMessages.length===0)throw new AnthropicError(\"stream ended without producing a Message with role=assistant\");let textBlocks=this.receivedMessages.at(-1).content.filter(block=>block.type===\"text\").map(block=>block.text);if(textBlocks.length===0)throw new AnthropicError(\"stream ended without producing a content block with type=text\");return textBlocks.join(\" \")},_BetaMessageStream_beginRequest=function(){this.ended||__classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,void 0,\"f\")},_BetaMessageStream_addStreamEvent=function(event){if(this.ended)return;let messageSnapshot=__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_accumulateMessage).call(this,event);switch(this._emit(\"streamEvent\",event,messageSnapshot),event.type){case\"content_block_delta\":{let content=messageSnapshot.content.at(-1);switch(event.delta.type){case\"text_delta\":{content.type===\"text\"&&this._emit(\"text\",event.delta.text,content.text||\"\");break}case\"citations_delta\":{content.type===\"text\"&&this._emit(\"citation\",event.delta.citation,content.citations??[]);break}case\"input_json_delta\":{if(tracksToolInput(content)&&__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\").inputJson?.length){let jsonSnapshot;try{jsonSnapshot=content.input}catch(err){__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\").call(this,__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_toolInputParseError).call(this,content,err));break}this._emit(\"inputJson\",event.delta.partial_json,jsonSnapshot)}break}case\"thinking_delta\":{content.type===\"thinking\"&&this._emit(\"thinking\",event.delta.thinking,content.thinking);break}case\"signature_delta\":{content.type===\"thinking\"&&this._emit(\"signature\",content.signature);break}case\"compaction_delta\":{content.type===\"compaction\"&&content.content&&this._emit(\"compaction\",content.content);break}default:event.delta}break}case\"message_stop\":{this._addMessageParam(messageSnapshot),this._addMessage(maybeParseBetaMessage(messageSnapshot,__classPrivateFieldGet(this,_BetaMessageStream_params,\"f\"),{logger:__classPrivateFieldGet(this,_BetaMessageStream_logger,\"f\")}),!0);break}case\"content_block_stop\":{this._emit(\"contentBlock\",messageSnapshot.content.at(-1));break}case\"message_start\":{__classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,messageSnapshot,\"f\");break}case\"content_block_start\":case\"message_delta\":break}},_BetaMessageStream_endRequest=function(){if(this.ended)throw new AnthropicError(\"stream has ended, this shouldn't happen\");let snapshot=__classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\");if(!snapshot)throw new AnthropicError(\"request ended without sending any chunks\");return __classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,void 0,\"f\"),maybeParseBetaMessage(snapshot,__classPrivateFieldGet(this,_BetaMessageStream_params,\"f\"),{logger:__classPrivateFieldGet(this,_BetaMessageStream_logger,\"f\")})},_BetaMessageStream_accumulateMessage=function(event){let snapshot=__classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\");if(event.type===\"message_start\"){if(snapshot)throw new AnthropicError(`Unexpected event order, got ${event.type} before receiving \"message_stop\"`);return event.message}if(!snapshot)throw new AnthropicError(`Unexpected event order, got ${event.type} before \"message_start\"`);switch(event.type){case\"message_stop\":return snapshot;case\"message_delta\":return snapshot.stop_reason=event.delta.stop_reason,snapshot.stop_sequence=event.delta.stop_sequence,snapshot.stop_details=event.delta.stop_details,snapshot.usage.output_tokens=event.usage.output_tokens,event.delta.container!=null&&(snapshot.container=event.delta.container),event.context_management!=null&&(snapshot.context_management=event.context_management),event.input_transformations!=null&&(snapshot.input_transformations=event.input_transformations),event.usage.input_tokens!=null&&(snapshot.usage.input_tokens=event.usage.input_tokens),event.usage.cache_creation_input_tokens!=null&&(snapshot.usage.cache_creation_input_tokens=event.usage.cache_creation_input_tokens),event.usage.cache_read_input_tokens!=null&&(snapshot.usage.cache_read_input_tokens=event.usage.cache_read_input_tokens),event.usage.server_tool_use!=null&&(snapshot.usage.server_tool_use=event.usage.server_tool_use),event.usage.iterations!=null&&(snapshot.usage.iterations=event.usage.iterations),event.usage.fallback_credit!=null&&(snapshot.usage.fallback_credit=event.usage.fallback_credit),event.usage.output_tokens_details!=null&&(snapshot.usage.output_tokens_details=event.usage.output_tokens_details),snapshot;case\"content_block_start\":return snapshot.content.push(event.content_block),event.content_block.type===\"fallback\"&&(snapshot.model=event.content_block.to.model),snapshot;case\"content_block_delta\":{let snapshotContent=snapshot.content.at(event.index);switch(event.delta.type){case\"text_delta\":{snapshotContent?.type===\"text\"&&(snapshot.content[event.index]={...snapshotContent,text:(snapshotContent.text||\"\")+event.delta.text});break}case\"citations_delta\":{snapshotContent?.type===\"text\"&&(snapshot.content[event.index]={...snapshotContent,citations:[...snapshotContent.citations??[],event.delta.citation]});break}case\"input_json_delta\":{if(snapshotContent&&tracksToolInput(snapshotContent)){let jsonBuf=(snapshotContent[JSON_BUF_PROPERTY]||\"\")+event.delta.partial_json;snapshot.content[event.index]=withLazyInput(snapshotContent,jsonBuf)}break}case\"thinking_delta\":{snapshotContent?.type===\"thinking\"&&(snapshot.content[event.index]={...snapshotContent,thinking:snapshotContent.thinking+event.delta.thinking});break}case\"signature_delta\":{snapshotContent?.type===\"thinking\"&&(snapshot.content[event.index]={...snapshotContent,signature:event.delta.signature});break}case\"compaction_delta\":{if(snapshotContent?.type===\"compaction\"){let block={...snapshotContent,content:event.delta.content};\"encrypted_content\"in event.delta&&(block.encrypted_content=event.delta.encrypted_content),snapshot.content[event.index]=block}break}default:event.delta}return snapshot}case\"content_block_stop\":{let snapshotContent=snapshot.content.at(event.index);if(snapshotContent&&tracksToolInput(snapshotContent)&&JSON_BUF_PROPERTY in snapshotContent){let input;try{input=snapshotContent.input}catch(err){input={},__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\").call(this,__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_toolInputParseError).call(this,snapshotContent,err))}Object.defineProperty(snapshotContent,\"input\",{value:input,enumerable:!0,configurable:!0,writable:!0})}return snapshot}}},_BetaMessageStream_toolInputParseError=function(block,err){let jsonBuf=block[JSON_BUF_PROPERTY];return new AnthropicError(`Unable to parse tool parameter JSON from model. Please retry your request or adjust your prompt. Error: ${err}. JSON: ${jsonBuf}`)},Symbol.asyncIterator)](){let pushQueue=[],readQueue=[],done=!1;return this.on(\"streamEvent\",event=>{let reader=readQueue.shift();reader?reader.resolve(event):pushQueue.push(event)}),this.on(\"end\",()=>{done=!0;for(let reader of readQueue)reader.resolve(void 0);readQueue.length=0}),this.on(\"abort\",err=>{done=!0;for(let reader of readQueue)reader.reject(err);readQueue.length=0}),this.on(\"error\",err=>{done=!0;for(let reader of readQueue)reader.reject(err);readQueue.length=0}),{next:async()=>pushQueue.length?{value:pushQueue.shift(),done:!1}:done?{value:void 0,done:!0}:new Promise((resolve,reject)=>readQueue.push({resolve,reject})).then(chunk2=>chunk2?{value:chunk2,done:!1}:{value:void 0,done:!0}),return:async()=>(this.abort(),{value:void 0,done:!0})}}toReadableStream(){return new Stream(this[Symbol.asyncIterator].bind(this),this.controller).toReadableStream()}}return BetaMessageStream2})();var _BetaToolRunnerStream_instances,_BetaToolRunnerStream_onToolCall,_BetaToolRunnerStream_emitted,_BetaToolRunnerStream_readers,_BetaToolRunnerStream_toolCalls,_BetaToolRunnerStream_closed,_BetaToolRunnerStream_ready,_BetaToolRunnerStream_fallback,_BetaToolRunnerStream_track,_BetaToolRunnerStream_release,_BetaToolRunnerStream_removeReader,BetaToolRunnerStream=(()=>{class BetaToolRunnerStream2 extends BetaMessageStream{constructor(params,onToolCall){super(params),_BetaToolRunnerStream_instances.add(this),_BetaToolRunnerStream_onToolCall.set(this,void 0),_BetaToolRunnerStream_emitted.set(this,0),_BetaToolRunnerStream_readers.set(this,[]),_BetaToolRunnerStream_toolCalls.set(this,[]),_BetaToolRunnerStream_closed.set(this,void 0),_BetaToolRunnerStream_ready.set(this,[]),_BetaToolRunnerStream_fallback.set(this,!1),__classPrivateFieldSet(this,_BetaToolRunnerStream_onToolCall,onToolCall,\"f\")}get toolCalls(){return __classPrivateFieldGet(this,_BetaToolRunnerStream_toolCalls,\"f\")}static start(messages,params,options,onToolCall){let stream=new BetaToolRunnerStream2({...params,stream:!0},onToolCall);for(let message of params.messages)stream._addMessageParam(message);return stream._run(()=>stream._createMessage(messages,{...params,stream:!0},{...options,headers:{...options?.headers,[STAINLESS_HELPER_METHOD_HEADER]:\"stream\"}})),stream}_emit(event,...args){var _a2;if(event!==\"streamEvent\"||this.ended){super._emit(event,...args);return}__classPrivateFieldSet(this,_BetaToolRunnerStream_emitted,(_a2=__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\"),_a2++,_a2),\"f\");let[streamEvent,snapshot]=args,block=streamEvent.type===\"content_block_stop\"?snapshot.content[streamEvent.index]:void 0,closed=block?.type===\"tool_use\"?block:void 0;closed&&__classPrivateFieldGet(this,_BetaToolRunnerStream_toolCalls,\"f\").push(closed),super._emit(event,...args),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_track).call(this,streamEvent,closed),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this)}[(_BetaToolRunnerStream_onToolCall=new WeakMap,_BetaToolRunnerStream_emitted=new WeakMap,_BetaToolRunnerStream_readers=new WeakMap,_BetaToolRunnerStream_toolCalls=new WeakMap,_BetaToolRunnerStream_closed=new WeakMap,_BetaToolRunnerStream_ready=new WeakMap,_BetaToolRunnerStream_fallback=new WeakMap,_BetaToolRunnerStream_instances=new WeakSet,Symbol.asyncIterator)](){let iterator=super[Symbol.asyncIterator](),reader={handled:__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\")};__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").push(reader);let holdsEvent=!1;return{next:async()=>{holdsEvent&&(holdsEvent=!1,reader.handled++,__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this));try{let result=await iterator.next();return holdsEvent=!result.done,result.done&&__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),result}catch(error){throw __classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),error}},return:async()=>{let result=iterator.return?.();return __classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),await result??{value:void 0,done:!0}}}}}return _BetaToolRunnerStream_track=function(event,closed){if(__classPrivateFieldGet(this,_BetaToolRunnerStream_fallback,\"f\"))return;if(event.type===\"content_block_start\"&&event.content_block.type===\"fallback\"){__classPrivateFieldSet(this,_BetaToolRunnerStream_fallback,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,void 0,\"f\");return}let movedOn=event.type===\"content_block_start\"||event.type===\"message_delta\"&&event.delta.stop_reason===\"tool_use\";__classPrivateFieldGet(this,_BetaToolRunnerStream_closed,\"f\")&&movedOn&&(__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\").push({toolUse:__classPrivateFieldGet(this,_BetaToolRunnerStream_closed,\"f\"),event:__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\")}),__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,void 0,\"f\")),closed&&__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,closed,\"f\")},_BetaToolRunnerStream_release=function(){if(this.errored||this.controller.signal.aborted)return;let handled=Math.min(__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\"),...__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").map(reader=>reader.handled));for(;__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\")[0]&&__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\")[0].event<=handled;)__classPrivateFieldGet(this,_BetaToolRunnerStream_onToolCall,\"f\").call(this,__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\").shift().toolUse)},_BetaToolRunnerStream_removeReader=function(reader){let index=__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").indexOf(reader);index>=0&&(__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").splice(index,1),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this))},BetaToolRunnerStream2})();var _BetaToolRunner_instances,_BetaToolRunner_consumed,_BetaToolRunner_mutated,_BetaToolRunner_state,_BetaToolRunner_options,_BetaToolRunner_message,_BetaToolRunner_stream,_BetaToolRunner_toolResponse,_BetaToolRunner_completion,_BetaToolRunner_iterationCount,_BetaToolRunner_compaction,_BetaToolRunner_calls,_BetaToolRunner_lastStopReason,_BetaToolRunner_toolOverrides,_BetaToolRunner_pendingToolChanges,_BetaToolRunner_send,_BetaToolRunner_streamThatStartsTools,_BetaToolRunner_startedCallsSettled,_BetaToolRunner_compact,_BetaToolRunner_runnableTools,_BetaToolRunner_availableToolNames,_BetaToolRunner_recordRemovalsFromHistory,_BetaToolRunner_compactAfterFinalTurn,_BetaToolRunner_generateToolResponse,_BetaToolRunner_flushPendingToolChanges,_BetaToolRunner_pendingToolChangesMessage,BetaToolRunner=(()=>{class BetaToolRunner2{constructor(client,params,options){_BetaToolRunner_instances.add(this),this.client=client,_BetaToolRunner_consumed.set(this,!1),_BetaToolRunner_mutated.set(this,!1),_BetaToolRunner_state.set(this,void 0),_BetaToolRunner_options.set(this,void 0),_BetaToolRunner_message.set(this,void 0),_BetaToolRunner_stream.set(this,void 0),_BetaToolRunner_toolResponse.set(this,void 0),_BetaToolRunner_completion.set(this,void 0),_BetaToolRunner_iterationCount.set(this,0),_BetaToolRunner_compaction.set(this,{status:\"idle\"}),_BetaToolRunner_calls.set(this,void 0),_BetaToolRunner_lastStopReason.set(this,null),_BetaToolRunner_toolOverrides.set(this,new Map),_BetaToolRunner_pendingToolChanges.set(this,[]),rejectCompactionParam(params),rejectCompactionControl(params),rejectRunToolsEagerlyWithoutStream(params),__classPrivateFieldSet(this,_BetaToolRunner_state,{params:{...params,messages:JSON.parse(JSON.stringify(params.messages))}},\"f\");let collected=collectStainlessHelpers(params.tools,params.messages);__classPrivateFieldSet(this,_BetaToolRunner_options,{...options,headers:buildHeaders([helperHeader(\"BetaToolRunner\"),collected.length?{[STAINLESS_HELPER_HEADER]:collected.join(\", \")}:void 0,options?.headers])},\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_completion,promiseWithResolvers(),\"f\")}async*[(_BetaToolRunner_consumed=new WeakMap,_BetaToolRunner_mutated=new WeakMap,_BetaToolRunner_state=new WeakMap,_BetaToolRunner_options=new WeakMap,_BetaToolRunner_message=new WeakMap,_BetaToolRunner_stream=new WeakMap,_BetaToolRunner_toolResponse=new WeakMap,_BetaToolRunner_completion=new WeakMap,_BetaToolRunner_iterationCount=new WeakMap,_BetaToolRunner_compaction=new WeakMap,_BetaToolRunner_calls=new WeakMap,_BetaToolRunner_lastStopReason=new WeakMap,_BetaToolRunner_toolOverrides=new WeakMap,_BetaToolRunner_pendingToolChanges=new WeakMap,_BetaToolRunner_instances=new WeakSet,Symbol.asyncIterator)](){var _a2;if(__classPrivateFieldGet(this,_BetaToolRunner_consumed,\"f\"))throw new AnthropicError(\"Cannot iterate over a consumed stream\");__classPrivateFieldSet(this,_BetaToolRunner_consumed,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_mutated,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\");try{for(;;)try{if(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.max_iterations&&__classPrivateFieldGet(this,_BetaToolRunner_iterationCount,\"f\")>=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.max_iterations)break;if(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_flushPendingToolChanges).call(this),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status===\"scheduled\"&&determineNextStepFromStopReason(__classPrivateFieldGet(this,_BetaToolRunner_lastStopReason,\"f\"))!==\"resume\"){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compact).call(this,__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").config);continue}__classPrivateFieldSet(this,_BetaToolRunner_mutated,!1,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_iterationCount,(_a2=__classPrivateFieldGet(this,_BetaToolRunner_iterationCount,\"f\"),_a2++,_a2),\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_message,void 0,\"f\");let{max_iterations,runToolsEagerly,...params}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params;if(yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_send).call(this,params),__classPrivateFieldGet(this,_BetaToolRunner_mutated,\"f\"))__classPrivateFieldSet(this,_BetaToolRunner_lastStopReason,null,\"f\");else{let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"),nextStep=determineNextStepFromStopReason(message.stop_reason);__classPrivateFieldSet(this,_BetaToolRunner_lastStopReason,message.stop_reason,\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push({role:message.role,content:message.content});let{container}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params;if(message.container&&(container==null?__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.container=message.container.id:typeof container==\"object\"&&container.id==null&&(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.container={...container,id:message.container.id})),nextStep===\"stop\"){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compactAfterFinalTurn).call(this);break}if(nextStep===\"resume\")continue}let toolMessage=await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_generateToolResponse).call(this,__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.at(-1));if(toolMessage)__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push(toolMessage);else if(!__classPrivateFieldGet(this,_BetaToolRunner_mutated,\"f\")){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compactAfterFinalTurn).call(this);break}}finally{__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\")?.abort(),__classPrivateFieldSet(this,_BetaToolRunner_stream,void 0,\"f\")}if(await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_startedCallsSettled).call(this),!__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))throw new AnthropicError(\"ToolRunner concluded without a message from the server\");__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").resolve(await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))}catch(error){throw __classPrivateFieldSet(this,_BetaToolRunner_consumed,!1,\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").promise.catch(()=>{}),__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").reject(error),__classPrivateFieldSet(this,_BetaToolRunner_completion,promiseWithResolvers(),\"f\"),error}}setMessagesParams(paramsOrMutator){let params=typeof paramsOrMutator==\"function\"?paramsOrMutator(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params):paramsOrMutator;if(rejectCompactionParam(params),rejectRunToolsEagerlyWithoutStream(params),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"idle\"&&rejectCompactionEdit(params),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status===\"in_flight\"&&params.messages!==__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages)throw new AnthropicError(\"Message params can't be changed while the conversation is being compacted, because the compaction response is about to replace them. Change them after this iteration instead.\");__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params=params,__classPrivateFieldSet(this,_BetaToolRunner_mutated,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\")}setRequestOptions(optionsOrMutator){typeof optionsOrMutator==\"function\"?__classPrivateFieldSet(this,_BetaToolRunner_options,optionsOrMutator(__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"):__classPrivateFieldSet(this,_BetaToolRunner_options,{...__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),...optionsOrMutator},\"f\")}async generateToolResponse(signal=__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\").signal){let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\")??this.params.messages.at(-1);return message?__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_generateToolResponse).call(this,message,signal):null}deferToolCall(toolUse){let id=typeof toolUse==\"string\"?toolUse:toolUse.id;__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")&&!__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\").has(id)&&__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\").set(id,{status:\"held\"})}get deferredToolCalls(){let stream=__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\"),calls=__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\");return!(stream instanceof BetaToolRunnerStream)||!calls?[]:stream.toolCalls.filter(toolUse=>calls.get(toolUse.id)?.status===\"held\")}done(){return __classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").promise}async runUntilDone(){if(!__classPrivateFieldGet(this,_BetaToolRunner_consumed,\"f\"))for await(let _ of this);return this.done()}get params(){return __classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params}pushMessages(...messages){this.setMessagesParams(params=>({...params,messages:[...params.messages,...messages]}))}compactBeforeNextTurn(compaction){__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"in_flight\"&&(rejectCompactionEdit(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params),__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"scheduled\",config:compaction??{type:\"summarize\"}},\"f\"))}addTools(...tools){for(let tool of tools)\"name\"in tool&&__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(tool.name,\"run\"in tool?tool:null),__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").push({type:\"addition\",tool})}removeTools(...tools){for(let tool of tools){let name=typeof tool==\"string\"?tool:tool.name;__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(name,null),__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").push({type:\"removal\",name})}}then(onfulfilled,onrejected){return this.runUntilDone().then(onfulfilled,onrejected)}}return _BetaToolRunner_send=async function*(params){await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_startedCallsSettled).call(this),__classPrivateFieldSet(this,_BetaToolRunner_calls,void 0,\"f\"),params.stream?(__classPrivateFieldSet(this,_BetaToolRunner_stream,__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.runToolsEagerly?__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_streamThatStartsTools).call(this,params):this.client.beta.messages.stream({...params},__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_message,__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\").finalMessage(),\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\").catch(()=>{}),yield __classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\")):(__classPrivateFieldSet(this,_BetaToolRunner_message,this.client.beta.messages.create({...params,stream:!1},__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"),yield __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))},_BetaToolRunner_streamThatStartsTools=function(params){let calls=new Map;return __classPrivateFieldSet(this,_BetaToolRunner_calls,calls,\"f\"),BetaToolRunnerStream.start(this.client.beta.messages,params,__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),toolUse=>{if(calls.has(toolUse.id))return;let result=runToolCall(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this),__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this),toolUse,__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"));result.catch(()=>{}),calls.set(toolUse.id,{status:\"started\",result})})},_BetaToolRunner_startedCallsSettled=async function(){let started=[...__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")?.values()??[]].filter(call=>call.status===\"started\");await Promise.allSettled(started.map(call=>call.result))},_BetaToolRunner_compact=async function*(compaction){rejectCompactionEdit(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params);let{max_iterations,runToolsEagerly,...requestParams}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params,params=withoutCompactionIncompatibleParams(requestParams);__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"in_flight\"},\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\");let lastMessage=__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\");try{yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_send).call(this,{...params,compaction});let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\");message.content.some(block=>block.type===\"compaction\"&&block.content)?(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_recordRemovalsFromHistory).call(this),__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages=[{role:message.role,content:message.content}]):(loggerFor(this.client).warn(\"Compaction produced no summary; keeping the conversation as it is.\"),__classPrivateFieldSet(this,_BetaToolRunner_message,lastMessage,\"f\"))}finally{__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"idle\"},\"f\")}},_BetaToolRunner_runnableTools=function(){let runnable=new Map;for(let tool of __classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.tools)\"run\"in tool&&runnable.set(tool.name,tool);for(let[name,tool]of __classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\"))tool?runnable.set(name,tool):runnable.delete(name);return runnable},_BetaToolRunner_availableToolNames=function(){let available=new Set(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this).keys());for(let message of[...__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages,__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_pendingToolChangesMessage).call(this)])if(typeof message.content!=\"string\"){for(let block of message.content)if(message.role===\"system\")applyToolChange(block,available);else if(message.role===\"assistant\"&&block.type===\"compaction\")for(let change of block.tool_changes??[])applyToolChange(change,available)}return available},_BetaToolRunner_recordRemovalsFromHistory=function(){let available=__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this);for(let name of __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this).keys())available.has(name)||__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(name,null)},_BetaToolRunner_compactAfterFinalTurn=async function*(){if(__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"scheduled\")return;let lastContent=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.at(-1)?.content;if(Array.isArray(lastContent)&&lastContent.some(block=>block.type===\"tool_use\")){loggerFor(this.client).warn(\"The pending compaction was skipped because the last turn ended with tool calls that were not run. Call `compactBeforeNextTurn()` again if you continue the conversation.\"),__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"idle\"},\"f\");return}yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compact).call(this,__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").config)},_BetaToolRunner_generateToolResponse=async function(lastMessage,signal=__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\").signal){return __classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\")!==void 0?__classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\"):(__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,generateToolResponse(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this),__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this),lastMessage,{...__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),signal},__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")),\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\"))},_BetaToolRunner_flushPendingToolChanges=function(){__classPrivateFieldGet(this,_BetaToolRunner_lastStopReason,\"f\")===\"pause_turn\"||__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").length===0||(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_pendingToolChangesMessage).call(this)),__classPrivateFieldSet(this,_BetaToolRunner_pendingToolChanges,[],\"f\"))},_BetaToolRunner_pendingToolChangesMessage=function(){let content=[];for(let change of __classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\")){if(change.type===\"removal\"){content.push({type:\"tool_removal\",tool:{type:\"tool_reference\",name:change.name}});continue}let definition=change.tool;if(\"run\"in change.tool){let{run,parse,close,...rest}=change.tool;definition=rest}content.push({type:\"tool_addition\",tool:{type:\"tool_definition\",definition}})}return{role:\"system\",content}},BetaToolRunner2})();function rejectCompactionParam(params){if(\"compaction\"in params&&params.compaction!=null)throw new AnthropicError(\"`compaction` cannot be set on a tool runner: every request in the loop would compact again. Call `runner.compactBeforeNextTurn()` when the conversation should be compacted instead.\")}function rejectCompactionControl(params){if(\"compactionControl\"in params&&params.compactionControl!=null)throw new AnthropicError(\"`compactionControl` has been removed from the tool runner. Use server-side compaction instead: call `runner.compactBeforeNextTurn()` when the conversation should be compacted.\")}function rejectRunToolsEagerlyWithoutStream(params){if(params.runToolsEagerly&&!params.stream)throw new TypeError(\"`runToolsEagerly: true` needs `stream: true` in the tool runner's params, because a reply that isn't streamed arrives whole.\")}function rejectCompactionEdit(params){if(params.context_management?.edits?.some(edit=>edit.type.startsWith(\"compact_\")))throw new AnthropicError(\"`compactBeforeNextTurn()` can't be used while `context_management` has a compaction edit, because the API doesn't accept a compaction block together with one. Remove the edit first.\")}function withoutCompactionIncompatibleParams(params){let{context_management,stop_sequences,output_format,...kept}=params,withoutFormat=({format,...outputConfig})=>outputConfig;return(kept.tool_choice?.type===\"any\"||kept.tool_choice?.type===\"tool\")&&delete kept.tool_choice,kept.output_config&&(kept.output_config=withoutFormat(kept.output_config)),Array.isArray(kept.fallbacks)&&(kept.fallbacks=kept.fallbacks.map(fallback=>fallback.output_config?{...fallback,output_config:withoutFormat(fallback.output_config)}:fallback)),kept}async function generateToolResponse(runnable,available,lastMessage,requestOptions,calls){if(!lastMessage||lastMessage.role!==\"assistant\"||!lastMessage.content||typeof lastMessage.content==\"string\")return null;let toolUseBlocks=lastMessage.content.filter(content=>content.type===\"tool_use\");return toolUseBlocks.length===0?null:{role:\"user\",content:await Promise.all(toolUseBlocks.map(toolUse=>{let call=calls?.get(toolUse.id);if(call?.status===\"started\")return call.result;let result=runToolCall(runnable,available,toolUse,requestOptions);return calls?.set(toolUse.id,{status:\"started\",result}),result}))}}async function runToolCall(runnable,available,toolUse,requestOptions){let tool=available.has(toolUse.name)?runnable.get(toolUse.name):void 0;if(!tool)return toolNotFoundResult(toolUse);try{let input=toolUse.input;\"parse\"in tool&&tool.parse&&(input=tool.parse(input));let result=await tool.run(input,{toolUse,toolUseBlock:toolUse,signal:requestOptions?.signal});return{type:\"tool_result\",tool_use_id:toolUse.id,content:result}}catch(error){return{type:\"tool_result\",tool_use_id:toolUse.id,content:error instanceof ToolError?error.content:`Error: ${error instanceof Error?error.message:String(error)}`,is_error:!0}}}function toolNotFoundResult(toolUse){return{type:\"tool_result\",tool_use_id:toolUse.id,content:`Error: Tool '${toolUse.name}' not found`,is_error:!0}}function applyToolChange(block,available){switch(block.type){case\"tool_removal\":case\"tool_addition\":applyToolReference(block,available);break}}function applyToolReference(block,available){let name=changedToolName(block.tool);name!==void 0&&(block.type===\"tool_removal\"?available.delete(name):available.add(name))}function changedToolName(tool){switch(tool.type){case\"tool_reference\":return tool.name;case\"tool_definition\":return\"name\"in tool.definition?tool.definition.name:void 0;default:return}}function determineNextStepFromStopReason(stopReason){if(stopReason===null)return\"stop\";switch(stopReason){case\"tool_use\":return\"run_tools\";case\"pause_turn\":case\"compaction\":return\"resume\";case\"end_turn\":case\"stop_sequence\":case\"max_tokens\":case\"model_context_window_exceeded\":case\"refusal\":return\"stop\";default:return\"stop\"}}var DEPRECATED_MODELS={},MODELS_TO_WARN_WITH_THINKING_ENABLED=[\"claude-mythos-preview\",\"claude-opus-4-6\"],Messages=(()=>{class Messages3 extends APIResource{constructor(){super(...arguments),this.batches=new Batches(this._client)}create(params,options){let modifiedParams=transformOutputFormat(params),{betas,user_profile_id,workspace_id,...body}=modifiedParams;body.model in DEPRECATED_MODELS&&console.warn(`The model '${body.model}' is deprecated and will reach end-of-life on ${DEPRECATED_MODELS[body.model]}\n\n[Showing last 50.0KB of line 8 (line is 0B). Full output: /tmp/pi-bash-68af67839f0e0d2c.log]",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1674,
+        "completion_tokens": 189,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 122,
+          "pi_total_tokens": 1863
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "33689c2e",
+        "pi_parent_id": "98ff07ae",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-423e5765-7cb1-4d1d-add1-d0f1bd492829",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T08:54:11.620Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "The grep output is showing a lot of unrelated code. Let me search more specifically for `verify: false` or `verify false` in the context of HTTP requests, which is typically used in HTTP clients like axios, request, etc.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-21721471-13f2-4798-b007-577822162e5e",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -r \"verify.*false\" --include=\"*.js\" --include=\"*.ts\" --include=\"*.py\" . 2>/dev/null | grep -v \"node_modules\" | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-21721471-13f2-4798-b007-577822162e5e",
+            "content": "./opt/conda/lib/python3.12/site-packages/conda/cli/helpers.py:        \"Equivalent to setting 'ssl_verify' to 'false'.\",",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15183,
+        "completion_tokens": 117,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 48,
+          "pi_total_tokens": 15300
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "af078ec7",
+        "pi_parent_id": "8321936f",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-37d2f6a2-2f75-4e13-a769-e2092dbe83a8",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T08:54:15.398Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "That's from conda, not our codebase. Let me search more broadly for HTTP request patterns with SSL verification disabled.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-aacdeeb1-cfa0-4241-88ad-a6c56bce0436",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"verify:false\\|verify : false\\|verify false\" --include=\"*.js\" --include=\"*.ts\" --include=\"*.py\" . 2>/dev/null | grep -v node_modules | grep -v \".pyc\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-aacdeeb1-cfa0-4241-88ad-a6c56bce0436",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15352,
+        "completion_tokens": 100,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 25,
+          "pi_total_tokens": 15452
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ca2390d0",
+        "pi_parent_id": "e2de6594",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-002a5cfd-cd43-4ca1-85e0-7cb632551249",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T08:54:17.733Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "No direct matches. Let me search for \"verify\" in general to find any SSL verification related code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6fdacff2-ff88-43ed-bbff-b8ff5d052f1d",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"verify:\" --include=\"*.js\" --include=\"*.ts\" --include=\"*.py\" . 2>/dev/null | grep -v node_modules | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6fdacff2-ff88-43ed-bbff-b8ff5d052f1d",
+            "content": "./opt/conda/lib/python3.12/site-packages/conda/trust/signature_verification.py:205:        if not context.ssl_verify:\n./opt/conda/lib/python3.12/site-packages/conda/gateways/repodata/jlap/core.py:46:        :param verify: assert last line equals computed checksum of previous\n./opt/conda/lib/python3.12/site-packages/conda/gateways/repodata/jlap/core.py:67:        if verify:\n./opt/conda/lib/python3.12/site-packages/conda/gateways/repodata/jlap/interface.py:72:        if not context.ssl_verify:\n./opt/conda/lib/python3.12/site-packages/conda/gateways/repodata/__init__.py:143:        if not context.ssl_verify:\n./opt/conda/lib/python3.12/site-packages/conda/gateways/connection/session.py:188:                    \"The `ssl_verify: truststore` setting is only supported on\"\n./opt/conda/lib/python3.12/site-packages/conda/gateways/connection/adapters/s3.py:29:        verify: bool | str = True,\n./opt/conda/lib/python3.12/site-packages/conda/gateways/connection/download.py:64:    if not context.ssl_verify:\n./opt/conda/lib/python3.12/site-packages/conda/gateways/connection/download.py:316:    if not context.ssl_verify:\n./opt/conda/lib/python3.12/site-packages/conda/base/context.py:188:            return \"`ssl_verify: truststore` is only supported on Python 3.10 or later\"\n./opt/conda/lib/python3.12/site-packages/pip/_internal/wheel_builder.py:170:    verify: bool,\n./opt/conda/lib/python3.12/site-packages/pip/_internal/wheel_builder.py:196:    if wheel_path and verify:\n./opt/conda/lib/python3.12/site-packages/pip/_internal/wheel_builder.py:296:    verify: bool,\n./opt/conda/lib/python3.12/site-packages/pip/_internal/network/session.py:218:        verify: Union[bool, str] = True,\n./opt/conda/lib/python3.12/site-packages/pip/_internal/network/session.py:303:        verify: Union[bool, str],\n./opt/conda/lib/python3.12/site-packages/pip/_internal/network/session.py:314:        verify: Union[bool, str],\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/cachecontrol/adapter.py:55:        verify: bool | str = True,\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/urllib3/contrib/securetransport.py:406:        if not verify:\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/sessions.py:550:        :param verify: (optional) Either a boolean, in which case it controls whether we verify\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:92:    verify: \"bool | str | None\",\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:154:        :param verify: (optional) Either a boolean, in which case it controls whether we verify\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:311:        :param verify: Either a boolean, in which case it controls whether we verify\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:316:        if url.lower().startswith(\"https\") and verify:\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:429:        :param verify:\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:454:        :param verify:\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/adapters.py:624:        :param verify: (optional) Either a boolean, in which case it controls whether\n./opt/conda/lib/python3.12/site-packages/pip/_vendor/requests/api.py:39:    :param verify: (optional) Either a boolean, in which case it controls whether we verify\n./opt/conda/lib/python3.12/site-packages/requests/sessions.py:550:        :param verify: (optional) Either a boolean, in which case it controls whether we verify\n./opt/conda/lib/python3.12/site-packages/requests/adapters.py:92:    verify: \"bool | str | None\",\n./opt/conda/lib/python3.12/site-packages/requests/adapters.py:154:        :param verify: (optional) Either a boolean, in which case it controls whether we verify",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15478,
+        "completion_tokens": 86,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 21,
+          "pi_total_tokens": 15564
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3a76bf33",
+        "pi_parent_id": "bf656d36",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-250db312-b12c-40fa-8ee7-3f797a838fcd",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T08:54:19.504Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "These are all from conda/pip packages, not our codebase. Let me look at the actual project files, not the installed packages. Let me check the project structure first.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-5d676d6b-f5cc-4b4e-af40-50a0144e6a20",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-5d676d6b-f5cc-4b4e-af40-50a0144e6a20",
+            "content": "total 80\ndrwxr-xr-x   1 root root 4096 Dec 12 08:53 .\ndrwxr-xr-x   1 root root 4096 Dec 12 08:53 ..\n-rwxr-xr-x   1 root root    0 Dec 12 08:46 .dockerenv\n-rw-r--r--   1 root root  247 Nov 27  2025 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 08:46 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 08:46 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 08:46 installed-agent\n-rw-rw-rw-   1 root root  152 Nov 27  2025 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 08:46 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 opt\ndr-xr-xr-x 404 root root    0 Dec 12 08:46 proc\ndrwx------   1 root root 4096 Dec 12 08:53 root\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  13 root root    0 Dec 12 08:46 sys\ndrwxr-xr-x  10 root root 4096 Feb 13  2026 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 08:54 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16748,
+        "completion_tokens": 64,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 37,
+          "pi_total_tokens": 16812
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0a8128e3",
+        "pi_parent_id": "17b3a508",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-7fb2c78c-7de3-4d7e-b98a-db7611e2e022",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T08:54:20.902Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at the issue.md and also check the root and testbed directories for the actual code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-28115c4a-a428-471b-9687-6c1d73f71b9c",
+          "function_name": "read",
+          "arguments": {
+            "path": "/root/issue.md"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-28115c4a-a428-471b-9687-6c1d73f71b9c",
+            "content": "ENOENT: no such file or directory, access '/root/issue.md'",
+            "extra": {
+              "tool_name": "read",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 17608,
+        "completion_tokens": 50,
+        "cached_tokens": 14784,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 21,
+          "pi_total_tokens": 17658
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "68168381",
+        "pi_parent_id": "1646265c",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-dca96a6e-aada-4330-b822-0b73a9e75bfd",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T08:54:22.198Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check the testbed directory which likely contains the actual code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-11686160-32cb-4cc6-8a24-529b7dcc7bb4",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/testbed"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-11686160-32cb-4cc6-8a24-529b7dcc7bb4",
+            "content": "ls: cannot access '/root/testbed': No such file or directory\n\n\nCommand exited with code 2",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 17691,
+        "completion_tokens": 45,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 14,
+          "pi_total_tokens": 17736
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "63700042",
+        "pi_parent_id": "443a98fd",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-a0a0f171-1d00-45d2-a1fd-b88e0205cfc6",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T08:54:23.445Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check what's in /home or other directories.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-032e7740-3c84-430a-ab82-82106782c3ad",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /home"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-032e7740-3c84-430a-ab82-82106782c3ad",
+            "content": "total 8\ndrwxr-xr-x 2 root root 4096 Mar 29  2024 .\ndrwxr-xr-x 1 root root 4096 Dec 12 08:53 ..",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 17774,
+        "completion_tokens": 41,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 12,
+          "pi_total_tokens": 17815
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a41262d4",
+        "pi_parent_id": "769f6a4a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-92c3bb89-318e-4440-9b43-dd26690765f8",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T08:54:24.873Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check the /opt directory and also look for any project directories.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c28b10aa-069b-416d-89b7-432250a88402",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /opt"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c28b10aa-069b-416d-89b7-432250a88402",
+            "content": "total 12\ndrwxr-xr-x 1 root root 4096 Feb 13  2026 .\ndrwxr-xr-x 1 root root 4096 Dec 12 08:53 ..\ndrwxr-xr-x 1 root root 4096 Nov 27  2025 conda\nlrwxrwxrwx 1 root root   10 Feb 13  2026 miniconda3 -> /opt/conda",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 17888,
+        "completion_tokens": 44,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 15,
+          "pi_total_tokens": 17932
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ee3c66d1",
+        "pi_parent_id": "30ccdfd9",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-9924b629-ca1f-4eae-bb9a-9f7fc5d4eee1",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T08:54:26.077Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check the /root directory more carefully.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-cd571e82-b313-405b-9617-5c4fbd976107",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-cd571e82-b313-405b-9617-5c4fbd976107",
+            "content": "total 56\ndrwx------ 1 root root 4096 Dec 12 08:53 .\ndrwxr-xr-x 1 root root 4096 Dec 12 08:53 ..\n-rw-r--r-- 1 root root  859 Dec 12 08:52 .bashrc\ndrwxr-xr-x 1 root root 4096 Nov 27  2025 .cache\ndrwxr-xr-x 1 root root 4096 Nov 27  2025 .conda\n-rw-r--r-- 1 root root  151 Nov 27  2025 .condarc\ndrwxr-xr-x 3 root root 4096 Dec 11 17:10 .config\n-rw-r--r-- 1 root root   71 Nov 27  2025 .gitconfig\ndrwxr-xr-x 4 root root 4096 Dec 12 08:53 .npm\ndrwxr-xr-x 8 root root 4096 Dec 12 08:53 .nvm\ndrwxr-xr-x 3 root root 4096 Dec 12 08:53 .pi\n-rw-r--r-- 1 root root  161 Jul  9  2019 .profile\ndrwx------ 2 root root 4096 Jan  1  1970 .ssh",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18068,
+        "completion_tokens": 39,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 10,
+          "pi_total_tokens": 18107
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b2cf638a",
+        "pi_parent_id": "c73eeb7a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-d4b9ea03-4dca-474b-89e2-dee1f2dfe3a5",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T08:54:27.331Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check the .pi directory which might contain the project code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-2f509a9c-aa3e-4b7e-94a2-a644848362c7",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.pi"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-2f509a9c-aa3e-4b7e-94a2-a644848362c7",
+            "content": "total 16\ndrwxr-xr-x 3 root root 4096 Dec 12 08:53 .\ndrwx------ 1 root root 4096 Dec 12 08:53 ..\ndrwxr-xr-x 2 root root 4096 Dec 12 08:53 agent",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18489,
+        "completion_tokens": 45,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 14,
+          "pi_total_tokens": 18534
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "88632029",
+        "pi_parent_id": "4ef40cb4",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-b8a5d563-d5df-4894-be54-77992a07e65d",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T08:54:29.744Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check the agent directory.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-31ed4ba6-829c-4fdd-88e2-b689c5fce6d8",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.pi/agent"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-31ed4ba6-829c-4fdd-88e2-b689c5fce6d8",
+            "content": "total 16\ndrwxr-xr-x 2 root root 4096 Dec 12 08:53 .\ndrwxr-xr-x 3 root root 4096 Dec 12 08:53 ..\n-rw------- 1 root root    2 Dec 12 08:53 auth.json\n-rw------- 1 root root    2 Dec 12 08:53 models-store.json",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18632,
+        "completion_tokens": 40,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 7,
+          "pi_total_tokens": 18672
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9fc9c7cd",
+        "pi_parent_id": "bd2fce4b",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-5ebbdbc5-0ad8-43cb-89d7-b79361830454",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T08:54:31.254Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at the installed-agent directory and also check the dev directory.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c582c060-afe1-41f1-b6f0-43082dbf3bb2",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/dev"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c582c060-afe1-41f1-b6f0-43082dbf3bb2",
+            "content": "ls: cannot access '/root/dev': No such file or directory\n\n\nCommand exited with code 2",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18794,
+        "completion_tokens": 45,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 15,
+          "pi_total_tokens": 18839
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3a7b230d",
+        "pi_parent_id": "6ffe0253",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-51470a34-9acb-4a80-81b9-4c6ee6aad2c4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T08:54:32.576Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check /home/user or other locations.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-48dc0a10-5d12-4e04-9841-bde1981ef29f",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /srv"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-48dc0a10-5d12-4e04-9841-bde1981ef29f",
+            "content": "total 8\ndrwxr-xr-x 2 root root 4096 Aug 12  2024 .\ndrwxr-xr-x 1 root root 4096 Dec 12 08:53 ..",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18876,
+        "completion_tokens": 40,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 10,
+          "pi_total_tokens": 18916
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8a55ce0c",
+        "pi_parent_id": "afd19422",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-c895324e-c65c-4b65-888e-0d42e8534b19",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-12T08:54:34.259Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check /root/.npm or look for any code repositories.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-957cf67a-87fc-49e9-beee-374735fa77f1",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -name \"*.js\" -not -path \"*/node_modules/*\" -not -path \"*/conda/*\" -not -path \"*/pip/*\" 2>/dev/null | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-957cf67a-87fc-49e9-beee-374735fa77f1",
+            "content": "/root/.nvm/test/slow/nvm reinstall-packages/test-npmlink/index.js\n/usr/share/gitweb/static/gitweb.js\n/usr/lib/python3/dist-packages/mercurial/templates/static/mercurial.js\n/usr/lib/python3/dist-packages/mercurial/templates/static/followlines.js",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18989,
+        "completion_tokens": 85,
+        "cached_tokens": 16896,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 14,
+          "pi_total_tokens": 19074
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3d6ec11d",
+        "pi_parent_id": "1aac49a3",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-28fcfdc8-d352-463b-9211-c25bb9f993b2",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-12T08:54:36.100Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at the .npm directory and also check if there's a project in /root or some other location.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-f89e25db-234f-4b46-ac78-a563c5aef341",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.npm"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-f89e25db-234f-4b46-ac78-a563c5aef341",
+            "content": "total 20\ndrwxr-xr-x 4 root root 4096 Dec 12 08:53 .\ndrwx------ 1 root root 4096 Dec 12 08:53 ..\ndrwxr-xr-x 5 root root 4096 Dec 12 08:53 _cacache\ndrwxr-xr-x 2 root root 4096 Dec 12 08:53 _logs\n-rw-r--r-- 1 root root    0 Dec 12 08:53 _update-notifier-last-checked",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19154,
+        "completion_tokens": 55,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 24,
+          "pi_total_tokens": 19209
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "687d43bb",
+        "pi_parent_id": "22045180",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-88cad44a-ecac-48ab-ac1e-257477c1f734",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-12T08:54:37.696Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at what's actually running or any existing code. Let me check if there's a package.json or any source code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-58ba9ef7-15d6-4bc6-baef-1920203010d4",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -maxdepth 3 -name \"package.json\" 2>/dev/null | head -10"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-58ba9ef7-15d6-4bc6-baef-1920203010d4",
+            "content": "/root/.nvm/package.json",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19370,
+        "completion_tokens": 74,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 27,
+          "pi_total_tokens": 19444
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d3a7e58c",
+        "pi_parent_id": "919d01ea",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-d250d497-6781-42d6-be6e-63ff2e0c7efc",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 19,
+      "timestamp": "2026-12-12T08:54:39.835Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check that package.json and also look for any source code that might have the verify false issue.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-5d4420fa-d15f-4141-b303-486361d08aca",
+          "function_name": "read",
+          "arguments": {
+            "path": "/root/.nvm/package.json"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-5d4420fa-d15f-4141-b303-486361d08aca",
+            "content": "{\n  \"name\": \"nvm\",\n  \"version\": \"0.40.2\",\n  \"description\": \"Node Version Manager - Simple bash script to manage multiple active node.js versions\",\n  \"directories\": {\n    \"test\": \"test\"\n  },\n  \"scripts\": {\n    \"test\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make test-$shell\",\n    \"test/fast\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); env -i TERM=\\\"$TERM\\\" bash -lc \\\"make TEST_SUITE=fast test-$shell\\\"\",\n    \"test/slow\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make TEST_SUITE=slow test-$shell\",\n    \"test/install_script\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make TEST_SUITE=install_script test-$shell\",\n    \"test/installation\": \"npm run --silent test/installation/node && npm run --silent test/installation/iojs\",\n    \"test/installation/node\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make TEST_SUITE=installation_node test-$shell\",\n    \"test/installation/iojs\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make TEST_SUITE=installation_iojs test-$shell\",\n    \"test/sourcing\": \"shell=$(basename -- $(ps -o comm= $(ps -o ppid= -p $PPID)) | sed 's/^-//'); make TEST_SUITE=sourcing test-$shell\",\n    \"test:check-exec\": \"(IFS=$'\\\\n'; for file in $(git ls-files test); do if [ ! -x \\\"$file\\\" ] && [[ \\\"$file\\\" != *.* ]] && [[ \\\"$file\\\" != test/fixtures/* ]]; then echo \\\"$file\\\"; fi; done) | tee /dev/stderr | awk 'END {if (NR > 0) exit 1}'\",\n    \"test:check-nonexec\": \"(IFS=$'\\\\n'; for file in $(git ls-files test); do if [ -x \\\"$file\\\" ] && [ ! -d \\\"$file\\\" ] && { [[ \\\"$file\\\" =~ '\\\\.(json|txt|sh|js|log)$' ]] || [[ \\\"$file\\\" =~ '^test/(mocks|fixtures)/.*' ]]; }; then echo \\\"$file\\\"; fi; done) | tee /dev/stderr | awk 'END {if (NR > 0) exit 1}'\",\n    \"doctoc\": \"doctoc --title='## Table of Contents' --github README.md\",\n    \"predoctoc:check\": \"cp README.md v-README.md.orig && npm run doctoc\",\n    \"doctoc:check\": \"diff -q README.md v-README.md.orig\",\n    \"postdoctoc:check\": \"mv v-README.md.orig README.md\",\n    \"eclint\": \"eclint check $(git ls-tree --name-only HEAD | xargs)\",\n    \"dockerfile_lint\": \"dockerfile_lint\",\n    \"markdown-link-check\": \"git ls-files | command grep -E '\\\\.md$' | xargs -n 1 markdown-link-check -p\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git://github.com/nvm-sh/nvm.git\"\n  },\n  \"keywords\": [\n    \"nvm\",\n    \"node\",\n    \"iojs\",\n    \"version\",\n    \"manager\"\n  ],\n  \"author\": \"Tim Caswell <tim@creationix.com>\",\n  \"license\": \"MIT\",\n  \"bugs\": {\n    \"url\": \"https://github.com/nvm-sh/nvm/issues\"\n  },\n  \"homepage\": \"https://github.com/nvm-sh/nvm\",\n  \"devDependencies\": {\n    \"dockerfile_lint\": \"^0.3.4\",\n    \"doctoc\": \"^2.2.1\",\n    \"eclint\": \"^2.8.1\",\n    \"markdown-link-check\": \"^3.13.7\",\n    \"replace\": \"^1.2.2\",\n    \"semver\": \"^7.7.1\",\n    \"urchin\": \"^0.0.5\"\n  }\n}",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19468,
+        "completion_tokens": 52,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 21,
+          "pi_total_tokens": 19520
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3d5a1193",
+        "pi_parent_id": "26f659c3",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-4cab1735-06e4-4edd-a6af-f09f0aff1198",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 20,
+      "timestamp": "2026-12-12T08:54:41.727Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "That's just nvm, not the project code. Let me search more broadly for any code that might have `verify: false` or similar patterns. Let me also check if there's a Git repository or any project code.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-1141283a-7f0f-4e7e-b619-ffafee55c9bd",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -maxdepth 4 -name \"*.js\" -not -path \"*/node_modules/*\" -not -path \"*/conda/*\" -not -path \"*/pip/*\" -not -path \"*/.nvm/*\" 2>/dev/null | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-1141283a-7f0f-4e7e-b619-ffafee55c9bd",
+            "content": "(no output)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20583,
+        "completion_tokens": 133,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 46,
+          "pi_total_tokens": 20716
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "23b0015a",
+        "pi_parent_id": "656e094d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-20db0c59-2e77-4398-a3a4-06527a044a39",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 21,
+      "timestamp": "2026-12-12T08:54:44.823Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "No JavaScript files found outside node_modules. Let me check for Python files.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-f325fd85-9f79-483a-a55a-c753598f9e3e",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -maxdepth 4 -name \"*.py\" -not -path \"*/node_modules/*\" -not -path \"*/conda/*\" -not -path \"*/pip/*\" -not -path \"*/.nvm/*\" 2>/dev/null | head -30"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-f325fd85-9f79-483a-a55a-c753598f9e3e",
+            "content": "/etc/python3.11/sitecustomize.py\n/usr/share/python3/py3versions.py\n/usr/lib/python3.11/stringprep.py\n/usr/lib/python3.11/posixpath.py\n/usr/lib/python3.11/calendar.py\n/usr/lib/python3.11/smtplib.py\n/usr/lib/python3.11/lzma.py\n/usr/lib/python3.11/runpy.py\n/usr/lib/python3.11/sitecustomize.py\n/usr/lib/python3.11/difflib.py\n/usr/lib/python3.11/colorsys.py\n/usr/lib/python3.11/imp.py\n/usr/lib/python3.11/asyncore.py\n/usr/lib/python3.11/base64.py\n/usr/lib/python3.11/platform.py\n/usr/lib/python3.11/linecache.py\n/usr/lib/python3.11/_sitebuiltins.py\n/usr/lib/python3.11/cgitb.py\n/usr/lib/python3.11/stat.py\n/usr/lib/python3.11/threading.py\n/usr/lib/python3.11/cmd.py\n/usr/lib/python3.11/shlex.py\n/usr/lib/python3.11/statistics.py\n/usr/lib/python3.11/pkgutil.py\n/usr/lib/python3.11/bdb.py\n/usr/lib/python3.11/imaplib.py\n/usr/lib/python3.11/typing.py\n/usr/lib/python3.11/token.py\n/usr/lib/python3.11/_threading_local.py\n/usr/lib/python3.11/chunk.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20735,
+        "completion_tokens": 103,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 20838
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "51ec010c",
+        "pi_parent_id": "2f74df5d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-6f15e2c0-7add-40e8-8100-e47177371fc9",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 22,
+      "timestamp": "2026-12-12T08:54:46.540Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check if there's a specific project directory or look at the .cache or .config directories.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-0c4f867b-6caf-419a-a5d1-a6722f793c62",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.cache"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-0c4f867b-6caf-419a-a5d1-a6722f793c62",
+            "content": "total 20\ndrwxr-xr-x 1 root root 4096 Nov 27  2025 .\ndrwx------ 1 root root 4096 Dec 12 08:53 ..\ndrwxr-xr-x 3 root root 4096 Nov 27  2025 conda\ndrwxr-xr-x 1 root root 4096 Nov 27  2025 pip",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21205,
+        "completion_tokens": 52,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 21,
+          "pi_total_tokens": 21257
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c29f42ca",
+        "pi_parent_id": "16282fec",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-0c2839b6-cc52-406c-b012-67be05512b2d",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 23,
+      "timestamp": "2026-12-12T08:54:48.834Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at the .config directory.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-34bab49f-1eca-4cb5-be96-968fec491d79",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.config"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-34bab49f-1eca-4cb5-be96-968fec491d79",
+            "content": "total 16\ndrwxr-xr-x 3 root root 4096 Dec 11 17:10 .\ndrwx------ 1 root root 4096 Dec 12 08:53 ..\ndrwxr-xr-x 2 root root 4096 Dec 11 17:10 uv",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21383,
+        "completion_tokens": 40,
+        "cached_tokens": 21120,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 9,
+          "pi_total_tokens": 21423
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e68b0881",
+        "pi_parent_id": "5083c8cd",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-e9bf917c-ec3f-4924-a8f0-651346fadd81",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 24,
+      "timestamp": "2026-12-12T08:54:50.421Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me look at the pi-coding-agent directory since this is a pi coding agent environment.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6194de58-9e64-4d1c-bb7b-d26c9c5eeb61",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find / -maxdepth 5 -name \"*.js\" -not -path \"*/node_modules/*\" 2>/dev/null | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6194de58-9e64-4d1c-bb7b-d26c9c5eeb61",
+            "content": "/usr/share/gitweb/static/gitweb.js",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21521,
+        "completion_tokens": 75,
+        "cached_tokens": 21120,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 18,
+          "pi_total_tokens": 21596
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d522844e",
+        "pi_parent_id": "fb0c309e",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-0cb934dc-0909-452d-8622-65eea1ffa3ad",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 25,
+      "timestamp": "2026-12-12T08:54:53.065Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "Let me check if there's a Git repository or any project code in the environment. Let me also check the pi-coding-agent directory mentioned in the docs.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-2dddd262-af86-4c3c-878f-842affd8ad40",
+          "function_name": "bash",
+          "arguments": {
+            "command": "ls -la /root/.nvm/versions/node/v22.24.0/lib/node_modules/@earendil-works/pi-coding-agent/"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-2dddd262-af86-4c3c-878f-842affd8ad40",
+            "content": "total 796\ndrwxr-xr-x  7 root root   4096 Dec 12 08:53 .\ndrwxr-xr-x  3 root root   4096 Dec 12 08:53 ..\n-rw-r--r--  1 root root 773324 Dec 12 08:53 CHANGELOG.md\n-rw-r--r--  1 root root   4679 Dec 12 08:53 README.md\ndrwxr-xr-x  9 root root   4096 Dec 12 08:53 dist\ndrwxr-xr-x  3 root root   4096 Dec 12 08:53 docs\ndrwxr-xr-x  4 root root   4096 Dec 12 08:53 examples\ndrwxr-xr-x 80 root root   4096 Dec 12 08:53 node_modules\n-rw-r--r--  1 root root   4009 Dec 12 08:53 package.json\ndrwxr-xr-x  2 root root   4096 Dec 12 08:53 schemas",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21621,
+        "completion_tokens": 87,
+        "cached_tokens": 21120,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 31,
+          "pi_total_tokens": 21708
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "37bb8168",
+        "pi_parent_id": "9dabb80d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-38eac266-fe70-49bd-8bef-fa3c499d4fae",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 26,
+      "timestamp": "2026-12-12T08:54:54.966Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "message": "",
+      "reasoning_content": "This is the pi-coding-agent. Let me look at the examples and docs to understand the project structure, and also search for any code with `verify: false`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c2a91524-9ee0-431c-bb24-3d42578e4b4a",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"verify.*false\\|verify:false\" /root/.nvm/versions/node/v22.24.0/lib/node_modules/@earendil-works/pi-coding-agent/ --include=\"*.js\" --include=\"*.ts\" 2>/dev/null | head -20"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c2a91524-9ee0-431c-bb24-3d42578e4b4a",
+            "content": "ig?.format}function maybeParseBetaMessage(message,params,opts){let outputFormat=getOutputFormat(params);return!params||!(\"parse\"in(outputFormat??{}))?{...message,content:message.content.map(block=>{if(block.type===\"text\"){let parsedBlock=Object.defineProperty({...block},\"parsed_output\",{value:null,enumerable:!1});return Object.defineProperty(parsedBlock,\"parsed\",{get(){return opts.logger.warn(\"The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.\"),null},enumerable:!1})}return block}),parsed_output:null}:parseBetaMessage(message,params,opts)}function parseBetaMessage(message,params,opts){let firstParsedOutput=null,content=message.content.map(block=>{if(block.type===\"text\"){let parsedOutput=parseBetaOutputFormat(params,block.text);firstParsedOutput===null&&(firstParsedOutput=parsedOutput);let parsedBlock=Object.defineProperty({...block},\"parsed_output\",{value:parsedOutput,enumerable:!1});return Object.defineProperty(parsedBlock,\"parsed\",{get(){return opts.logger.warn(\"The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.\"),parsedOutput},enumerable:!1})}return block});return{...message,content,parsed_output:firstParsedOutput}}function parseBetaOutputFormat(params,content){let outputFormat=getOutputFormat(params);if(outputFormat?.type!==\"json_schema\")return null;try{return\"parse\"in outputFormat?outputFormat.parse(content):JSON.parse(content)}catch(error){throw new AnthropicError(`Failed to parse structured output: ${error}`)}}var tokenize=input=>{let current=0,tokens=[];for(;current<input.length;){let char=input[current];if(char===\"\\\\\"){current++;continue}if(char===\"{\"){tokens.push({type:\"brace\",value:\"{\"}),current++;continue}if(char===\"}\"){tokens.push({type:\"brace\",value:\"}\"}),current++;continue}if(char===\"[\"){tokens.push({type:\"paren\",value:\"[\"}),current++;continue}if(char===\"]\"){tokens.push({type:\"paren\",value:\"]\"}),current++;continue}if(char===\":\"){tokens.push({type:\"separator\",value:\":\"}),current++;continue}if(char===\",\"){tokens.push({type:\"delimiter\",value:\",\"}),current++;continue}if(char==='\"'){let start=current+1,end=start,danglingQuote=!1;for(;;){if(end=input.indexOf('\"',end),end===-1){danglingQuote=!0;break}let backslashes=0,i=end-1;for(;i>=start&&input[i]===\"\\\\\";)backslashes++,i--;if(backslashes%2===0)break;end++}danglingQuote?current=input.length:(tokens.push({type:\"string\",value:input.slice(start,end)}),current=end+1);continue}if(char&&/\\s/.test(char)){current++;continue}let NUMBERS=/[0-9]/;if(char&&NUMBERS.test(char)||char===\"-\"||char===\".\"){let value=\"\";for(char===\"-\"&&(value+=char,char=input[++current]);char&&(NUMBERS.test(char)||char===\".\"||char===\"e\"||char===\"E\"||(char===\"-\"||char===\"+\")&&(value[value.length-1]===\"e\"||value[value.length-1]===\"E\"));)value+=char,char=input[++current];tokens.push({type:\"number\",value,unterminated:current===input.length});continue}let LETTERS=/[a-z]/i;if(char&&LETTERS.test(char)){let value=\"\";for(;char&&LETTERS.test(char)&&current!==input.length;)value+=char,char=input[++current];if(value==\"true\"||value==\"false\"||value===\"null\")tokens.push({type:\"name\",value});else{current++;continue}continue}current++}return tokens},strip=tokens=>{let open=[];for(let token of tokens)(token.type===\"brace\"||token.type===\"paren\")&&(token.value===\"{\"||token.value===\"[\"?open.push(token.value):open.pop());let innermostOpenBracket=open[open.length-1],length=tokens.length,JSON_NUMBER=/^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?$/;for(;length>0;){let lastToken=tokens[length-1];switch(lastToken.type){case\"separator\":length--;continue;case\"number\":if(lastToken.unterminated||!JSON_NUMBER.test(lastToken.value)){length--;continue}break;case\"string\":let tokenBeforeTheLastToken=tokens[length-2];if(innermostOpenBracket===\"{\"&&(tokenBeforeTheLastToken?.type===\"delimiter\"||tokenBeforeTheLastToken?.type===\"brace\"&&tokenBeforeTheLastToken.value===\"{\")){length--;continue}break;case\"delimiter\":length--;break}break}return tokens.slice(0,length)},unstrip=tokens=>{let tail=[];return tokens.map(token=>{token.type===\"brace\"&&(token.value===\"{\"?tail.push(\"}\"):tail.splice(tail.lastIndexOf(\"}\"),1)),token.type===\"paren\"&&(token.value===\"[\"?tail.push(\"]\"):tail.splice(tail.lastIndexOf(\"]\"),1))}),tail.length>0&&tail.reverse().map(item=>{item===\"}\"?tokens.push({type:\"brace\",value:\"}\"}):item===\"]\"&&tokens.push({type:\"paren\",value:\"]\"})}),tokens},generate=tokens=>{let output=\"\";return tokens.map(token=>{token.type===\"string\"?output+='\"'+token.value+'\"':output+=token.value}),output},partialParse=input=>JSON.parse(generate(unstrip(strip(tokenize(input)))));var JSON_BUF_PROPERTY=\"__json_buf\";function withLazyInput(prev,jsonBuf){let next={};for(let key of Object.keys(prev))key!==\"input\"&&(next[key]=prev[key]);Object.defineProperty(next,JSON_BUF_PROPERTY,{value:jsonBuf,enumerable:!1,writable:!0});let input,parsed=!1;return Object.defineProperty(next,\"input\",{enumerable:!0,configurable:!0,get(){return parsed||(input=jsonBuf?partialParse(jsonBuf):{},parsed=!0),input}}),next}var _BetaMessageStream_instances,_BetaMessageStream_currentMessageSnapshot,_BetaMessageStream_params,_BetaMessageStream_connectedPromise,_BetaMessageStream_resolveConnectedPromise,_BetaMessageStream_rejectConnectedPromise,_BetaMessageStream_endPromise,_BetaMessageStream_resolveEndPromise,_BetaMessageStream_rejectEndPromise,_BetaMessageStream_listeners,_BetaMessageStream_ended,_BetaMessageStream_errored,_BetaMessageStream_aborted,_BetaMessageStream_catchingPromiseCreated,_BetaMessageStream_response,_BetaMessageStream_request_id,_BetaMessageStream_workspace_id,_BetaMessageStream_logger,_BetaMessageStream_getFinalMessage,_BetaMessageStream_getFinalText,_BetaMessageStream_handleError,_BetaMessageStream_beginRequest,_BetaMessageStream_addStreamEvent,_BetaMessageStream_endRequest,_BetaMessageStream_accumulateMessage,_BetaMessageStream_toolInputParseError;function tracksToolInput(content){return content.type===\"tool_use\"||content.type===\"server_tool_use\"||content.type===\"mcp_tool_use\"}var BetaMessageStream=(()=>{class BetaMessageStream2{constructor(params,opts){_BetaMessageStream_instances.add(this),this.messages=[],this.receivedMessages=[],_BetaMessageStream_currentMessageSnapshot.set(this,void 0),_BetaMessageStream_params.set(this,null),this.controller=new AbortController,_BetaMessageStream_connectedPromise.set(this,void 0),_BetaMessageStream_resolveConnectedPromise.set(this,()=>{}),_BetaMessageStream_rejectConnectedPromise.set(this,()=>{}),_BetaMessageStream_endPromise.set(this,void 0),_BetaMessageStream_resolveEndPromise.set(this,()=>{}),_BetaMessageStream_rejectEndPromise.set(this,()=>{}),_BetaMessageStream_listeners.set(this,{}),_BetaMessageStream_ended.set(this,!1),_BetaMessageStream_errored.set(this,!1),_BetaMessageStream_aborted.set(this,!1),_BetaMessageStream_catchingPromiseCreated.set(this,!1),_BetaMessageStream_response.set(this,void 0),_BetaMessageStream_request_id.set(this,void 0),_BetaMessageStream_workspace_id.set(this,void 0),_BetaMessageStream_logger.set(this,void 0),_BetaMessageStream_handleError.set(this,error=>{if(__classPrivateFieldSet(this,_BetaMessageStream_errored,!0,\"f\"),isAbortError(error)&&(error=new APIUserAbortError),error instanceof APIUserAbortError)return __classPrivateFieldSet(this,_BetaMessageStream_aborted,!0,\"f\"),this._emit(\"abort\",error);if(error instanceof AnthropicError)return this._emit(\"error\",error);if(error instanceof Error){let anthropicError=new AnthropicError(error.message);return anthropicError.cause=error,this._emit(\"error\",anthropicError)}return this._emit(\"error\",new AnthropicError(String(error)))}),__classPrivateFieldSet(this,_BetaMessageStream_connectedPromise,new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_resolveConnectedPromise,resolve,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_rejectConnectedPromise,reject,\"f\")}),\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_endPromise,new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_resolveEndPromise,resolve,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_rejectEndPromise,reject,\"f\")}),\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_connectedPromise,\"f\").catch(()=>{}),__classPrivateFieldGet(this,_BetaMessageStream_endPromise,\"f\").catch(()=>{}),__classPrivateFieldSet(this,_BetaMessageStream_params,params,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_logger,opts?.logger??console,\"f\")}get response(){return __classPrivateFieldGet(this,_BetaMessageStream_response,\"f\")}get request_id(){return __classPrivateFieldGet(this,_BetaMessageStream_request_id,\"f\")}get workspace_id(){return __classPrivateFieldGet(this,_BetaMessageStream_workspace_id,\"f\")}async withResponse(){__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\");let response=await __classPrivateFieldGet(this,_BetaMessageStream_connectedPromise,\"f\");if(!response)throw new Error(\"Could not resolve a `Response` object\");return{data:this,response,request_id:response.headers.get(\"request-id\"),workspace_id:response.headers.get(\"anthropic-workspace-id\")}}static fromReadableStream(stream){let runner=new BetaMessageStream2(null);return runner._run(()=>runner._fromReadableStream(stream)),runner}static createMessage(messages,params,options,{logger}={}){let runner=new BetaMessageStream2(params,{logger});for(let message of params.messages)runner._addMessageParam(message);return __classPrivateFieldSet(runner,_BetaMessageStream_params,{...params,stream:!0},\"f\"),runner._run(()=>runner._createMessage(messages,{...params,stream:!0},{...options,headers:{...options?.headers,[STAINLESS_HELPER_METHOD_HEADER]:\"stream\"}})),runner}_run(executor){executor().then(()=>{this._emitFinal(),this._emit(\"end\")},__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\"))}_addMessageParam(message){this.messages.push(message)}_addMessage(message,emit=!0){this.receivedMessages.push(message),emit&&this._emit(\"message\",message)}async _createMessage(messages,params,options){let signal=options?.signal,abortHandler;signal&&(signal.aborted&&this.controller.abort(),abortHandler=this.controller.abort.bind(this.controller),signal.addEventListener(\"abort\",abortHandler));try{__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_beginRequest).call(this);let{response,data:stream}=await messages.create({...params,stream:!0},{...options,signal:this.controller.signal}).withResponse();this._connected(response);for await(let event of stream)__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_addStreamEvent).call(this,event);if(stream.controller.signal?.aborted)throw new APIUserAbortError;__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_endRequest).call(this)}finally{signal&&abortHandler&&signal.removeEventListener(\"abort\",abortHandler)}}_connected(response){this.ended||(__classPrivateFieldSet(this,_BetaMessageStream_response,response,\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_request_id,response?.headers.get(\"request-id\"),\"f\"),__classPrivateFieldSet(this,_BetaMessageStream_workspace_id,response?.headers.get(\"anthropic-workspace-id\"),\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_resolveConnectedPromise,\"f\").call(this,response),this._emit(\"connect\"))}get ended(){return __classPrivateFieldGet(this,_BetaMessageStream_ended,\"f\")}get errored(){return __classPrivateFieldGet(this,_BetaMessageStream_errored,\"f\")}get aborted(){return __classPrivateFieldGet(this,_BetaMessageStream_aborted,\"f\")}abort(){this.controller.abort()}on(event,listener){return(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]||(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=[])).push({listener}),this}off(event,listener){let listeners=__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event];if(!listeners)return this;let index=listeners.findIndex(l=>l.listener===listener);return index>=0&&listeners.splice(index,1),this}once(event,listener){return(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]||(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=[])).push({listener,once:!0}),this}emitted(event){return new Promise((resolve,reject)=>{__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\"),event!==\"error\"&&this.once(\"error\",reject),this.once(event,resolve)})}async done(){__classPrivateFieldSet(this,_BetaMessageStream_catchingPromiseCreated,!0,\"f\"),await __classPrivateFieldGet(this,_BetaMessageStream_endPromise,\"f\")}get currentMessage(){return __classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\")}async finalMessage(){return await this.done(),__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalMessage).call(this)}async finalText(){return await this.done(),__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalText).call(this)}_emit(event,...args){if(__classPrivateFieldGet(this,_BetaMessageStream_ended,\"f\"))return;event===\"end\"&&(__classPrivateFieldSet(this,_BetaMessageStream_ended,!0,\"f\"),__classPrivateFieldGet(this,_BetaMessageStream_resolveEndPromise,\"f\").call(this));let listeners=__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event];if(listeners&&(__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\")[event]=listeners.filter(l=>!l.once),listeners.forEach(({listener})=>listener(...args))),event===\"abort\"){let error=args[0];!__classPrivateFieldGet(this,_BetaMessageStream_catchingPromiseCreated,\"f\")&&!listeners?.length&&Promise.reject(error),__classPrivateFieldGet(this,_BetaMessageStream_rejectConnectedPromise,\"f\").call(this,error),__classPrivateFieldGet(this,_BetaMessageStream_rejectEndPromise,\"f\").call(this,error),this._emit(\"end\");return}if(event===\"error\"){let error=args[0];!__classPrivateFieldGet(this,_BetaMessageStream_catchingPromiseCreated,\"f\")&&!listeners?.length&&Promise.reject(error),__classPrivateFieldGet(this,_BetaMessageStream_rejectConnectedPromise,\"f\").call(this,error),__classPrivateFieldGet(this,_BetaMessageStream_rejectEndPromise,\"f\").call(this,error),this._emit(\"end\")}}_emitFinal(){this.receivedMessages.at(-1)&&this._emit(\"finalMessage\",__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_getFinalMessage).call(this))}async _fromReadableStream(readableStream,options){let signal=options?.signal,abortHandler;signal&&(signal.aborted&&this.controller.abort(),abortHandler=this.controller.abort.bind(this.controller),signal.addEventListener(\"abort\",abortHandler));try{__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_beginRequest).call(this),this._connected(null);let stream=Stream.fromReadableStream(readableStream,this.controller);for await(let event of stream)__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_addStreamEvent).call(this,event);if(stream.controller.signal?.aborted)throw new APIUserAbortError;__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_endRequest).call(this)}finally{signal&&abortHandler&&signal.removeEventListener(\"abort\",abortHandler)}}[(_BetaMessageStream_currentMessageSnapshot=new WeakMap,_BetaMessageStream_params=new WeakMap,_BetaMessageStream_connectedPromise=new WeakMap,_BetaMessageStream_resolveConnectedPromise=new WeakMap,_BetaMessageStream_rejectConnectedPromise=new WeakMap,_BetaMessageStream_endPromise=new WeakMap,_BetaMessageStream_resolveEndPromise=new WeakMap,_BetaMessageStream_rejectEndPromise=new WeakMap,_BetaMessageStream_listeners=new WeakMap,_BetaMessageStream_ended=new WeakMap,_BetaMessageStream_errored=new WeakMap,_BetaMessageStream_aborted=new WeakMap,_BetaMessageStream_catchingPromiseCreated=new WeakMap,_BetaMessageStream_response=new WeakMap,_BetaMessageStream_request_id=new WeakMap,_BetaMessageStream_workspace_id=new WeakMap,_BetaMessageStream_logger=new WeakMap,_BetaMessageStream_handleError=new WeakMap,_BetaMessageStream_instances=new WeakSet,_BetaMessageStream_getFinalMessage=function(){if(this.receivedMessages.length===0)throw new AnthropicError(\"stream ended without producing a Message with role=assistant\");return this.receivedMessages.at(-1)},_BetaMessageStream_getFinalText=function(){if(this.receivedMessages.length===0)throw new AnthropicError(\"stream ended without producing a Message with role=assistant\");let textBlocks=this.receivedMessages.at(-1).content.filter(block=>block.type===\"text\").map(block=>block.text);if(textBlocks.length===0)throw new AnthropicError(\"stream ended without producing a content block with type=text\");return textBlocks.join(\" \")},_BetaMessageStream_beginRequest=function(){this.ended||__classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,void 0,\"f\")},_BetaMessageStream_addStreamEvent=function(event){if(this.ended)return;let messageSnapshot=__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_accumulateMessage).call(this,event);switch(this._emit(\"streamEvent\",event,messageSnapshot),event.type){case\"content_block_delta\":{let content=messageSnapshot.content.at(-1);switch(event.delta.type){case\"text_delta\":{content.type===\"text\"&&this._emit(\"text\",event.delta.text,content.text||\"\");break}case\"citations_delta\":{content.type===\"text\"&&this._emit(\"citation\",event.delta.citation,content.citations??[]);break}case\"input_json_delta\":{if(tracksToolInput(content)&&__classPrivateFieldGet(this,_BetaMessageStream_listeners,\"f\").inputJson?.length){let jsonSnapshot;try{jsonSnapshot=content.input}catch(err){__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\").call(this,__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_toolInputParseError).call(this,content,err));break}this._emit(\"inputJson\",event.delta.partial_json,jsonSnapshot)}break}case\"thinking_delta\":{content.type===\"thinking\"&&this._emit(\"thinking\",event.delta.thinking,content.thinking);break}case\"signature_delta\":{content.type===\"thinking\"&&this._emit(\"signature\",content.signature);break}case\"compaction_delta\":{content.type===\"compaction\"&&content.content&&this._emit(\"compaction\",content.content);break}default:event.delta}break}case\"message_stop\":{this._addMessageParam(messageSnapshot),this._addMessage(maybeParseBetaMessage(messageSnapshot,__classPrivateFieldGet(this,_BetaMessageStream_params,\"f\"),{logger:__classPrivateFieldGet(this,_BetaMessageStream_logger,\"f\")}),!0);break}case\"content_block_stop\":{this._emit(\"contentBlock\",messageSnapshot.content.at(-1));break}case\"message_start\":{__classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,messageSnapshot,\"f\");break}case\"content_block_start\":case\"message_delta\":break}},_BetaMessageStream_endRequest=function(){if(this.ended)throw new AnthropicError(\"stream has ended, this shouldn't happen\");let snapshot=__classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\");if(!snapshot)throw new AnthropicError(\"request ended without sending any chunks\");return __classPrivateFieldSet(this,_BetaMessageStream_currentMessageSnapshot,void 0,\"f\"),maybeParseBetaMessage(snapshot,__classPrivateFieldGet(this,_BetaMessageStream_params,\"f\"),{logger:__classPrivateFieldGet(this,_BetaMessageStream_logger,\"f\")})},_BetaMessageStream_accumulateMessage=function(event){let snapshot=__classPrivateFieldGet(this,_BetaMessageStream_currentMessageSnapshot,\"f\");if(event.type===\"message_start\"){if(snapshot)throw new AnthropicError(`Unexpected event order, got ${event.type} before receiving \"message_stop\"`);return event.message}if(!snapshot)throw new AnthropicError(`Unexpected event order, got ${event.type} before \"message_start\"`);switch(event.type){case\"message_stop\":return snapshot;case\"message_delta\":return snapshot.stop_reason=event.delta.stop_reason,snapshot.stop_sequence=event.delta.stop_sequence,snapshot.stop_details=event.delta.stop_details,snapshot.usage.output_tokens=event.usage.output_tokens,event.delta.container!=null&&(snapshot.container=event.delta.container),event.context_management!=null&&(snapshot.context_management=event.context_management),event.input_transformations!=null&&(snapshot.input_transformations=event.input_transformations),event.usage.input_tokens!=null&&(snapshot.usage.input_tokens=event.usage.input_tokens),event.usage.cache_creation_input_tokens!=null&&(snapshot.usage.cache_creation_input_tokens=event.usage.cache_creation_input_tokens),event.usage.cache_read_input_tokens!=null&&(snapshot.usage.cache_read_input_tokens=event.usage.cache_read_input_tokens),event.usage.server_tool_use!=null&&(snapshot.usage.server_tool_use=event.usage.server_tool_use),event.usage.iterations!=null&&(snapshot.usage.iterations=event.usage.iterations),event.usage.fallback_credit!=null&&(snapshot.usage.fallback_credit=event.usage.fallback_credit),event.usage.output_tokens_details!=null&&(snapshot.usage.output_tokens_details=event.usage.output_tokens_details),snapshot;case\"content_block_start\":return snapshot.content.push(event.content_block),event.content_block.type===\"fallback\"&&(snapshot.model=event.content_block.to.model),snapshot;case\"content_block_delta\":{let snapshotContent=snapshot.content.at(event.index);switch(event.delta.type){case\"text_delta\":{snapshotContent?.type===\"text\"&&(snapshot.content[event.index]={...snapshotContent,text:(snapshotContent.text||\"\")+event.delta.text});break}case\"citations_delta\":{snapshotContent?.type===\"text\"&&(snapshot.content[event.index]={...snapshotContent,citations:[...snapshotContent.citations??[],event.delta.citation]});break}case\"input_json_delta\":{if(snapshotContent&&tracksToolInput(snapshotContent)){let jsonBuf=(snapshotContent[JSON_BUF_PROPERTY]||\"\")+event.delta.partial_json;snapshot.content[event.index]=withLazyInput(snapshotContent,jsonBuf)}break}case\"thinking_delta\":{snapshotContent?.type===\"thinking\"&&(snapshot.content[event.index]={...snapshotContent,thinking:snapshotContent.thinking+event.delta.thinking});break}case\"signature_delta\":{snapshotContent?.type===\"thinking\"&&(snapshot.content[event.index]={...snapshotContent,signature:event.delta.signature});break}case\"compaction_delta\":{if(snapshotContent?.type===\"compaction\"){let block={...snapshotContent,content:event.delta.content};\"encrypted_content\"in event.delta&&(block.encrypted_content=event.delta.encrypted_content),snapshot.content[event.index]=block}break}default:event.delta}return snapshot}case\"content_block_stop\":{let snapshotContent=snapshot.content.at(event.index);if(snapshotContent&&tracksToolInput(snapshotContent)&&JSON_BUF_PROPERTY in snapshotContent){let input;try{input=snapshotContent.input}catch(err){input={},__classPrivateFieldGet(this,_BetaMessageStream_handleError,\"f\").call(this,__classPrivateFieldGet(this,_BetaMessageStream_instances,\"m\",_BetaMessageStream_toolInputParseError).call(this,snapshotContent,err))}Object.defineProperty(snapshotContent,\"input\",{value:input,enumerable:!0,configurable:!0,writable:!0})}return snapshot}}},_BetaMessageStream_toolInputParseError=function(block,err){let jsonBuf=block[JSON_BUF_PROPERTY];return new AnthropicError(`Unable to parse tool parameter JSON from model. Please retry your request or adjust your prompt. Error: ${err}. JSON: ${jsonBuf}`)},Symbol.asyncIterator)](){let pushQueue=[],readQueue=[],done=!1;return this.on(\"streamEvent\",event=>{let reader=readQueue.shift();reader?reader.resolve(event):pushQueue.push(event)}),this.on(\"end\",()=>{done=!0;for(let reader of readQueue)reader.resolve(void 0);readQueue.length=0}),this.on(\"abort\",err=>{done=!0;for(let reader of readQueue)reader.reject(err);readQueue.length=0}),this.on(\"error\",err=>{done=!0;for(let reader of readQueue)reader.reject(err);readQueue.length=0}),{next:async()=>pushQueue.length?{value:pushQueue.shift(),done:!1}:done?{value:void 0,done:!0}:new Promise((resolve,reject)=>readQueue.push({resolve,reject})).then(chunk2=>chunk2?{value:chunk2,done:!1}:{value:void 0,done:!0}),return:async()=>(this.abort(),{value:void 0,done:!0})}}toReadableStream(){return new Stream(this[Symbol.asyncIterator].bind(this),this.controller).toReadableStream()}}return BetaMessageStream2})();var _BetaToolRunnerStream_instances,_BetaToolRunnerStream_onToolCall,_BetaToolRunnerStream_emitted,_BetaToolRunnerStream_readers,_BetaToolRunnerStream_toolCalls,_BetaToolRunnerStream_closed,_BetaToolRunnerStream_ready,_BetaToolRunnerStream_fallback,_BetaToolRunnerStream_track,_BetaToolRunnerStream_release,_BetaToolRunnerStream_removeReader,BetaToolRunnerStream=(()=>{class BetaToolRunnerStream2 extends BetaMessageStream{constructor(params,onToolCall){super(params),_BetaToolRunnerStream_instances.add(this),_BetaToolRunnerStream_onToolCall.set(this,void 0),_BetaToolRunnerStream_emitted.set(this,0),_BetaToolRunnerStream_readers.set(this,[]),_BetaToolRunnerStream_toolCalls.set(this,[]),_BetaToolRunnerStream_closed.set(this,void 0),_BetaToolRunnerStream_ready.set(this,[]),_BetaToolRunnerStream_fallback.set(this,!1),__classPrivateFieldSet(this,_BetaToolRunnerStream_onToolCall,onToolCall,\"f\")}get toolCalls(){return __classPrivateFieldGet(this,_BetaToolRunnerStream_toolCalls,\"f\")}static start(messages,params,options,onToolCall){let stream=new BetaToolRunnerStream2({...params,stream:!0},onToolCall);for(let message of params.messages)stream._addMessageParam(message);return stream._run(()=>stream._createMessage(messages,{...params,stream:!0},{...options,headers:{...options?.headers,[STAINLESS_HELPER_METHOD_HEADER]:\"stream\"}})),stream}_emit(event,...args){var _a2;if(event!==\"streamEvent\"||this.ended){super._emit(event,...args);return}__classPrivateFieldSet(this,_BetaToolRunnerStream_emitted,(_a2=__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\"),_a2++,_a2),\"f\");let[streamEvent,snapshot]=args,block=streamEvent.type===\"content_block_stop\"?snapshot.content[streamEvent.index]:void 0,closed=block?.type===\"tool_use\"?block:void 0;closed&&__classPrivateFieldGet(this,_BetaToolRunnerStream_toolCalls,\"f\").push(closed),super._emit(event,...args),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_track).call(this,streamEvent,closed),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this)}[(_BetaToolRunnerStream_onToolCall=new WeakMap,_BetaToolRunnerStream_emitted=new WeakMap,_BetaToolRunnerStream_readers=new WeakMap,_BetaToolRunnerStream_toolCalls=new WeakMap,_BetaToolRunnerStream_closed=new WeakMap,_BetaToolRunnerStream_ready=new WeakMap,_BetaToolRunnerStream_fallback=new WeakMap,_BetaToolRunnerStream_instances=new WeakSet,Symbol.asyncIterator)](){let iterator=super[Symbol.asyncIterator](),reader={handled:__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\")};__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").push(reader);let holdsEvent=!1;return{next:async()=>{holdsEvent&&(holdsEvent=!1,reader.handled++,__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this));try{let result=await iterator.next();return holdsEvent=!result.done,result.done&&__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),result}catch(error){throw __classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),error}},return:async()=>{let result=iterator.return?.();return __classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_removeReader).call(this,reader),await result??{value:void 0,done:!0}}}}}return _BetaToolRunnerStream_track=function(event,closed){if(__classPrivateFieldGet(this,_BetaToolRunnerStream_fallback,\"f\"))return;if(event.type===\"content_block_start\"&&event.content_block.type===\"fallback\"){__classPrivateFieldSet(this,_BetaToolRunnerStream_fallback,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,void 0,\"f\");return}let movedOn=event.type===\"content_block_start\"||event.type===\"message_delta\"&&event.delta.stop_reason===\"tool_use\";__classPrivateFieldGet(this,_BetaToolRunnerStream_closed,\"f\")&&movedOn&&(__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\").push({toolUse:__classPrivateFieldGet(this,_BetaToolRunnerStream_closed,\"f\"),event:__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\")}),__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,void 0,\"f\")),closed&&__classPrivateFieldSet(this,_BetaToolRunnerStream_closed,closed,\"f\")},_BetaToolRunnerStream_release=function(){if(this.errored||this.controller.signal.aborted)return;let handled=Math.min(__classPrivateFieldGet(this,_BetaToolRunnerStream_emitted,\"f\"),...__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").map(reader=>reader.handled));for(;__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\")[0]&&__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\")[0].event<=handled;)__classPrivateFieldGet(this,_BetaToolRunnerStream_onToolCall,\"f\").call(this,__classPrivateFieldGet(this,_BetaToolRunnerStream_ready,\"f\").shift().toolUse)},_BetaToolRunnerStream_removeReader=function(reader){let index=__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").indexOf(reader);index>=0&&(__classPrivateFieldGet(this,_BetaToolRunnerStream_readers,\"f\").splice(index,1),__classPrivateFieldGet(this,_BetaToolRunnerStream_instances,\"m\",_BetaToolRunnerStream_release).call(this))},BetaToolRunnerStream2})();var _BetaToolRunner_instances,_BetaToolRunner_consumed,_BetaToolRunner_mutated,_BetaToolRunner_state,_BetaToolRunner_options,_BetaToolRunner_message,_BetaToolRunner_stream,_BetaToolRunner_toolResponse,_BetaToolRunner_completion,_BetaToolRunner_iterationCount,_BetaToolRunner_compaction,_BetaToolRunner_calls,_BetaToolRunner_lastStopReason,_BetaToolRunner_toolOverrides,_BetaToolRunner_pendingToolChanges,_BetaToolRunner_send,_BetaToolRunner_streamThatStartsTools,_BetaToolRunner_startedCallsSettled,_BetaToolRunner_compact,_BetaToolRunner_runnableTools,_BetaToolRunner_availableToolNames,_BetaToolRunner_recordRemovalsFromHistory,_BetaToolRunner_compactAfterFinalTurn,_BetaToolRunner_generateToolResponse,_BetaToolRunner_flushPendingToolChanges,_BetaToolRunner_pendingToolChangesMessage,BetaToolRunner=(()=>{class BetaToolRunner2{constructor(client,params,options){_BetaToolRunner_instances.add(this),this.client=client,_BetaToolRunner_consumed.set(this,!1),_BetaToolRunner_mutated.set(this,!1),_BetaToolRunner_state.set(this,void 0),_BetaToolRunner_options.set(this,void 0),_BetaToolRunner_message.set(this,void 0),_BetaToolRunner_stream.set(this,void 0),_BetaToolRunner_toolResponse.set(this,void 0),_BetaToolRunner_completion.set(this,void 0),_BetaToolRunner_iterationCount.set(this,0),_BetaToolRunner_compaction.set(this,{status:\"idle\"}),_BetaToolRunner_calls.set(this,void 0),_BetaToolRunner_lastStopReason.set(this,null),_BetaToolRunner_toolOverrides.set(this,new Map),_BetaToolRunner_pendingToolChanges.set(this,[]),rejectCompactionParam(params),rejectCompactionControl(params),rejectRunToolsEagerlyWithoutStream(params),__classPrivateFieldSet(this,_BetaToolRunner_state,{params:{...params,messages:JSON.parse(JSON.stringify(params.messages))}},\"f\");let collected=collectStainlessHelpers(params.tools,params.messages);__classPrivateFieldSet(this,_BetaToolRunner_options,{...options,headers:buildHeaders([helperHeader(\"BetaToolRunner\"),collected.length?{[STAINLESS_HELPER_HEADER]:collected.join(\", \")}:void 0,options?.headers])},\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_completion,promiseWithResolvers(),\"f\")}async*[(_BetaToolRunner_consumed=new WeakMap,_BetaToolRunner_mutated=new WeakMap,_BetaToolRunner_state=new WeakMap,_BetaToolRunner_options=new WeakMap,_BetaToolRunner_message=new WeakMap,_BetaToolRunner_stream=new WeakMap,_BetaToolRunner_toolResponse=new WeakMap,_BetaToolRunner_completion=new WeakMap,_BetaToolRunner_iterationCount=new WeakMap,_BetaToolRunner_compaction=new WeakMap,_BetaToolRunner_calls=new WeakMap,_BetaToolRunner_lastStopReason=new WeakMap,_BetaToolRunner_toolOverrides=new WeakMap,_BetaToolRunner_pendingToolChanges=new WeakMap,_BetaToolRunner_instances=new WeakSet,Symbol.asyncIterator)](){var _a2;if(__classPrivateFieldGet(this,_BetaToolRunner_consumed,\"f\"))throw new AnthropicError(\"Cannot iterate over a consumed stream\");__classPrivateFieldSet(this,_BetaToolRunner_consumed,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_mutated,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\");try{for(;;)try{if(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.max_iterations&&__classPrivateFieldGet(this,_BetaToolRunner_iterationCount,\"f\")>=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.max_iterations)break;if(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_flushPendingToolChanges).call(this),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status===\"scheduled\"&&determineNextStepFromStopReason(__classPrivateFieldGet(this,_BetaToolRunner_lastStopReason,\"f\"))!==\"resume\"){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compact).call(this,__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").config);continue}__classPrivateFieldSet(this,_BetaToolRunner_mutated,!1,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_iterationCount,(_a2=__classPrivateFieldGet(this,_BetaToolRunner_iterationCount,\"f\"),_a2++,_a2),\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_message,void 0,\"f\");let{max_iterations,runToolsEagerly,...params}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params;if(yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_send).call(this,params),__classPrivateFieldGet(this,_BetaToolRunner_mutated,\"f\"))__classPrivateFieldSet(this,_BetaToolRunner_lastStopReason,null,\"f\");else{let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"),nextStep=determineNextStepFromStopReason(message.stop_reason);__classPrivateFieldSet(this,_BetaToolRunner_lastStopReason,message.stop_reason,\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push({role:message.role,content:message.content});let{container}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params;if(message.container&&(container==null?__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.container=message.container.id:typeof container==\"object\"&&container.id==null&&(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.container={...container,id:message.container.id})),nextStep===\"stop\"){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compactAfterFinalTurn).call(this);break}if(nextStep===\"resume\")continue}let toolMessage=await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_generateToolResponse).call(this,__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.at(-1));if(toolMessage)__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push(toolMessage);else if(!__classPrivateFieldGet(this,_BetaToolRunner_mutated,\"f\")){yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compactAfterFinalTurn).call(this);break}}finally{__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\")?.abort(),__classPrivateFieldSet(this,_BetaToolRunner_stream,void 0,\"f\")}if(await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_startedCallsSettled).call(this),!__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))throw new AnthropicError(\"ToolRunner concluded without a message from the server\");__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").resolve(await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))}catch(error){throw __classPrivateFieldSet(this,_BetaToolRunner_consumed,!1,\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").promise.catch(()=>{}),__classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").reject(error),__classPrivateFieldSet(this,_BetaToolRunner_completion,promiseWithResolvers(),\"f\"),error}}setMessagesParams(paramsOrMutator){let params=typeof paramsOrMutator==\"function\"?paramsOrMutator(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params):paramsOrMutator;if(rejectCompactionParam(params),rejectRunToolsEagerlyWithoutStream(params),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"idle\"&&rejectCompactionEdit(params),__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status===\"in_flight\"&&params.messages!==__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages)throw new AnthropicError(\"Message params can't be changed while the conversation is being compacted, because the compaction response is about to replace them. Change them after this iteration instead.\");__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params=params,__classPrivateFieldSet(this,_BetaToolRunner_mutated,!0,\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\")}setRequestOptions(optionsOrMutator){typeof optionsOrMutator==\"function\"?__classPrivateFieldSet(this,_BetaToolRunner_options,optionsOrMutator(__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"):__classPrivateFieldSet(this,_BetaToolRunner_options,{...__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),...optionsOrMutator},\"f\")}async generateToolResponse(signal=__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\").signal){let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\")??this.params.messages.at(-1);return message?__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_generateToolResponse).call(this,message,signal):null}deferToolCall(toolUse){let id=typeof toolUse==\"string\"?toolUse:toolUse.id;__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")&&!__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\").has(id)&&__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\").set(id,{status:\"held\"})}get deferredToolCalls(){let stream=__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\"),calls=__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\");return!(stream instanceof BetaToolRunnerStream)||!calls?[]:stream.toolCalls.filter(toolUse=>calls.get(toolUse.id)?.status===\"held\")}done(){return __classPrivateFieldGet(this,_BetaToolRunner_completion,\"f\").promise}async runUntilDone(){if(!__classPrivateFieldGet(this,_BetaToolRunner_consumed,\"f\"))for await(let _ of this);return this.done()}get params(){return __classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params}pushMessages(...messages){this.setMessagesParams(params=>({...params,messages:[...params.messages,...messages]}))}compactBeforeNextTurn(compaction){__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"in_flight\"&&(rejectCompactionEdit(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params),__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"scheduled\",config:compaction??{type:\"summarize\"}},\"f\"))}addTools(...tools){for(let tool of tools)\"name\"in tool&&__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(tool.name,\"run\"in tool?tool:null),__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").push({type:\"addition\",tool})}removeTools(...tools){for(let tool of tools){let name=typeof tool==\"string\"?tool:tool.name;__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(name,null),__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").push({type:\"removal\",name})}}then(onfulfilled,onrejected){return this.runUntilDone().then(onfulfilled,onrejected)}}return _BetaToolRunner_send=async function*(params){await __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_startedCallsSettled).call(this),__classPrivateFieldSet(this,_BetaToolRunner_calls,void 0,\"f\"),params.stream?(__classPrivateFieldSet(this,_BetaToolRunner_stream,__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.runToolsEagerly?__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_streamThatStartsTools).call(this,params):this.client.beta.messages.stream({...params},__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_message,__classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\").finalMessage(),\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\").catch(()=>{}),yield __classPrivateFieldGet(this,_BetaToolRunner_stream,\"f\")):(__classPrivateFieldSet(this,_BetaToolRunner_message,this.client.beta.messages.create({...params,stream:!1},__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\")),\"f\"),yield __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\"))},_BetaToolRunner_streamThatStartsTools=function(params){let calls=new Map;return __classPrivateFieldSet(this,_BetaToolRunner_calls,calls,\"f\"),BetaToolRunnerStream.start(this.client.beta.messages,params,__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),toolUse=>{if(calls.has(toolUse.id))return;let result=runToolCall(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this),__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this),toolUse,__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"));result.catch(()=>{}),calls.set(toolUse.id,{status:\"started\",result})})},_BetaToolRunner_startedCallsSettled=async function(){let started=[...__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")?.values()??[]].filter(call=>call.status===\"started\");await Promise.allSettled(started.map(call=>call.result))},_BetaToolRunner_compact=async function*(compaction){rejectCompactionEdit(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params);let{max_iterations,runToolsEagerly,...requestParams}=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params,params=withoutCompactionIncompatibleParams(requestParams);__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"in_flight\"},\"f\"),__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,void 0,\"f\");let lastMessage=__classPrivateFieldGet(this,_BetaToolRunner_message,\"f\");try{yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_send).call(this,{...params,compaction});let message=await __classPrivateFieldGet(this,_BetaToolRunner_message,\"f\");message.content.some(block=>block.type===\"compaction\"&&block.content)?(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_recordRemovalsFromHistory).call(this),__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages=[{role:message.role,content:message.content}]):(loggerFor(this.client).warn(\"Compaction produced no summary; keeping the conversation as it is.\"),__classPrivateFieldSet(this,_BetaToolRunner_message,lastMessage,\"f\"))}finally{__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"idle\"},\"f\")}},_BetaToolRunner_runnableTools=function(){let runnable=new Map;for(let tool of __classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.tools)\"run\"in tool&&runnable.set(tool.name,tool);for(let[name,tool]of __classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\"))tool?runnable.set(name,tool):runnable.delete(name);return runnable},_BetaToolRunner_availableToolNames=function(){let available=new Set(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this).keys());for(let message of[...__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages,__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_pendingToolChangesMessage).call(this)])if(typeof message.content!=\"string\"){for(let block of message.content)if(message.role===\"system\")applyToolChange(block,available);else if(message.role===\"assistant\"&&block.type===\"compaction\")for(let change of block.tool_changes??[])applyToolChange(change,available)}return available},_BetaToolRunner_recordRemovalsFromHistory=function(){let available=__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this);for(let name of __classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this).keys())available.has(name)||__classPrivateFieldGet(this,_BetaToolRunner_toolOverrides,\"f\").set(name,null)},_BetaToolRunner_compactAfterFinalTurn=async function*(){if(__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").status!==\"scheduled\")return;let lastContent=__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.at(-1)?.content;if(Array.isArray(lastContent)&&lastContent.some(block=>block.type===\"tool_use\")){loggerFor(this.client).warn(\"The pending compaction was skipped because the last turn ended with tool calls that were not run. Call `compactBeforeNextTurn()` again if you continue the conversation.\"),__classPrivateFieldSet(this,_BetaToolRunner_compaction,{status:\"idle\"},\"f\");return}yield*__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_compact).call(this,__classPrivateFieldGet(this,_BetaToolRunner_compaction,\"f\").config)},_BetaToolRunner_generateToolResponse=async function(lastMessage,signal=__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\").signal){return __classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\")!==void 0?__classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\"):(__classPrivateFieldSet(this,_BetaToolRunner_toolResponse,generateToolResponse(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_runnableTools).call(this),__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_availableToolNames).call(this),lastMessage,{...__classPrivateFieldGet(this,_BetaToolRunner_options,\"f\"),signal},__classPrivateFieldGet(this,_BetaToolRunner_calls,\"f\")),\"f\"),__classPrivateFieldGet(this,_BetaToolRunner_toolResponse,\"f\"))},_BetaToolRunner_flushPendingToolChanges=function(){__classPrivateFieldGet(this,_BetaToolRunner_lastStopReason,\"f\")===\"pause_turn\"||__classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\").length===0||(__classPrivateFieldGet(this,_BetaToolRunner_state,\"f\").params.messages.push(__classPrivateFieldGet(this,_BetaToolRunner_instances,\"m\",_BetaToolRunner_pendingToolChangesMessage).call(this)),__classPrivateFieldSet(this,_BetaToolRunner_pendingToolChanges,[],\"f\"))},_BetaToolRunner_pendingToolChangesMessage=function(){let content=[];for(let change of __classPrivateFieldGet(this,_BetaToolRunner_pendingToolChanges,\"f\")){if(change.type===\"removal\"){content.push({type:\"tool_removal\",tool:{type:\"tool_reference\",name:change.name}});continue}let definition=change.tool;if(\"run\"in change.tool){let{run,parse,close,...rest}=change.tool;definition=rest}content.push({type:\"tool_addition\",tool:{type:\"tool_definition\",definition}})}return{role:\"system\",content}},BetaToolRunner2})();function rejectCompactionParam(params){if(\"compaction\"in params&&params.compaction!=null)throw new AnthropicError(\"`compaction` cannot be set on a tool runner: every request in the loop would compact again. Call `runner.compactBeforeNextTurn()` when the conversation should be compacted instead.\")}function rejectCompactionControl(params){if(\"compactionControl\"in params&&params.compactionControl!=null)throw new AnthropicError(\"`compactionControl` has been removed from the tool runner. Use server-side compaction instead: call `runner.compactBeforeNextTurn()` when the conversation should be compacted.\")}function rejectRunToolsEagerlyWithoutStream(params){if(params.runToolsEagerly&&!params.stream)throw new TypeError(\"`runToolsEagerly: true` needs `stream: true` in the tool runner's params, because a reply that isn't streamed arrives whole.\")}function rejectCompactionEdit(params){if(params.context_management?.edits?.some(edit=>edit.type.startsWith(\"compact_\")))throw new AnthropicError(\"`compactBeforeNextTurn()` can't be used while `context_management` has a compaction edit, because the API doesn't accept a compaction block together with one. Remove the edit first.\")}function withoutCompactionIncompatibleParams(params){let{context_management,stop_sequences,output_format,...kept}=params,withoutFormat=({format,...outputConfig})=>outputConfig;return(kept.tool_choice?.type===\"any\"||kept.tool_choice?.type===\"tool\")&&delete kept.tool_choice,kept.output_config&&(kept.output_config=withoutFormat(kept.output_config)),Array.isArray(kept.fallbacks)&&(kept.fallbacks=kept.fallbacks.map(fallback=>fallback.output_config?{...fallback,output_config:withoutFormat(fallback.output_config)}:fallback)),kept}async function generateToolResponse(runnable,available,lastMessage,requestOptions,calls){if(!lastMessage||lastMessage.role!==\"assistant\"||!lastMessage.content||typeof lastMessage.content==\"string\")return null;let toolUseBlocks=lastMessage.content.filter(content=>content.type===\"tool_use\");return toolUseBlocks.length===0?null:{role:\"user\",content:await Promise.all(toolUseBlocks.map(toolUse=>{let call=calls?.get(toolUse.id);if(call?.status===\"started\")return call.result;let result=runToolCall(runnable,available,toolUse,requestOptions);return calls?.set(toolUse.id,{status:\"started\",result}),result}))}}async function runToolCall(runnable,available,toolUse,requestOptions){let tool=available.has(toolUse.name)?runnable.get(toolUse.name):void 0;if(!tool)return toolNotFoundResult(toolUse);try{let input=toolUse.input;\"parse\"in tool&&tool.parse&&(input=tool.parse(input));let result=await tool.run(input,{toolUse,toolUseBlock:toolUse,signal:requestOptions?.signal});return{type:\"tool_result\",tool_use_id:toolUse.id,content:result}}catch(error){return{type:\"tool_result\",tool_use_id:toolUse.id,content:error instanceof ToolError?error.content:`Error: ${error instanceof Error?error.message:String(error)}`,is_error:!0}}}function toolNotFoundResult(toolUse){return{type:\"tool_result\",tool_use_id:toolUse.id,content:`Error: Tool '${toolUse.name}' not found`,is_error:!0}}function applyToolChange(block,available){switch(block.type){case\"tool_removal\":case\"tool_addition\":applyToolReference(block,available);break}}function applyToolReference(block,available){let name=changedToolName(block.tool);name!==void 0&&(block.type===\"tool_removal\"?available.delete(name):available.add(name))}function changedToolName(tool){switch(tool.type){case\"tool_reference\":return tool.name;case\"tool_definition\":return\"name\"in tool.definition?tool.definition.name:void 0;default:return}}function determineNextStepFromStopReason(stopReason){if(stopReason===null)return\"stop\";switch(stopReason){case\"tool_use\":return\"run_tools\";case\"pause_turn\":case\"compaction\":return\"resume\";case\"end_turn\":case\"stop_sequence\":case\"max_tokens\":case\"model_context_window_exceeded\":case\"refusal\":return\"stop\";default:return\"stop\"}}var DEPRECATED_MODELS={},MODELS_TO_WARN_WITH_THINKING_ENABLED=[\"claude-mythos-preview\",\"claude-opus-4-6\"],Messages=(()=>{class Messages3 extends APIResource{constructor(){super(...arguments),this.batches=new Batches(this._client)}create(params,options){let modifiedParams=transformOutputFormat(params),{betas,user_profile_id,workspace_id,...body}=modifiedParams;body.model in DEPRECATED_MODELS&&console.warn(`The model '${body.model}' is deprecated and will reach end-of-life on ${DEPRECATED_MODELS[body.model]}\n\n[Showing last 50.0KB of line 7 (line is 0B). Full output: /tmp/pi-bash-81120e4570eb2dc8.log]",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 22025,
+        "completion_tokens": 120,
+        "cached_tokens": 21120,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 33,
+          "pi_total_tokens": 22145
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "af249c73",
+        "pi_parent_id": "58d00737",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-b8b981ec-e0ed-4c5d-a6ec-236ce09c8463",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 454309,
+    "total_completion_tokens": 1821,
+    "total_cached_tokens": 409728,
+    "total_steps": 26,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 631,
+      "pi_total_tokens": 456130
+    }
+  }
+}

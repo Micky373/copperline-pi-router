@@ -23,7 +23,7 @@ fi
 [ "${#IDS[@]}" -gt 0 ] || { echo "no task ids found"; exit 1; }
 
 ADAPTER=harbor_adapter.copperline_pi:CopperlinePi   # all three configs use it, so retry settings match
-COMMON=(--skip-credential-checks --ak version=1.9.1 --ak max_turns=25
+COMMON=(--skip-credential-checks --ak version=1.9.1 --ak max_turns=50
         --agent-setup-timeout-multiplier 3 -n 1 -r 0 -o jobs)
 case "$CONFIG" in
   A)    export PYTHONPATH=.

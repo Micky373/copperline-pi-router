@@ -79,9 +79,9 @@ A and B can run in two terminals at once (different providers, so they do not sh
 | B | `nvidia/nemotron-3.5-lightning-30b-a3b` | off |
 | Best | `copperline/router` | on (the shim is passed to Pi with `--extension`) |
 
-The runner's exact command is in `tools/run_config.sh`. Common settings: `--ak version=1.9.1 --ak max_turns=25 --agent-setup-timeout-multiplier 3 -n 1 -r 0 --skip-credential-checks`.
+The runner's exact command is in `tools/run_config.sh`. Common settings: `--ak version=1.9.1 --ak max_turns=50 --agent-setup-timeout-multiplier 3 -n 1 -r 0 --skip-credential-checks`.
 
-- `max_turns=25` caps the model calls per run, the same for all three configs.
+- `max_turns=50` caps the model calls per run, the same for all three configs.
 - Harbor installs Node and Pi inside each container, which takes 5 to 9 minutes and sometimes fails on the network; the adapter retries only that install (up to 4 times). Pi's own API retries are set to 15 attempts up to 60 s, because Gemini's free tier rate-limits and sometimes answers 503.
 - The router writes its decision trace inside the container to `/logs/agent/trace.jsonl`; Harbor copies it to `jobs/<job>/<trial>/agent/trace.jsonl`, and `collect` copies it into `runs/Best/<task id>/trace.jsonl`.
 - A trial that ends with an exception is refused by `collect` and printed as `[FAIL]`, so it never fills a table cell.

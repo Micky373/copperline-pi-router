@@ -17,7 +17,7 @@ fi
 DIR="$HOME/pi_sandbox/prewarm"; mkdir -p "$DIR" jobs
 for id in "${IDS[@]}"; do
   (
-    harbor task download "swe-rebench/$id" -o "$DIR" --overwrite true >"jobs/prewarm_$id.log" 2>&1 || { echo "[FAIL] $id: task download failed, see jobs/prewarm_$id.log"; exit 1; }
+    harbor task download "swe-rebench/$id" -o "$DIR" --overwrite >"jobs/prewarm_$id.log" 2>&1 || { echo "[FAIL] $id: task download failed, see jobs/prewarm_$id.log"; exit 1; }
     # The GitHub download inside the build is reset now and then; every attempt keeps the layers that succeeded.
     for attempt in 1 2 3 4 5; do
       if docker build -t "prewarm-$id" "$DIR/$id/environment" >>"jobs/prewarm_$id.log" 2>&1; then

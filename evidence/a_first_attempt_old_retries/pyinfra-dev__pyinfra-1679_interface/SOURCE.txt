@@ -1,0 +1,2 @@
+harbor job folder: A__pyinfra-dev__pyinfra-1679_interface__130910
+trial: pyinfra-dev__pyinfra-1679_interf__WtHSqji

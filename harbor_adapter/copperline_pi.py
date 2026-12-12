@@ -37,10 +37,14 @@ class CopperlineOptions(PiOptions):
     router_enabled: bool = Field(default=True, description="False: pinned model, no plugin (configs A and B).")
 
 
-# Pi's default is 3 retries starting at 2 s, which gives up after about 14 s. Gemini's free tier allows
-# 15 requests a minute and 250,000 input tokens a minute, and sometimes answers 503 "high demand", so with the
-# default a run ends on an API error around call 16 to 24. All three configs get these same settings, so rate limiting does not decide the comparison.
-PI_RETRY_SETTINGS = {"retry": {"enabled": True, "maxRetries": 15, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}
+# Pi retries in two layers. The AGENT layer (default 3 retries) skips any error whose text matches "quota exceeded",
+# and Gemini's free-tier per-minute limits (15 requests and 250,000 input tokens a minute) say exactly that, so they
+# ended sessions at call 10 to 24 (evidence/smoke, evidence/a_adapter_smoke, runs/RUNLOG.md). It does retry
+# "high demand" 503s, so it gets 15 attempts. The PROVIDER layer (default 0 retries) retries any HTTP 429 or 5xx by status
+# code, honours the server's wait, and otherwise waits up to 8 s each time; 20 of those outlast the one-minute window.
+# All three configurations get these same settings, so rate limiting does not decide the comparison.
+PI_RETRY_SETTINGS = {"retry": {"enabled": True, "maxRetries": 15, "baseDelayMs": 2000, "maxAgentDelayMs": 60000,
+                               "provider": {"maxRetries": 20, "maxRetryDelayMs": 60000}}}
 
 
 class CopperlinePi(Pi):

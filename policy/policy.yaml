@@ -1,0 +1,75 @@
+# Copperline routing policy. This is the file the router obeys.
+# POLICY.md explains every rule below in plain words. Rule ids (F1, U1, ...) appear in traces.
+# All numbers are STARTING VALUES, to be tuned on non-held-out tasks only.
+
+version: 1.0.0
+
+# --- Models the router may use. Nothing outside this list can ever run. (F2) ---
+# Prices are USD per 1M tokens, reference prices checked 2026-12-11 (see evidence/prices.md).
+# Actual spend is $0 on free tiers; these prices produce the reference cost.
+models:
+  strong:
+    id: gemini-3.5-flash-lite
+    provider: google
+    input: 0.30
+    output: 2.50
+    cached_input: 0.03
+    cache_write_premium: 1.0     # Gemini implicit caching has no write premium
+    cache_ttl_seconds: 300       # UNVERIFIED assumption; tested later, see KNOWN_GAPS.md
+  cheap:
+    id: nvidia/nemotron-3.5-lightning-30b-a3b
+    provider: nvidia-nim
+    input: 0.06
+    output: 0.20
+    cached_input: 0.03
+    cache_write_premium: 1.0
+    cache_ttl_seconds: 300       # UNVERIFIED assumption
+
+# --- Where routing starts. ---
+start_tier: strong
+
+# --- Limits. ---
+limits:
+  cost_ceiling_per_task_usd: 1.00        # reference cost; C1
+  latency_target_seconds_per_call: 20    # L1
+
+# --- Minimum tiers for sensitive work. Applied AFTER the engine answers, in code. (F1) ---
+floors:
+  - id: F1
+    paths: ["payments/", "auth/"]
+    min_tier: strong
+
+# --- Engine advice. An engine can raise the tier; it can never go below a floor. (E1) ---
+engine:
+  min_confidence: 0.6
+
+# --- Step up to the strong model when the run itself shows trouble. ---
+step_up:
+  - id: U1
+    signal: failed_commands_in_window
+    at_least: 2
+    window_calls: 5
+  - id: U2
+    signal: same_file_edits
+    at_least: 3
+
+# --- Step back down when things have been calm. (D1) ---
+step_down:
+  - id: D1
+    quiet_calls: 6          # consecutive calls with no step-up signal
+
+# --- When NOT to switch. ---
+no_switch:
+  - id: N1
+    rule: stay_is_cheaper    # priced estimate: staying costs less than switching
+    margin: 1.0
+  - id: N2
+    rule: min_calls_between_switches
+    calls: 5
+  # Cold-cache moments (idle gap past cache lifetime, after a compaction, start of a
+  # sub-task) make a switch cheap, so N1 is evaluated with a cold cache there.
+
+# --- Sub-tasks handed to a fresh context with a written spec. ---
+subtask:
+  default_tier: cheap
+  max_spec_tokens: 2000

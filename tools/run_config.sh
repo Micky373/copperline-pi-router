@@ -40,6 +40,7 @@ esac
 
 mkdir -p jobs
 SUMMARY=()
+trap 'echo; echo "interrupted: stopping the loop"; exit 130' INT TERM   # Ctrl+C stops the whole loop, not just one task
 for id in "${IDS[@]}"; do
   if [ -f "runs/$CONFIG/$id/result.json" ]; then echo "[skip] $CONFIG $id already collected"; continue; fi
   job="${CONFIG}__${id}__$(date +%H%M%S)"

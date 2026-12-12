@@ -13,7 +13,9 @@ Status: work in progress. Sections marked **pending** are not yet proven by a ru
 | `policy/policy.yaml`, `POLICY.md` | The policy (data) and its plain-words description. Kept separate from the engines. | me |
 | `harbor_adapter/` | `CopperlinePi`: a subclass of Harbor's built-in `Pi` agent that uploads the plugin into the task container and adds one `--extension` flag. | me, on top of Harbor's `harbor.agents.installed.pi.Pi` (all install and run logic is Harbor's) |
 | `tools/make_results.py`, `tools/run_config.sh`, `tools/status.sh`, `tools/brier.py` | Run a config over the held-out ids, collect the runs, compute `RESULTS.md` and the Brier score. | me |
-| `tools/pool_probe.py`, `evidence/` | The probe that checked the model pool, its output, price sources and the smoke run. | me |
+| `tools/install_plugin.sh`, `tools/estimate_vs_reported.py`, `tools/explain_decision.py` | The one-command install; the estimate-vs-reported cost comparison over the Best traces; a plain-words explanation of any trace decision. | me |
+| `runs/`, `traces/` | Harbor output of A, B and Best on every held-out id (result, token usage, reward; the receipt for Best) and one JSONL trace per Best run. `runs/RUNLOG.md` lists every attempt, including failures. | produced by the tools above |
+| `tools/pool_probe.py`, `evidence/` | The probe that checked the model pool, its output, price sources, the smoke runs, the Best demo on a non-held-out task (`evidence/best_demo/`) and the first runs made with a 25-turn cap (`evidence/cap25_attempt/`, set aside). | me |
 | `interim/`, `PREDICTIONS.md` | The interim submission (world, scenarios, predictions). `PREDICTIONS.md` is unchanged since the interim. | me |
 | `HELDOUT.md` | The five held-out ids, copied unchanged from the program team's list. | program team |
 
@@ -94,6 +96,7 @@ To run a single task by hand, copy the command from `tools/run_config.sh` and ad
 python3 tools/make_results.py collect jobs/<job folder> --config A      # or B, or Best (the runner does this for you)
 python3 tools/make_results.py build                                    # writes RESULTS.md
 python3 tools/brier.py evidence/failure_outcomes.json                  # Brier score for FAILURES.md
+python3 tools/estimate_vs_reported.py traces/Best__*.jsonl -o evidence/estimate_vs_reported.md
 ```
 `RESULTS.md` is computed only from `runs/`. A task or config with no run prints `MISSING`; a run whose last model call ended on an API error is marked.
 

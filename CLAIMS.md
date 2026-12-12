@@ -29,6 +29,18 @@ Job `2026-12-12__11-32-07`, config `best`. Files: `evidence/first_plugin_run/` (
 | C12 | Harbor labels every step of a routed run with the virtual model name (`copperline/router`), so it cannot say which model answered. The trace is the only record of that. Harbor's own cost ($0.0068) does not use our reference prices; the trace-priced reference cost is $0.0113. | High | `trajectory.json`, `result.json`, `trace.jsonl` |
 | C13 | The estimator's cost for a call was close on a call after the cache was warm (decision 6: estimated $0.00036, reported $0.00032) but far off early in the session (decision 1: estimated $0.00020, reported $0.00079, 4x), because it assumed a warm cache while Gemini cached nothing on prompts that small. | Low (two decisions of one run) | `trace.jsonl` (`estimate_check`) |
 
+## Held-out pinned runs and the Best demo
+
+Held-out claims are limited to these five tasks, one run per task per configuration, `max_turns=50`. Five tasks cannot show a small difference in pass rate.
+
+| # | Claim | Confidence | Evidence |
+|---|-------|------------|----------|
+| C14 | Pinned A (Gemini) passed 3 of the 5 held-out tasks and pinned B (Nemotron) passed 1 of 5. | High that these are the recorded results; Low as a guide to any other task (one run each, five tasks) | `runs/A/*/reward.txt`, `runs/B/*/reward.txt`, `RESULTS.md` |
+| C15 | On every held-out task B's reference cost was lower than A's. | High for these runs | `RESULTS.md` (per-task table) |
+| C16 | Pi's retry settings written by the adapter reached Pi: A's retry events show `maxAttempts` 15, and the 503 errors that ended earlier A runs were retried through (8 retries, none failed). | High for that run | `evidence/retry_settings_check.txt` |
+| C17 | The sub-task level works live: a sub-task ran on the cheap model under S1 with its usage and cost recorded, and the main session continued. | Medium (one sub-task, one run, a non-held-out task with an instruction that forced the call) | `evidence/best_demo/trace.jsonl` (record 1), `evidence/best_demo/receipt.txt` |
+| C18 | Switching back from Nemotron to Gemini no longer fails: the router switched back at call 23 in the demo with no HTTP 400 and no thought-signature error. | Medium (one switch back, one run) | `evidence/best_demo/trace.jsonl` (decision 23), compare `evidence/first_plugin_run/gemini_400_thought_signature.txt` |
+
 ## Pool probe
 
 | # | Claim | Confidence | Evidence |

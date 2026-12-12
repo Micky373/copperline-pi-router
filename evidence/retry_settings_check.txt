@@ -1,0 +1,19 @@
+# Pi retry settings reached Pi in the A run on nesquena__hermes-webui-330_interface (job A__nesquena__hermes-webui-330_interface__133114)
+# Source: that job's agent/pi.txt (jobs/ is not committed). Only the retry events are copied.
+
+maxAttempts values seen in retry events:
+      8 "maxAttempts":15
+
+retry events (type, attempt, maxAttempts, success where present):
+"type":"auto_retry_start","attempt":1,"maxAttempts":15,"delayMs":2000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_end","success":true,"attempt":1
+"type":"auto_retry_start","attempt":1,"maxAttempts":15,"delayMs":2000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_start","attempt":2,"maxAttempts":15,"delayMs":4000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_end","success":true,"attempt":2
+"type":"auto_retry_start","attempt":1,"maxAttempts":15,"delayMs":2000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_start","attempt":2,"maxAttempts":15,"delayMs":4000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_end","success":true,"attempt":2
+"type":"auto_retry_start","attempt":1,"maxAttempts":15,"delayMs":2000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_start","attempt":2,"maxAttempts":15,"delayMs":4000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_start","attempt":3,"maxAttempts":15,"delayMs":8000,,\"message\":\"This model is currently experiencin
+"type":"auto_retry_end","success":true,"attempt":3

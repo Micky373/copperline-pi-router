@@ -82,6 +82,27 @@ class LoadRunTests(unittest.TestCase):
                 mr.load_run(Path(tmp), POLICY)
 
 
+class BestVersusATests(unittest.TestCase):
+    def test_worse_cases_are_listed_and_a_clean_case_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "HELDOUT.md").write_text("1. task_one\n2. task_two\n")
+            write_run(tmp / "runs" / "A" / "task_one", "task_one", 1.0)          # A passes, Best fails
+            write_run(tmp / "runs" / "Best" / "task_one", "task_one", 0.0)
+            write_run(tmp / "runs" / "A" / "task_two", "task_two", 0.0)          # same cost, both fail
+            write_run(tmp / "runs" / "Best" / "task_two", "task_two", 0.0)
+            text = mr.build(tmp / "runs", tmp / "HELDOUT.md", REPO / "policy" / "policy.yaml")
+        self.assertIn("**task_one**: A passed, Best did not.", text)
+        self.assertNotIn("**task_two**", text.split("## Where Best did worse than A")[1].split("##")[0])
+
+    def test_no_pairs_yet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "HELDOUT.md").write_text("1. task_one\n")
+            text = mr.build(tmp / "runs", tmp / "HELDOUT.md", REPO / "policy" / "policy.yaml")
+        self.assertIn("Not yet comparable", text)
+
+
 class EndedOnErrorTests(unittest.TestCase):
     def test_a_last_call_with_stop_reason_error_is_flagged_and_shown_in_the_table(self):
         with tempfile.TemporaryDirectory() as tmp:

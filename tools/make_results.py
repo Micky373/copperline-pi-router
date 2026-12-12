@@ -274,6 +274,25 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
     row("Median setup seconds per task", med("setup_seconds"))
     row("Switches (from traces)", switches)
 
+    # Where Best did worse than A, computed from the runs (the rubric asks for this to be stated plainly).
+    lines += ["", "## Where Best did worse than A", ""]
+    worse = []
+    for task in ids:
+        a, b = grid["A"][task], grid["Best"][task]
+        if a is None or b is None:
+            continue
+        if a["passed"] and not b["passed"]:
+            worse.append(f"- **{task}**: A passed, Best did not.")
+        if b.get("cost_total") is not None and a.get("cost_total") is not None and b["cost_total"] > a["cost_total"]:
+            worse.append(f"- **{task}**: Best cost more than A ({_money(b['cost_total'])} against {_money(a['cost_total'])}).")
+    both = [t for t in ids if grid["A"][t] and grid["Best"][t]]
+    if not both:
+        lines.append("Not yet comparable: no task has both an A run and a Best run.")
+    elif worse:
+        lines += [f"Compared on {len(both)} task(s) that have both runs:", ""] + worse
+    else:
+        lines.append(f"On the {len(both)} task(s) that have both runs, Best was no worse than A on pass/fail or on reference cost.")
+
     lines += ["", "## How these were computed", "",
               "- Passed means the Harbor verifier gave reward 1.0 and the trial had no exception.",
               "- Tokens come from each run's `trajectory.json` (one entry per model call). For a routed run Harbor",

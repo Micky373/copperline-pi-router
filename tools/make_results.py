@@ -159,6 +159,7 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
             prev_ts = ts or prev_ts
     out["trace_decisions"] = None
     out["switches"] = None
+    out["median_call_latency_seconds"] = None     # only the router trace logs latency per call
     trace = run_dir / "trace.jsonl"
     if trace.exists():
         records = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -167,6 +168,8 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
         # Harbor labels every step of a routed run with the virtual model's name, so it cannot say which
         # model answered. The trace records the answering tier per call: price a routed run from it.
         traced = [r["usage"] for r in records if r.get("usage")]
+        lats = [u["latency_seconds"] for u in traced if u.get("latency_seconds") is not None]
+        out["median_call_latency_seconds"] = statistics.median(lats) if lats else None
         calls = [{"model": u["model"], "tier": u["tier"],
                   "prompt": u["uncached_input_tokens"] + u["cached_input_tokens"],
                   "cached": u["cached_input_tokens"], "output": u["output_tokens"]}
@@ -276,6 +279,17 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
     row("Reference cost, output (all runs)", split("cost_output"))
     row("Cache hit rate (cached / prompt tokens)", hit)
     row("Median seconds between model calls (includes tool time)", gap)
+    def latency(runs):
+        vals = [r["median_call_latency_seconds"] for r in runs if r["median_call_latency_seconds"] is not None]
+        return _num(statistics.median(vals), 2) if vals else "not logged"
+
+    def wall(runs):
+        vals = [r["agent_seconds"] + r["setup_seconds"] for r in runs
+                if r["agent_seconds"] is not None and r["setup_seconds"] is not None]
+        return _num(statistics.median(vals)) if vals else "n/a"
+
+    row("Median latency per model call, seconds (router trace; A and B do not log it)", latency)
+    row("Median wall-clock seconds per task (setup + agent)", wall)
     row("Median agent seconds per task (excludes setup)", med("agent_seconds"))
     row("Median setup seconds per task", med("setup_seconds"))
     row("Switches (from traces)", switches)

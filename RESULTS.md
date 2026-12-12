@@ -27,6 +27,8 @@ Config A is pinned to the strong model, B to the cheap model, Best is Pi with th
 | Reference cost, output (all runs) | $0.2372 | $0.0135 | n/a |
 | Cache hit rate (cached / prompt tokens) | 83.3% | 92.8% | n/a |
 | Median seconds between model calls (includes tool time) | 4.08 | 3.34 | n/a |
+| Median latency per model call, seconds (router trace; A and B do not log it) | not logged | not logged | not logged |
+| Median wall-clock seconds per task (setup + agent) | 827.2 | 481.9 | n/a |
 | Median agent seconds per task (excludes setup) | 607.8 | 288.8 | n/a |
 | Median setup seconds per task | 212.2 | 197.5 | n/a |
 | Switches (from traces) | - (no router) | - (no router) | - (no router) |

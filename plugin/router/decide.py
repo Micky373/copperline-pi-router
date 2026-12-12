@@ -13,7 +13,9 @@ Order of evaluation (every step names the rule it applies, from POLICY.md):
   6. F1      LAST: apply the floors. A floor raises the tier if it is too low; nothing above this
              line, and nothing an engine says, can leave the tier below a floor.
 
-L1 (latency target) is reported in the receipt, not enforced here.
+L1 (latency target) is reported in the receipt (receipt.build_receipt), not enforced here.
+No free text reaches this function: it takes numbers and the paths the agent touched, so text in a
+task cannot lower a floor (see tests/test_decide.py, TaskTextCannotLowerAFloor).
 """
 from typing import Optional, Tuple
 

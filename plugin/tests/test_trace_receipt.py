@@ -128,6 +128,9 @@ class ReceiptTests(unittest.TestCase):
         # cache hit rate: cached 50,000 of all input tokens (uncached 50,000 + 1,000 + 45,000 = 96,000)
         self.assertAlmostEqual(rec["cache_hit_rate"], 50000 / (50000 + 96000), places=8)
         self.assertEqual(rec["median_call_latency_seconds"], 3.0)
+        self.assertEqual(rec["latency_target_seconds"], EST.policy.latency_target_seconds_per_call)   # rule L1
+        self.assertEqual(rec["calls_over_latency_target"], 0)
+        self.assertIn("target", format_receipt(rec))
         self.assertEqual(rec["actual_spend_usd"], 0.0)
 
     def test_the_pinned_estimate_is_labelled_and_can_beat_routing(self):

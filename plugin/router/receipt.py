@@ -60,6 +60,9 @@ def build_receipt(records: List[Dict[str, Any]], estimator: Estimator) -> Dict[s
         "reference_cost_usd": actual,
         "cache_hit_rate": (cached / (cached + uncached)) if (cached + uncached) else None,
         "median_call_latency_seconds": statistics.median(latencies) if latencies else None,
+        # Rule L1: the latency target is checked here, in the receipt. It is reported, not enforced.
+        "latency_target_seconds": estimator.policy.latency_target_seconds_per_call,
+        "calls_over_latency_target": sum(1 for x in latencies if x > estimator.policy.latency_target_seconds_per_call),
         "pinned_strong_model": strong_id,
         "estimated_pinned_cost_usd": pinned,                 # an estimate, not a measurement
         "estimated_saving_usd": pinned - actual,             # negative when routing cost more
@@ -79,7 +82,9 @@ def format_receipt(receipt: Dict[str, Any]) -> str:
     rate = receipt["cache_hit_rate"]
     lines.append("Cache hit rate: %s" % ("n/a" if rate is None else "%.1f%%" % (100 * rate)))
     lat = receipt["median_call_latency_seconds"]
-    lines.append("Median time per call: %s" % ("n/a" if lat is None else "%.1f s" % lat))
+    lines.append("Median time per call: %s (target %.0f s per call, %d calls over it)" % (
+        "n/a" if lat is None else "%.1f s" % lat, receipt["latency_target_seconds"],
+        receipt["calls_over_latency_target"]))
     lines.append("Reference cost (what these tokens would cost at list prices): $%.4f" % receipt["reference_cost_usd"])
     lines.append("Actual spend: $%.2f (free tiers)" % receipt["actual_spend_usd"])
     lines.append("ESTIMATE, not a measurement: pinned to %s the same work would cost about $%.4f"

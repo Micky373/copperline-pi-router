@@ -8,6 +8,8 @@ Operations ("op"):
   route      {reason, prompt, recent, paths, now}                        -> {tier, model, pi_provider, effort, rule, note, switched}
   usage      {tier, uncached_input, cached_input, output, latency, now}  -> {ok, reference_cost_usd}
   compaction {}                                                          -> {ok}
+  subtask_plan  {spec, paths}                                            -> {allowed, tier, model, pi_provider, effort, rule, note}
+  subtask_usage {tier, uncached_input, cached_input, output, latency}    -> {ok, reference_cost_usd}
   explain    {n}                                                         -> {text}
   finalize   {outcome}                                                   -> {receipt, data}
 
@@ -23,6 +25,7 @@ from .estimator import Estimator
 from .policy import load_policy
 from .receipt import build_receipt, explain_latest, format_receipt
 from .session import Session
+from .subtask import plan_subtask
 from .trace import TraceWriter, Usage, read_trace
 from .types import Engine, EngineInput
 
@@ -45,6 +48,7 @@ class RouterServer:
             if self.session is None:
                 return {"error": "not initialised: send op=init first"}
             return {"route": self._route, "usage": self._usage, "compaction": self._compaction,
+                    "subtask_plan": self._subtask_plan, "subtask_usage": self._subtask_usage,
                     "explain": self._explain, "finalize": self._finalize}[op](msg)
         except Exception as exc:                          # fail visibly; the shim pins a model
             return {"error": "%s: %s" % (type(exc).__name__, exc)}
@@ -82,6 +86,24 @@ class RouterServer:
                                             usage.cached_input_tokens, usage.output_tokens)
         self.trace.complete_call(usage)
         self.session.on_usage(usage, cost, msg["now"])
+        return {"ok": True, "reference_cost_usd": cost}
+
+    def _subtask_plan(self, msg):
+        spec = msg.get("spec") or ""
+        plan = plan_subtask(self.policy, spec, msg.get("paths", []))
+        self.trace.begin_subtask(plan, spec)
+        model = self.policy.models[plan.tier]
+        return {"allowed": plan.allowed, "tier": plan.tier, "model": model.id, "pi_provider": model.pi_provider,
+                "effort": plan.effort, "rule": plan.rule, "note": plan.note}
+
+    def _subtask_usage(self, msg):
+        usage = Usage(tier=msg["tier"], uncached_input_tokens=int(msg["uncached_input"]),
+                      cached_input_tokens=int(msg["cached_input"]), output_tokens=int(msg["output"]),
+                      latency_seconds=float(msg.get("latency", 0.0)))
+        cost = self.estimator.reported_cost(usage.tier, usage.uncached_input_tokens,
+                                            usage.cached_input_tokens, usage.output_tokens)
+        self.trace.complete_call(usage)
+        self.session.add_cost(cost)          # spend counts; the main session's call features do not change
         return {"ok": True, "reference_cost_usd": cost}
 
     def _compaction(self, msg):

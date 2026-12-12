@@ -96,6 +96,31 @@ class TraceWriter:
         }
         self._index += 1
 
+    # ---------- sub-tasks (second routing level) ----------
+
+    def begin_subtask(self, plan, spec: str) -> None:
+        """Record a sub-task decision. An allowed one is written when its usage arrives; a refused one now."""
+        self._flush_pending_without_usage()
+        policy = self.estimator.policy
+        rec = {
+            "schema": SCHEMA_VERSION, "task_id": self.task_id, "config": self.config,
+            "decision_index": self._index, "ts_utc": _now(), "level": "subtask",
+            "engine": None,
+            "policy": {"version": policy.version, "rule": plan.rule, "note": plan.note},
+            "decision": {"from_tier": None, "to_tier": plan.tier, "model": policy.models[plan.tier].id,
+                         "effort": plan.effort, "switched": False, "refused": not plan.allowed},
+            "subtask": {"spec_tokens": plan.spec_tokens, "spec_excerpt": spec[:PROMPT_EXCERPT_CHARS],
+                        "fresh_context": True, "cache": "reset (fresh context)", "floor_paths": plan.floor_paths},
+            "estimate": {"stay_usd": 0.0, "switch_usd": 0.0, "cache_warm": False, "payback_calls": None,
+                         "priced_target_tier": plan.tier},
+            "usage": None, "estimate_check": None, "outcome": None,
+        }
+        self._index += 1
+        if plan.allowed:
+            self._pending = rec
+        else:
+            self._append(rec)
+
     # ---------- after the call ----------
 
     def complete_call(self, usage: Usage) -> None:

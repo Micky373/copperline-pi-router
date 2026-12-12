@@ -104,6 +104,10 @@ class Session:
         self.cost_usd += reference_cost_usd
         self.last_ts = now
 
+    def add_cost(self, reference_cost_usd: float) -> None:
+        """A sub-task's cost counts toward the session's spend but does not change its call features."""
+        self.cost_usd += reference_cost_usd
+
     def mark_cache_reset(self) -> None:
         """A compaction (or the start of a sub-task) emptied the provider's cache."""
         self.cache_reset = True

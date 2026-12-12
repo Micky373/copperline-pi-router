@@ -14,19 +14,21 @@ from .estimator import Estimator, convert_tokens
 
 
 def build_receipt(records: List[Dict[str, Any]], estimator: Estimator) -> Dict[str, Any]:
-    done = [r for r in records if r.get("usage")]
+    done_all = [r for r in records if r.get("usage")]
+    done = [r for r in done_all if r.get("level") != "subtask"]          # the main agent's own calls
+    subs = [r for r in records if r.get("level") == "subtask"]
     strong_id = estimator.policy.models["strong"].id
 
     mix: Dict[str, Dict[str, float]] = {}
-    for r in done:
+    for r in done_all:
         u = r["usage"]
         row = mix.setdefault(u["model"], {"calls": 0, "cost_usd": 0.0})
         row["calls"] += 1
         row["cost_usd"] += u["reference_cost_usd"]
 
-    cached = sum(r["usage"]["cached_input_tokens"] for r in done)
-    uncached = sum(r["usage"]["uncached_input_tokens"] for r in done)
-    actual = sum(r["usage"]["reference_cost_usd"] for r in done)
+    cached = sum(r["usage"]["cached_input_tokens"] for r in done_all)
+    uncached = sum(r["usage"]["uncached_input_tokens"] for r in done_all)
+    actual = sum(r["usage"]["reference_cost_usd"] for r in done_all)
 
     # Estimate of staying pinned to the strong model, with a warm cache after the first call.
     pinned = 0.0
@@ -39,9 +41,20 @@ def build_receipt(records: List[Dict[str, Any]], estimator: Estimator) -> Dict[s
                                           int(round(cached_part)), u["output_tokens"])
         previous_total = total
 
+    # A sub-task starts in a fresh context, so its tokens are re-priced on the strong model without the main
+    # session's warm cache (cached tokens it reported itself are kept).
+    for r in subs:
+        u = r.get("usage")
+        if u:
+            pinned += estimator.reported_cost(
+                "strong", int(round(convert_tokens(u["uncached_input_tokens"], u["tier"], "strong"))),
+                int(round(convert_tokens(u["cached_input_tokens"], u["tier"], "strong"))), u["output_tokens"])
+
     latencies = [r["usage"]["latency_seconds"] for r in done]
     return {
         "calls": len(done),
+        "subtasks": {"count": len(subs), "refused": sum(1 for r in subs if r["decision"].get("refused")),
+                     "reference_cost_usd": sum(r["usage"]["reference_cost_usd"] for r in subs if r.get("usage"))},
         "switches": sum(1 for r in records if r["decision"]["switched"]),
         "model_mix": mix,
         "reference_cost_usd": actual,
@@ -57,6 +70,10 @@ def build_receipt(records: List[Dict[str, Any]], estimator: Estimator) -> Dict[s
 def format_receipt(receipt: Dict[str, Any]) -> str:
     lines = ["Routing receipt", "---------------"]
     lines.append("Calls: %d    Switches: %d" % (receipt["calls"], receipt["switches"]))
+    sub = receipt.get("subtasks") or {}
+    if sub.get("count"):
+        lines.append("Sub-tasks: %d (%d refused), $%.4f reference, each in a fresh context"
+                     % (sub["count"], sub["refused"], sub["reference_cost_usd"]))
     for model, row in sorted(receipt["model_mix"].items()):
         lines.append("  %-42s %3d calls  $%.4f reference" % (model, row["calls"], row["cost_usd"]))
     rate = receipt["cache_hit_rate"]
@@ -79,6 +96,9 @@ def explain_latest(records: List[Dict[str, Any]], how_many: int = 3) -> str:
     lines = []
     for r in records[-how_many:]:
         d, p, e = r["decision"], r["policy"], r["estimate"]
+        if r.get("level") == "subtask":
+            lines.append("Sub-task: %s on %s (rule %s). %s" % ("refused" if d.get("refused") else "ran", d["model"], p["rule"], p["note"]))
+            continue
         verb = "switched to" if d["switched"] else "stayed on"
         line = "Call %d: %s %s (rule %s). %s" % (r["decision_index"] + 1, verb, d["model"], p["rule"], p["note"])
         if e["stay_usd"] != e["switch_usd"]:

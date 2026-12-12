@@ -200,6 +200,79 @@ export default function (pi: ExtensionAPI) {
     python.stop();
   });
 
+  // ---------------------------------------------------------------------------------------------
+  // Second routing level: sub-tasks. The agent writes a SPEC; the Python router picks the model; a
+  // child Pi process runs the spec in a fresh context (no history, nothing in any provider's cache).
+  // ---------------------------------------------------------------------------------------------
+  const SUBTASK_TIMEOUT_MS = 600_000;
+
+  async function runChildPi(args: string[], cwd: string, signal?: AbortSignal) {
+    const script = process.argv[1];
+    const [command, argv] = script && existsSync(script) ? [process.execPath, [script, ...args]] : ["pi", args];
+    return await new Promise<{ text: string; input: number; cached: number; output: number; code: number | null; error?: string }>((resolve) => {
+      const child = spawn(command as string, argv as string[], { cwd, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+      const out = { text: "", input: 0, cached: 0, output: 0 };
+      let buffer = "", stderr = "", settled = false;
+      const finish = (code: number | null, error?: string) => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        resolve({ ...out, code, error: error ?? (code === 0 ? undefined : (stderr.trim().slice(-300) || `exit code ${code}`)) });
+      };
+      const timer = setTimeout(() => { child.kill("SIGTERM"); finish(null, "sub-task timed out"); }, SUBTASK_TIMEOUT_MS);
+      signal?.addEventListener("abort", () => { child.kill("SIGTERM"); finish(null, "aborted"); });
+      child.stdout.on("data", (chunk: Buffer) => {
+        buffer += chunk.toString();
+        const lines = buffer.split("\n"); buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          let ev: any; try { ev = JSON.parse(line); } catch { continue; }
+          const m = ev?.message;
+          if (ev?.type !== "message_end" || m?.role !== "assistant") continue;
+          out.input += m.usage?.input ?? 0; out.cached += m.usage?.cacheRead ?? 0; out.output += m.usage?.output ?? 0;
+          const text = textOf(m.content); if (text) out.text = text;
+        }
+      });
+      child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString(); });
+      child.on("error", (e: Error) => finish(null, `could not start the sub-task: ${e.message}`));
+      child.on("close", (code: number | null) => finish(code));
+    });
+  }
+
+  pi.registerTool({
+    name: "delegate_subtask",
+    label: "Delegate sub-task",
+    description:
+      "Hand one self-contained piece of work to a separate sub-task that starts with an EMPTY context. " +
+      "It sees only the spec you write, so the spec must name every file, the exact change wanted and how to check it. " +
+      "Use it for small, well-defined jobs (a test, a docstring, a mechanical edit), not for the whole task. " +
+      "The router chooses the model. Returns the sub-task's final answer.",
+    parameters: {
+      type: "object",
+      properties: {
+        spec: { type: "string", description: "Complete written spec for the sub-task (under about 2000 tokens)." },
+        paths: { type: "array", items: { type: "string" }, description: "Files the sub-task will touch, if known." },
+      },
+      required: ["spec"],
+    },
+    async execute(_id: string, params: any, signal: AbortSignal | undefined, _onUpdate: unknown, ctx: any) {
+      const reply = (text: string) => ({ content: [{ type: "text" as const, text }], details: {} });
+      if (routingOff || !(await init()) || !models) return reply("Sub-task routing is unavailable; do this work yourself.");
+      const plan = await python.send({ op: "subtask_plan", spec: String(params.spec ?? ""), paths: params.paths ?? [] });
+      if (plan.error) return reply(`Sub-task routing failed (${plan.error}); do this work yourself.`);
+      if (!plan.allowed) return reply(`Sub-task refused (rule ${plan.rule}): ${plan.note}`);
+      const started = Date.now();
+      const child = await runChildPi(
+        ["--mode", "json", "-p", "--no-session", "--provider", plan.pi_provider, "--model", plan.model,
+         "--thinking", plan.effort, `Task (you start with no other context; finish it and reply with a short summary):\n${params.spec}`],
+        ctx.cwd ?? process.cwd(), signal);
+      await python.send({
+        op: "subtask_usage", tier: plan.tier, uncached_input: child.input, cached_input: child.cached,
+        output: child.output, latency: (Date.now() - started) / 1000,
+      });
+      const header = `[sub-task ran on ${plan.model}, rule ${plan.rule}]`;
+      return reply(child.error ? `${header} FAILED: ${child.error}` : `${header}\n${child.text || "(no output)"}`);
+    },
+  });
+
   pi.registerCommand("route", {
     description: "Explain the latest routing decisions. '/route off' pins the strong model and stops routing.",
     handler: async (args: string, ctx: any) => {

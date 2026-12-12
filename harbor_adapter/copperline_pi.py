@@ -1,0 +1,67 @@
+"""Harbor agent adapter: Harbor's built-in Pi agent plus the Copperline router plugin.
+
+CREDIT: this class subclasses `harbor.agents.installed.pi.Pi` from Harbor 0.28.0 and
+reuses all of its install and run logic unchanged. The parts that are ours are only the
+three overrides below (marked OURS): upload the plugin into the task container, write its
+settings, and add one `--extension` flag to the Pi command.
+
+Run a task with the plugin (from the repo root so Harbor can import this module):
+
+    PYTHONPATH=. harbor run -a harbor_adapter.copperline_pi:CopperlinePi \
+        -m copperline/router --skip-credential-checks --ak version=1.9.1 --ak router_config=best \
+        --ae GEMINI_API_KEY=... --ae NVIDIA_API_KEY=... \
+        -t swe-rebench/<task id> -n 1
+
+The trace is written inside the container to /logs/agent/trace.jsonl, which Harbor copies to
+jobs/<job>/<trial>/agent/trace.jsonl.
+"""
+import json
+import shlex
+from pathlib import Path, PurePosixPath
+
+from harbor.agents.installed.pi import Pi
+
+REPO = Path(__file__).resolve().parents[1]
+REMOTE = PurePosixPath("/tmp/copperline")
+SHIM_REMOTE = REMOTE / "plugin" / "shim" / "index.ts"
+CONFIG_REMOTE = REMOTE / "config.json"
+
+
+class CopperlinePi(Pi):
+    def __init__(self, *args, router_config: str = "best", router_engine: str = "rules", **kwargs):
+        super().__init__(*args, **kwargs)
+        self._router_config = router_config      # name written into every trace record
+        self._router_engine = router_engine
+
+    # ---- OURS: put the plugin in the container and write its settings ----
+
+    async def install(self, environment) -> None:
+        await super().install(environment)       # Harbor's own Node + Pi install, unchanged
+        await self.exec_as_agent(environment, command=f"mkdir -p {REMOTE}/plugin")
+        for local, remote in (("plugin/router", REMOTE / "plugin" / "router"),
+                              ("plugin/shim", REMOTE / "plugin" / "shim"),
+                              ("policy", REMOTE / "policy")):
+            await environment.upload_dir(REPO / local, remote.as_posix())
+        # The router is Python and reads a YAML policy: make sure both are there. Fail loudly if not.
+        await self.exec_as_agent(
+            environment,
+            command=("set -eu; python3 --version; "
+                     "python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet pyyaml; "
+                     "python3 -c 'import yaml; print(\"pyyaml\", yaml.__version__)'"),
+        )
+        settings = {
+            "policy_path": (REMOTE / "policy" / "policy.yaml").as_posix(),
+            "trace_path": (PurePosixPath(str(self.environment_logs_dir)) / "trace.jsonl").as_posix(),
+            "task_id": Path(str(self.logs_dir)).parent.name,     # the trial folder name
+            "config": self._router_config,
+            "engine": self._router_engine,
+        }
+        await self._upload_config_text(
+            environment, content=json.dumps(settings, indent=2) + "\n",
+            remote_path=CONFIG_REMOTE.as_posix(), filename="config.json")
+
+    # ---- OURS: tell Pi to load the plugin ----
+
+    def build_cli_flags(self) -> str:
+        base = super().build_cli_flags()
+        return (base + " " if base else "") + "--extension " + shlex.quote(SHIM_REMOTE.as_posix())

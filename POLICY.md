@@ -36,7 +36,7 @@ Cheap moments to switch: after a long pause (the saved conversation has expired)
 
 ## Turning it off
 
-One command returns the session to a single pinned model: `/route off`. (Not yet built; this line is updated when it exists.)
+One command returns the session to a single pinned model: `/route off`. The shim implements it (it pins the strong model and stops routing for the rest of the session).
 
 ## What is not final
 

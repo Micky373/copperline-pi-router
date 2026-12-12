@@ -1,0 +1,889 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26954-a076-74ba-9e90-d073e7cd07d5",
+  "agent": {
+    "name": "pi",
+    "version": "1.9.1",
+    "model_name": "google/gemini-3.5-flash-lite"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T08:18:03.819Z",
+      "source": "user",
+      "message": "Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+      "extra": {
+        "pi_event_id": "12368eca",
+        "pi_parent_id": "32c153c5"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T08:18:05.294Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_5034380095563104058",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "pwd && ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_5034380095563104058",
+            "content": "/\ntotal 80\ndrwxr-xr-x   1 root root 4096 Dec 12 08:18 .\ndrwxr-xr-x   1 root root 4096 Dec 12 08:18 ..\n-rwxr-xr-x   1 root root    0 Dec 12 08:13 .dockerenv\n-rw-r--r--   1 root root  247 Nov 27  2025 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 08:13 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 08:13 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 08:13 installed-agent\n-rw-rw-rw-   1 root root  152 Nov 27  2025 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 08:13 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 opt\ndr-xr-xr-x 407 root root    0 Dec 12 08:13 proc\ndrwx------   1 root root 4096 Dec 12 08:18 root\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  13 root root    0 Dec 12 08:13 sys\ndrwxr-xr-x  10 root root 4096 Feb 13  2026 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 08:18 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1410,
+        "completion_tokens": 160,
+        "cached_tokens": 0,
+        "cost_usd": 0.000823,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 137,
+          "pi_total_tokens": 1570
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "10b0b233",
+        "pi_parent_id": "12368eca",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "PAMda4rEIsvnvdIP2d728AU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T08:18:06.031Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_14073569970368388857",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "ls -la /testbed"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_14073569970368388857",
+            "content": "total 128\ndrwxr-xr-x 10 root root  4096 Feb 13  2026 .\ndrwxr-xr-x  1 root root  4096 Dec 12 08:18 ..\ndrwxr-xr-x  8 root root  4096 Feb 13  2026 .git\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .github\n-rw-r--r--  1 root root  3161 Nov 27  2025 .gitignore\n-rw-r--r--  1 root root 21741 Nov 27  2025 .pylintrc\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .specify\n-rw-r--r--  1 root root  2211 Nov 27  2025 CONTRIBUTING.md\n-rw-r--r--  1 root root  6210 Nov 27  2025 DEVELOPER.md\n-rw-r--r--  1 root root 11357 Nov 27  2025 LICENSE\n-rw-r--r--  1 root root 11744 Nov 27  2025 README.md\n-rw-r--r--  1 root root  6992 Nov 27  2025 action.yml\ndrwxr-xr-x  3 root root  4096 Nov 27  2025 docs\ndrwxr-xr-x  2 root root  4096 Nov 27  2025 examples\n-rw-r--r--  1 root root  2399 Nov 27  2025 main.py\n-rw-r--r--  1 root root   182 Nov 27  2025 pyproject.toml\ndrwxr-xr-x  8 root root  4096 Nov 27  2025 release_notes_generator\ndrwxr-xr-x  2 root root  4096 Feb 13  2026 release_notes_generator.egg-info\n-rw-r--r--  1 root root   239 Nov 27  2025 requirements.txt\n-rw-r--r--  1 root root  3649 Nov 27  2025 steps.txt\ndrwxr-xr-x  4 root root  4096 Nov 27  2025 tests",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2302,
+        "completion_tokens": 50,
+        "cached_tokens": 0,
+        "cost_usd": 0.0008156,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 26,
+          "pi_total_tokens": 2352
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b375788b",
+        "pi_parent_id": "ef6ce6ff",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "PQMda7y_KIftxs0PyZjT2QE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T08:18:06.859Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3455687081333568944",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "path": "/issue.md",
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3455687081333568944",
+            "content": "### Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2968,
+        "completion_tokens": 78,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010854,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 51,
+          "pi_total_tokens": 3046
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2c8c7b7e",
+        "pi_parent_id": "a6469461",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "PgMda9-9F7OlvdIPyJSP4QE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T08:18:07.679Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6252991134461608850",
+          "function_name": "bash",
+          "arguments": {
+            "command": "grep -rn \"verify\" /testbed",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6252991134461608850",
+            "content": "/testbed/tests/integration/integration_test.py:19:    cfg = CollectorConfig(verify_tls=False)\n/testbed/tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:27:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\n/testbed/tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:33:                \"verify\": verify,\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:116:    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:120:        captured[\"verify\"] = verify\n/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:133:    assert captured[\"verify\"] is False\n/testbed/main.py:49:    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n/testbed/.github/prompts/speckit.constitution.prompt.md:43:   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.\n/testbed/.github/prompts/speckit.implement.prompt.md:55:   - **REQUIRED**: Create/verify ignore files based on actual project setup:\n/testbed/.github/prompts/speckit.implement.prompt.md:58:   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):\n/testbed/.github/prompts/speckit.implement.prompt.md:63:   - Check if Dockerfile* exists or Docker in plan.md \u2192 create/verify .dockerignore\n/testbed/.github/prompts/speckit.implement.prompt.md:64:   - Check if .eslintrc* or eslint.config.* exists \u2192 create/verify .eslintignore\n/testbed/.github/prompts/speckit.implement.prompt.md:65:   - Check if .prettierrc* exists \u2192 create/verify .prettierignore\n/testbed/.github/prompts/speckit.implement.prompt.md:66:   - Check if .npmrc or package.json exists \u2192 create/verify .npmignore (if publishing)\n/testbed/.github/prompts/speckit.implement.prompt.md:67:   - Check if terraform files (*.tf) exist \u2192 create/verify .terraformignore\n/testbed/.github/prompts/speckit.implement.prompt.md:68:   - Check if .helmignore needed (helm charts present) \u2192 create/verify .helmignore\n/testbed/.github/prompts/speckit.clarify.prompt.md:25:   - If JSON parsing fails, abort and instruct user to re-run `/speckit.specify` or verify feature branch environment.\n/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:29:    verify_tls: bool = True\n/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:205:                    verify=self._cfg.verify_tls,\n/testbed/release_notes_generator/data/miner.py:111:        cfg = CollectorConfig(verify_tls=False)\n/testbed/release_notes_generator/utils/pull_request_utils.py:72:    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n/testbed/.git/hooks/pre-applypatch.sample:3:# An example hook script to verify what is about to be committed\n/testbed/.git/hooks/pre-push.sample:3:# An example hook script to verify what is about to be pushed.  Called by \"git\n/testbed/.git/hooks/pre-commit.sample:3:# An example hook script to verify what is about to be committed.\n/testbed/.git/hooks/pre-commit.sample:10:if git rev-parse --verify HEAD >/dev/null 2>&1\n/testbed/.git/hooks/pre-merge-commit.sample:3:# An example hook script to verify what is about to be committed.\n/testbed/.specify/constitution.md:79:A scheduled audit SHALL verify:\n/testbed/.specify/templates/tasks-template.md:39:- [ ] T005 [P] Configure/verify linting, typing (mypy) and formatting tools (PIDs: A-1, K-1)\n/testbed/.specify/templates/tasks-template.md:65:**Independent Test**: [How to verify]\n/testbed/.specify/templates/tasks-template.md:87:**Independent Test**: [How to verify]\n/testbed/.specify/templates/tasks-template.md:107:**Independent Test**: [How to verify]",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3091,
+        "completion_tokens": 58,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010723,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 31,
+          "pi_total_tokens": 3149
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "77ace117",
+        "pi_parent_id": "ff82f2d3",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "PwMda4aEDPaE28oPuJ7N8QE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T08:18:09.380Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "reasoning_content": "**Locating SSL verification bypasses**\n\nI am tracking down instances of `verify=False` across the codebase. I have identified occurrences in `main.py` and `pull_request_utils.py`, and I am now examining these specific lines to assess their security implications and determine the necessary adjustments for robust connection handling.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_7699086783019643339",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/main.py",
+            "offset": 1,
+            "limit": 200
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_7699086783019643339",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains the main script for the Release Notes Generator GH Action.\nIt sets up logging, loads action inputs, generates the release notes and sets the output\nfor the GH Action.\n\"\"\"\n\nimport logging\nimport warnings\n\nfrom github import Github, Auth\nfrom urllib3.exceptions import InsecureRequestWarning\n\nfrom release_notes_generator.generator import ReleaseNotesGenerator\nfrom release_notes_generator.chapters.custom_chapters import CustomChapters\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.gh_action import set_action_output\nfrom release_notes_generator.utils.logging_config import setup_logging\n\nwarnings.filterwarnings(\"ignore\", category=InsecureRequestWarning)\n\n\ndef run() -> None:\n    \"\"\"\n    The main function to run the Release Notes Generator.\n\n    @return: None\n    \"\"\"\n    setup_logging()\n    logger = logging.getLogger(__name__)\n    logger.info(\"Starting 'Release Notes Generator' GitHub Action\")\n\n    # Authenticate with GitHub\n    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n\n    ActionInputs.validate_inputs()\n\n    custom_chapters = CustomChapters(print_empty_chapters=ActionInputs.get_print_empty_chapters()).from_yaml_array(\n        ActionInputs.get_chapters()\n    )\n\n    generator = ReleaseNotesGenerator(py_github, custom_chapters)\n    rls_notes = generator.generate()\n    logger.debug(\"Generated release notes: \\n%s\", rls_notes)\n\n    # Set the output for the GitHub Action\n    set_action_output(\n        \"release-notes\",\n        rls_notes if rls_notes is not None else \"Failed to generate release notes. See logs for details.\",\n    )\n    logger.info(\"GitHub Action 'Release Notes Generator' completed successfully\")\n\n\nif __name__ == \"__main__\":\n    run()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4416,
+        "completion_tokens": 393,
+        "cached_tokens": 0,
+        "cost_usd": 0.0023073,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 363,
+          "pi_total_tokens": 4809
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8d91e2c7",
+        "pi_parent_id": "56101c5b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "QAMda7uJC5qM28oPjNTnsAg",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T08:18:10.571Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17348982214275456875",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "offset": 1,
+            "path": "/testbed/release_notes_generator/utils/pull_request_utils.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17348982214275456875",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains utility functions for extracting and fetching issue numbers from pull requests.\n\"\"\"\n\nimport re\nfrom functools import lru_cache\n\nimport requests\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.constants import ISSUES_FOR_PRS, LINKED_ISSUES_MAX\n\n\ndef extract_issue_numbers_from_body(pr: PullRequest, repository: Repository) -> set[str]:\n    \"\"\"\n    Extracts the numbers of the issues mentioned in the body of the pull request.\n\n    Parameters:\n        pr (PullRequest): The pull request to extract numbers from.\n\n    Returns:\n        Set of issue numbers mentioned in the pull request body.\n    \"\"\"\n    # Regex pattern to match issue numbers following keywords like \"Close\", \"Fix\", \"Resolve\"\n    regex_pattern = re.compile(r\"([Cc]los(e|es|ed)|[Ff]ix(es|ed)?|[Rr]esolv(e|es|ed))\\s*#\\s*([0-9]+)\")\n\n    # Extract all issue numbers from the PR body\n    issue_matches = regex_pattern.findall(pr.body if pr.body else \"\")\n\n    # Extract the issue numbers from the matches\n    issue_numbers = {int(match[-1]) for match in issue_matches}\n    issue_ids = {f\"{repository.full_name}#{number}\" for number in issue_numbers}\n\n    return issue_ids\n\n\n@lru_cache(maxsize=1024)\ndef get_issues_for_pr(pull_number: int) -> set[str]:\n    \"\"\"Fetch closing issue numbers for a PR via GitHub GraphQL and return them as a set.\"\"\"\n    github_api_url = \"https://api.github.com/graphql\"\n    owner = ActionInputs.get_github_owner()\n    name = ActionInputs.get_github_repo_name()\n    query = ISSUES_FOR_PRS.format(\n        number=pull_number,\n        owner=owner,\n        name=name,\n        first=LINKED_ISSUES_MAX,\n    )\n    headers = {\n        \"Authorization\": f\"Bearer {ActionInputs.get_github_token()}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n    response.raise_for_status()  # Raise an error for HTTP issues\n    data = response.json()\n    if data.get(\"errors\"):\n        raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n    return {\n        f\"{owner}/{name}#{node['number']}\"\n        for node in data[\"data\"][\"repository\"][\"pullRequest\"][\"closingIssuesReferences\"][\"nodes\"]\n    }",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5492,
+        "completion_tokens": 163,
+        "cached_tokens": 2035,
+        "cost_usd": 0.0015056499999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 121,
+          "pi_total_tokens": 5655
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b4e531ec",
+        "pi_parent_id": "1d5e318d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "QQMda_KIN6PrkdUP8sPH-AE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T08:18:11.577Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_11775498874294262141",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "path": "/testbed/release_notes_generator/data/miner.py",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_11775498874294262141",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains logic for mining data from GitHub, including issues, pull requests, commits, and releases.\n\"\"\"\nimport logging\nimport sys\nimport traceback\nfrom concurrent.futures import ThreadPoolExecutor, as_completed, CancelledError\nfrom typing import Optional, Callable\n\nimport semver\nfrom github import Github\nfrom github.GitRelease import GitRelease\nfrom github.Issue import Issue\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.data.utils.bulk_sub_issue_collector import CollectorConfig, BulkSubIssueCollector\nfrom release_notes_generator.model.record.issue_record import IssueRecord\nfrom release_notes_generator.model.mined_data import MinedData\nfrom release_notes_generator.model.record.pull_request_record import PullRequestRecord\nfrom release_notes_generator.utils.decorators import safe_call_decorator\nfrom release_notes_generator.utils.github_rate_limiter import GithubRateLimiter\nfrom release_notes_generator.utils.record_utils import get_id, parse_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\nclass DataMiner:\n    \"\"\"\n    Class responsible for mining data from GitHub.\n    \"\"\"\n\n    def __init__(self, github_instance: Github, rate_limiter: GithubRateLimiter):\n        self.github_instance = github_instance\n        self._safe_call = safe_call_decorator(rate_limiter)\n\n    def mine_data(self) -> MinedData:\n        \"\"\"\n        Mines data from GitHub, including repository information, issues, pull requests, commits, and releases.\n        \"\"\"\n        logger.info(\"Starting data mining from GitHub...\")\n        repo: Optional[Repository] = self.get_repository(ActionInputs.get_github_repository())\n        if repo is None:\n            raise ValueError(\"Repository not found\")\n\n        data = MinedData(repo)\n        data.release = self.get_latest_release(repo)\n\n        self._get_issues(data)\n\n        # pulls and commits, and then reduce them by the latest release since time\n        pull_requests = list(\n            self._safe_call(repo.get_pulls)(state=PullRequestRecord.PR_STATE_CLOSED, base=repo.default_branch)\n        )\n        data.pull_requests = {pr: data.home_repository for pr in pull_requests}\n        if data.since:\n            commits = list(self._safe_call(repo.get_commits)(since=data.since))\n        else:\n            commits = list(self._safe_call(repo.get_commits)())\n        data.commits = {c: data.home_repository for c in commits}\n\n        logger.info(\"Initial data mining from GitHub completed.\")\n\n        logger.info(\"Filtering duplicated issues from the list of issues...\")\n        de_duplicated_data = self.__filter_duplicated_issues(data)\n        logger.info(\"Filtering duplicated issues from the list of issues finished.\")\n\n        return de_duplicated_data\n\n    def mine_missing_sub_issues(self, data: MinedData) -> tuple[dict[Issue, Repository], dict[str, list[PullRequest]]]:\n        \"\"\"\n        Mines missing sub-issues from GitHub.\n        Parameters:\n            data (MinedData): The mined data containing origin sets of issues and pull requests.\n        Returns:\n            dict[Issue, Repository]: A dictionary mapping fetched issues to their repositories.\n            dict[str, list[PullRequest]]: A dictionary mapping fetched cross-repo issue with its pull requests.\n        \"\"\"\n        logger.info(\"Mapping sub-issues...\")\n        data.parents_sub_issues = self._scan_sub_issues_for_parents([get_id(i, r) for i, r in data.issues.items()])\n\n        logger.info(\"Fetch all repositories in cache...\")\n        self._fetch_all_repositories_in_cache(data)\n\n        logger.info(\"Fetching missing issues...\")\n        fetched_issues = self._fetch_missing_issues(data)\n\n        logger.info(\"Getting PRs and Commits for missing issues...\")\n        prs_of_fetched_cross_repo_issues = self._fetch_prs_for_fetched_cross_issues(fetched_issues)\n\n        return fetched_issues, prs_of_fetched_cross_repo_issues\n\n    def _make_bulk_sub_issue_collector(self) -> BulkSubIssueCollector:\n        cfg = CollectorConfig(verify_tls=False)\n        return BulkSubIssueCollector(ActionInputs.get_github_token(), cfg)\n\n    def _scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> dict[str, list[str]]:\n        \"\"\"\n        Scan sub-issues for parents.\n\n        Parameters:\n            parents_to_check (list[str]): List of parent issue IDs to check.\n        Returns:\n            dict[str, list[str]]: A dictionary mapping parent issue IDs to their sub-issue IDs.\n        \"\"\"\n        new_parent_ids: list[str] = parents_to_check\n        bulk_sub_issue_collector = self._make_bulk_sub_issue_collector()\n        parents_sub_issues: dict[str, list[str]] = {}\n\n        # run in cycle to get all levels of hierarchy\n        while new_parent_ids:\n            logger.debug(\"Scanning sub-issues with parent ids: %s\", new_parent_ids)\n            new_parent_ids = bulk_sub_issue_collector.scan_sub_issues_for_parents(new_parent_ids)\n            parents_sub_issues.update(bulk_sub_issue_collector.parents_sub_issues)\n\n        return parents_sub_issues\n\n    def _fetch_all_repositories_in_cache(self, data: MinedData) -> None:\n        def _check_repo_and_add(iid: str):\n            org, repo, _num = parse_issue_id(iid)\n            full_name = f\"{org}/{repo}\"\n            if data.get_repository(full_name) is None:\n                new_repo = self._fetch_repository(full_name=full_name)\n                if new_repo is None:\n                    logger.error(\"Repository fetch returned None for %s\", full_name)\n                    return\n\n                data.add_repository(new_repo)\n                logger.debug(\"Fetched missing repository: %s\", full_name)\n\n        # check keys\n        for iid in data.parents_sub_issues.keys():\n            _check_repo_and_add(iid)\n\n        # check values\n        for ids in data.parents_sub_issues.values():\n            for iid in ids:\n                _check_repo_and_add(iid)\n\n    def _fetch_missing_issues(\n        self,\n        data: MinedData,\n        max_workers: int = 8,\n    ) -> dict[Issue, Repository]:\n        \"\"\"\n        Parallel version of _fetch_missing_issues.\n        Threaded to speed up GitHub API calls while avoiding data races.\n        \"\"\"\n        fetched_issues: dict[Issue, Repository] = {}\n        origin_issue_ids = {get_id(i, r) for i, r in data.issues.items()}\n\n        # Worklist: only parents not already present among origin_issue_ids\n        to_check: list[str] = [pid for pid in data.parents_sub_issues.keys() if pid not in origin_issue_ids]\n\n        # Collect IDs to remove (those that don't meet criteria) and errors\n        issues_for_remove: set[str] = set()\n        errors: list[tuple[str, str]] = []  # (parent_id, error_msg)\n\n        if not to_check:\n            logger.debug(\"Fetched 0 missing issues (nothing to check).\")\n            return fetched_issues\n\n        # Thread pool\n        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix=\"fetch-issue\") as ex:\n            futures = {ex.submit(self.__worker, pid, data, self._safe_call): pid for pid in to_check}\n            for fut in as_completed(futures):\n                parent_id = futures[fut]\n                try:\n                    pid, issue, repo, err = fut.result()\n                except CancelledError as e:\n                    errors.append((parent_id, f\"worker cancelled: {e}\"))\n                    continue\n                except TimeoutError as e:\n                    errors.append((parent_id, f\"worker timed out: {e}\"))\n                    continue\n                except Exception as e:  # pylint: disable=broad-exception-caught\n                    errors.append((parent_id, f\"worker crash: {e}\"))\n                    continue\n\n                if err:\n                    logger.error(\"Error fetching %s: %s\", pid, err)\n\n                if issue is None:\n\n[261 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6478,
+        "completion_tokens": 95,
+        "cached_tokens": 4068,
+        "cost_usd": 0.0010825399999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 57,
+          "pi_total_tokens": 6573
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a57d2ea9",
+        "pi_parent_id": "40673660",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "QwMda7fhAYKFkdUP6Z6u-AY",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T08:18:13.328Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "reasoning_content": "**Addressing certificate validation flaws**\n\nI am now closely examining the issue description and background regarding CWE-295, focusing specifically on where `verify=false` is improperly used in HTTP requests, so I can plan the precise code modifications needed to enforce proper SSL certificate validation.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6878981323755921106",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "limit": 200,
+            "path": "/testbed/release_notes_generator/action_inputs.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6878981323755921106",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains the ActionInputs class which is responsible for handling the inputs provided to the GH action.\n\"\"\"\n\nimport logging\nimport os\nimport sys\nimport re\n\nimport yaml\n\nfrom release_notes_generator.utils.constants import (\n    GITHUB_REPOSITORY,\n    GITHUB_TOKEN,\n    TAG_NAME,\n    CHAPTERS,\n    PUBLISHED_AT,\n    VERBOSE,\n    WARNINGS,\n    RUNNER_DEBUG,\n    PRINT_EMPTY_CHAPTERS,\n    DUPLICITY_SCOPE,\n    DUPLICITY_ICON,\n    ROW_FORMAT_LINK_PR,\n    ROW_FORMAT_ISSUE,\n    ROW_FORMAT_PR,\n    SKIP_RELEASE_NOTES_LABELS,\n    RELEASE_NOTES_TITLE,\n    RELEASE_NOTE_TITLE_DEFAULT,\n    FROM_TAG_NAME,\n    CODERABBIT_SUPPORT_ACTIVE,\n    CODERABBIT_RELEASE_NOTES_TITLE,\n    CODERABBIT_RELEASE_NOTE_TITLE_DEFAULT,\n    CODERABBIT_SUMMARY_IGNORE_GROUPS,\n    ROW_FORMAT_HIERARCHY_ISSUE,\n    SUPPORTED_ROW_FORMAT_KEYS_ISSUE,\n    SUPPORTED_ROW_FORMAT_KEYS_PULL_REQUEST,\n    SUPPORTED_ROW_FORMAT_KEYS_HIERARCHY_ISSUE,\n)\nfrom release_notes_generator.utils.enums import DuplicityScopeEnum\nfrom release_notes_generator.utils.gh_action import get_action_input\nfrom release_notes_generator.utils.utils import normalize_version_tag\n\nlogger = logging.getLogger(__name__)\n\n\n# pylint: disable=too-many-branches, too-many-statements, too-many-locals, too-many-public-methods\nclass ActionInputs:\n    \"\"\"\n    A class representing the inputs provided to the GH action.\n    \"\"\"\n\n    ROW_TYPE_ISSUE = \"Issue\"\n    ROW_TYPE_PR = \"PR\"\n    ROW_TYPE_HIERARCHY_ISSUE = \"HierarchyIssue\"\n\n    _row_format_hierarchy_issue = None\n    _row_format_issue = None\n    _row_format_pr = None\n    _row_format_link_pr = None\n    _owner = \"\"\n    _repo_name = \"\"\n\n    @staticmethod\n    def get_github_owner() -> str:\n        \"\"\"\n        Get the GitHub owner from the action inputs.\n        \"\"\"\n        if ActionInputs._owner:\n            return ActionInputs._owner\n\n        repository_id = get_action_input(GITHUB_REPOSITORY) or \"\"\n        if \"/\" in repository_id:\n            ActionInputs._owner, _ = repository_id.split(\"/\", 1)\n        else:\n            ActionInputs._owner = repository_id\n\n        return ActionInputs._owner\n\n    @staticmethod\n    def get_github_repo_name() -> str:\n        \"\"\"\n        Get the GitHub repository name from the action inputs.\n        \"\"\"\n        if ActionInputs._repo_name:\n            return ActionInputs._repo_name\n\n        repository_id = get_action_input(GITHUB_REPOSITORY) or \"\"\n        if \"/\" in repository_id:\n            _, ActionInputs._repo_name = repository_id.split(\"/\", 1)\n        else:\n            ActionInputs._repo_name = repository_id\n\n        return ActionInputs._repo_name\n\n    @staticmethod\n    def get_github_repository() -> str:\n        \"\"\"\n        Get the GitHub repository from the action inputs.\n        \"\"\"\n        return get_action_input(GITHUB_REPOSITORY) or \"\"\n\n    @staticmethod\n    def get_github_token() -> str:\n        \"\"\"\n        Get the GitHub token from the action inputs.\n        \"\"\"\n        return get_action_input(GITHUB_TOKEN) or \"\"\n\n    @staticmethod\n    def get_tag_name() -> str:\n        \"\"\"\n        Get the tag name from the action inputs.\n        \"\"\"\n        raw = get_action_input(TAG_NAME) or \"\"\n        return normalize_version_tag(raw)\n\n    @staticmethod\n    def get_from_tag_name() -> str:\n        \"\"\"\n        Get the from-tag name from the action inputs.\n        \"\"\"\n        raw = get_action_input(FROM_TAG_NAME, default=\"\")\n        return normalize_version_tag(raw)  # type: ignore[arg-type]\n\n    @staticmethod\n    def is_from_tag_name_defined() -> bool:\n        \"\"\"\n        Check if the from-tag name is defined in the action inputs.\n        \"\"\"\n        value = ActionInputs.get_from_tag_name()\n        return value.strip() != \"\"\n\n    @staticmethod\n    def get_chapters() -> list[dict[str, str]]:\n        \"\"\"\n        Get list of the chapters from the action inputs. Each chapter is a dict.\n        \"\"\"\n        # Get the 'chapters' input from environment variables\n        chapters_input: str = get_action_input(CHAPTERS, default=\"\")  # type: ignore[assignment]\n        # mypy: string is returned as default\n\n        # Parse the received string back to YAML array input.\n        try:\n            chapters = yaml.safe_load(chapters_input)\n            if not isinstance(chapters, list):\n                logger.error(\"Error: 'chapters' input is not a valid YAML list.\")\n                return []\n        except yaml.YAMLError as exc:\n            logger.error(\"Error parsing 'chapters' input: {%s}\", exc)\n            return []\n\n        return chapters\n\n    @staticmethod\n    def get_hierarchy() -> bool:\n        \"\"\"\n        Check if the hierarchy release notes structure is enabled.\n        \"\"\"\n        val = get_action_input(\"hierarchy\", \"false\")\n        return str(val).strip().lower() in (\"true\", \"1\", \"yes\", \"y\", \"on\")\n\n    @staticmethod\n    def get_duplicity_scope() -> DuplicityScopeEnum:\n        \"\"\"\n        Get the duplicity scope parameter value from the action inputs.\n        \"\"\"\n        duplicity_scope = get_action_input(DUPLICITY_SCOPE, \"both\").upper()  # type: ignore[union-attr]\n        # mypy: string is returned as default\n\n        try:\n            return DuplicityScopeEnum(duplicity_scope)\n        except ValueError:\n            logger.error(\"Error: '%s' is not a valid DuplicityType.\", duplicity_scope)\n            return DuplicityScopeEnum.BOTH\n\n    @staticmethod\n    def get_duplicity_icon() -> str:\n        \"\"\"\n        Get the duplicity icon from the action inputs.\n        \"\"\"\n        return get_action_input(DUPLICITY_ICON, \"\ud83d\udd14\")  # type: ignore[return-value]  # string is returned as default\n\n    @staticmethod\n\n[319 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 8806,
+        "completion_tokens": 310,
+        "cached_tokens": 6106,
+        "cost_usd": 0.00176818,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 272,
+          "pi_total_tokens": 9116
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "feeaa029",
+        "pi_parent_id": "462deb6a",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "RAMda7irAp7tkdUP_rncuQQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T08:18:14.342Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_14212678341852661373",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "path": "/testbed/action.yml",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_14212678341852661373",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\nname: 'Release notes scraper'\ndescription: 'Automatically generates release notes for a given release tag, categorized into chapters based on labels.'\ninputs:\n  tag-name:\n    description: 'The tag name of the release to generate notes for.'\n    required: true\n  chapters:\n    description: 'A string representation of a YAML array defining chapters and corresponding labels for categorization. (Created by used \"|\".)'\n    required: false\n    default: ''\n  duplicity-scope:\n    description: 'Allow duplicity of issue lines in chapters. Scopes: custom, service, both, none.'\n    required: false\n    default: 'both'\n  from-tag-name:\n    description: 'The tag name of the previous release to use as a start reference point for the current release notes.'\n    required: false\n    default: ''\n  hierarchy:\n    description: 'Use hierarchy of issues and pull requests.'\n    required: false\n    default: 'false'\n  duplicity-icon:\n    description: 'Icon to be used for duplicity warning. Icon is placed before the record line.'\n    required: false\n    default: '\ud83d\udd14'\n  published-at:\n    description: 'Use `published-at` timestamp instead of `created-at` as the reference point of previous Release.'\n    required: false\n    default: 'false'\n  skip-release-notes-labels:\n    description: 'List labels used for detection if issues or pull requests are ignored in the Release Notes generation process.'\n    required: false\n    default: 'skip-release-notes'\n  warnings:\n    description: 'Print service chapters if true.'\n    required: false\n    default: 'true'\n  print-empty-chapters:\n    description: 'Print chapters even if they are empty.'\n    required: false\n    default: 'true'\n  verbose:\n    description: 'Print verbose logs.'\n    required: false\n    default: 'false'\n  release-notes-title:\n    description: 'The title of the release notes section in the PR body. Value supports regex.'\n    required: false\n    default: '[Rr]elease [Nn]otes:'\n  coderabbit-support-active:\n    description: 'Enable CodeRabbit support. If true, the action will use CodeRabbit to generate release notes.'\n    required: false\n    default: 'false'\n  coderabbit-release-notes-title:\n    description: 'The title of the CodeRabbit summary in the PR body. Value supports regex.'\n    required: false\n    default: 'Summary by CodeRabbit'\n  coderabbit-summary-ignore-groups:\n    description: 'List of \"group names\" to be ignored by release notes detection logic.'\n    required: false\n    default: ''\n  row-format-hierarchy-issue:\n    description: 'Format of the hierarchy issue in the release notes. Available placeholders: {type}, {number}, {title}, {author}, {assignees}, {developers}. Placeholders are case-insensitive.'\n    required: false\n    default: '{type}: _{title}_ {number}'\n  row-format-issue:\n    description: 'Format of the issue row in the release notes. Available placeholders: {type}, {number}, {title}, {author}, {assignees}, {developers}, {pull-requests}. Placeholders are case-insensitive.'\n    required: false\n    default: '{type}: {number} _{title}_ developed by {developers} in {pull-requests}'\n  row-format-pr:\n    description: 'Format of the pr row in the release notes. Available placeholders: {number}, {title}, {developers}. Placeholders are case-insensitive.'\n    required: false\n    default: '{number} _{title}_ developed by {developers}'\n  row-format-link-pr:\n    description: 'Add prefix \"PR:\" before link to PR when not linked an Issue.'\n    required: false\n    default: 'true'\n\noutputs:\n  release-notes:\n    description: 'Generated release notes.'\n    value: ${{ steps.release-notes-generator.outputs.release-notes }}\n\nbranding:\n  icon: 'book'\n  color: 'yellow'\n\nruns:\n  using: 'composite'\n  steps:\n    # setup-python is not called as it is expected that it was done in the workflow that uses this action\n    - name: Install Python dependencies\n      run: |\n        python_version=$(python --version 2>&1 | grep -oP '\\d+\\.\\d+\\.\\d+')\n        minimal_required_version=\"3.11.0\"\n        \n        function version { echo \"$@\" | awk -F. '{ printf(\"%d%03d%03d\\n\", $1,$2,$3); }'; }\n        \n        echo \"Current Python version: $python_version\"\n        echo \"Minimal required Python version: $minimal_required_version\"\n        \n        if [ $(version $python_version) -lt $(version $minimal_required_version) ]; then\n          echo \"Python version is less than $minimal_required_version\"\n          exit 1\n        else\n          echo \"Python version meets the minimum requirement of $minimal_required_version\"\n        fi\n        \n        python -m venv .venv\n        source .venv/bin/activate\n        pip install -r ${{ github.action_path }}/requirements.txt\n      shell: bash\n\n    - name: Update PYTHONPATH\n      run: |\n        ACTION_ROOT=\"${{ github.action_path }}\"\n        echo PYTHONPATH=\"${PYTHONPATH}:${ACTION_ROOT}/release_notes_generator\" >> $GITHUB_ENV\n      shell: bash\n\n    - name: Call Release Notes Generator\n      id: release-notes-generator\n      env:\n        INPUT_GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}\n        INPUT_TAG_NAME: ${{ inputs.tag-name }}\n        INPUT_CHAPTERS: ${{ inputs.chapters }}\n        INPUT_FROM_TAG_NAME: ${{ inputs.from-tag-name }}\n        INPUT_HIERARCHY: ${{ inputs.hierarchy }}\n        INPUT_DUPLICITY_SCOPE: ${{ inputs.duplicity-scope }}\n        INPUT_DUPLICITY_ICON: ${{ inputs.duplicity-icon }}\n        INPUT_WARNINGS: ${{ inputs.warnings }}\n        INPUT_PUBLISHED_AT: ${{ inputs.published-at }}\n        INPUT_SKIP_RELEASE_NOTES_LABELS: ${{ inputs.skip-release-notes-labels }}\n        INPUT_PRINT_EMPTY_CHAPTERS: ${{ inputs.print-empty-chapters }}\n        INPUT_VERBOSE: ${{ inputs.verbose }}\n        INPUT_RELEASE_NOTES_TITLE: ${{ inputs.release-notes-title }}\n        INPUT_CODERABBIT_SUPPORT_ACTIVE: ${{ inputs.coderabbit-support-active }}\n        INPUT_CODERABBIT_RELEASE_NOTES_TITLE: ${{ inputs.coderabbit-release-notes-title }}\n        INPUT_CODERABBIT_SUMMARY_IGNORE_GROUPS: ${{ inputs.coderabbit-summary-ignore-groups }}\n        INPUT_GITHUB_REPOSITORY: ${{ github.repository }}\n        INPUT_ROW_FORMAT_HIERARCHY_ISSUE: ${{ inputs.row-format-hierarchy-issue }}\n        INPUT_ROW_FORMAT_ISSUE: ${{ inputs.row-format-issue }}\n        INPUT_ROW_FORMAT_PR: ${{ inputs.row-format-pr }}\n        INPUT_ROW_FORMAT_LINK_PR: ${{ inputs.row-format-link-pr }}\n      run: |\n        source .venv/bin/activate\n        python ${{ github.action_path }}/main.py\n      shell: bash",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 10893,
+        "completion_tokens": 42,
+        "cached_tokens": 8186,
+        "cost_usd": 0.00116268,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 12,
+          "pi_total_tokens": 10935
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3083d734",
+        "pi_parent_id": "29f34608",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "RQMda8aXObOIkdUPvefEgQc",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T08:18:16.133Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "reasoning_content": "**Hunting down certificate bypasses**\n\nI am combing through the codebase to pinpoint every instance where `verify=False` is passed to HTTP requests. By locating these insecure certificate validation calls, particularly around the release logic, I can systematically replace them with proper verification protocols to resolve the Aquasec vulnerability scanner's warning regarding CWE-295.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2070238747228299061",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "offset": 1,
+            "path": "/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_2070238747228299061",
+            "content": "\"\"\"\nCollect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport logging\nimport time\nfrom dataclasses import dataclass\nfrom typing import Dict, List, Optional, Set, Tuple\n\nimport requests\n\nfrom release_notes_generator.utils.record_utils import parse_issue_id, format_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\n@dataclass(frozen=True)\nclass CollectorConfig:\n    \"\"\"\n    Configuration options for BulkSubIssueCollector.\n    Override defaults when instantiating if you need custom behavior.\n    \"\"\"\n\n    api_url: str = \"https://api.github.com/graphql\"\n    timeout: float = 12.0\n    verify_tls: bool = True\n\n    # Retry/backoff\n    max_retries: int = 3\n    base_backoff: float = 1.0\n\n    # Pagination and batching\n    per_page: int = 100  # Max allowed by GitHub for subIssues\n    max_parents_per_repo: int = 100  # Max issue aliases per repository(...) block\n    max_repos_per_request: int = 1  # Max repository blocks per query\n\n    # Pacing\n    gentle_pacing_seconds: float = 0.05\n\n\nclass BulkSubIssueCollector:\n    \"\"\"\n    Collect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n    Prepare list of new parents build from found sub-issues.\n    \"\"\"\n\n    def __init__(\n        self,\n        token: str,\n        cfg: Optional[CollectorConfig] = None,\n        session: Optional[requests.Session] = None,\n    ):\n        self._cfg = cfg or CollectorConfig()\n        self._session = session or requests.Session()\n        self._headers = {\n            \"Authorization\": f\"Bearer {token}\",\n            \"Content-Type\": \"application/json\",\n        }\n\n        # Parent -> list of its direct sub-issues (\"org/repo#n\")\n        self.parents_sub_issues: dict[str, list[str]] = {}\n\n    # pylint: disable=too-many-locals,too-many-statements,too-many-branches\n    def scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> list[str]:\n        \"\"\"\n        Input:  [\"org/repo#123\", \"org2/repo2#77\", ...]\n        Output: list of *new parent* IDs in the same format (unique, sorted).\n        Side-effect: self.parents_sub_issues[parent_id] = [child_ids...]\n        \"\"\"\n        if not parents_to_check:\n            return []\n\n        new_parents_to_check: Set[str] = set()\n        self.parents_sub_issues = {}\n\n        by_repo: dict[tuple[str, str], list[int]] = {}\n        originals: set[str] = set()\n\n        for raw in parents_to_check:\n            org, repo, num = parse_issue_id(raw)\n            by_repo.setdefault((org, repo), []).append(num)\n            originals.add(raw)\n\n        # Outer chunk by repositories to keep queries within safe length.\n        repo_items = list(by_repo.items())\n        for i in range(0, len(repo_items), self._cfg.max_repos_per_request):\n            repo_chunk = repo_items[i : i + self._cfg.max_repos_per_request]\n\n            # Maintain cursors per (org, repo, issue).\n            cursors: Dict[Tuple[str, str, int], Optional[str]] = {}\n            remaining_by_repo: Dict[Tuple[str, str], Set[int]] = {k: set(v) for k, v in repo_chunk}\n            for (org, repo), nums in remaining_by_repo.items():\n                for n in nums:\n                    cursors[(org, repo, n)] = None\n\n            # Continue until all parents in this chunk are fully paginated.\n            while any(remaining_by_repo.values()):\n                # Build one GraphQL query with up to max_repos_per_request repos,\n                # each with up to max_parents_per_repo parent issues that still have pages.\n                repo_blocks: List[str] = []\n                alias_maps: Dict[str, Tuple[str, str, int]] = {}  # alias -> (org, repo, parent_num)\n\n                for r_idx, ((org, repo), parents_rem) in enumerate(remaining_by_repo.items()):\n                    if not parents_rem:\n                        continue\n                    current_parents = list(parents_rem)[: self._cfg.max_parents_per_repo]\n                    issue_blocks: List[str] = []\n                    for p_idx, parent_num in enumerate(current_parents):\n                        alias = f\"i{r_idx}_{p_idx}\"\n                        alias_maps[alias] = (org, repo, parent_num)\n                        after = cursors[(org, repo, parent_num)]\n                        after_part = f', after: \"{after}\"' if after else \"\"\n                        issue_blocks.append(\n                            f\"\"\"{alias}: issue(number: {parent_num}) {{\n                                  number\n                                  subIssues(first: {self._cfg.per_page}{after_part}) {{\n                                    nodes {{\n                                      number\n                                      repository {{ owner {{ login }} name }}\n                                      # only count to decide if child is also a parent\n                                      subIssues(first: 0) {{ totalCount }}\n                                    }}\n                                    pageInfo {{ hasNextPage endCursor }}\n                                  }}\n                                }}\"\"\"\n                        )\n                    if issue_blocks:\n                        repo_alias = f\"r{r_idx}\"\n                        repo_blocks.append(\n                            f\"\"\"{repo_alias}: repository(owner: \"{org}\", name: \"{repo}\") {{\n                                   {' '.join(issue_blocks)}\n                                 }}\"\"\"\n                        )\n\n                if not repo_blocks:\n                    break\n\n                query = f\"query Bulk {{ {' '.join(repo_blocks)} }}\"\n                data = self._post_graphql({\"query\": query})\n\n                # Parse results: top-level 'data' contains our repo aliases\n                d_repo = data.get(\"data\", {})\n\n                for alias, (org, repo, parent_num) in alias_maps.items():\n                    issue_node = self._find_alias_node(d_repo, alias)\n                    parent_id = format_issue_id(org, repo, parent_num)\n\n                    if issue_node is None:\n                        # Parent not found / no access \u2014 mark as complete\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n                        # Ensure map key exists (empty list)\n                        self.parents_sub_issues.setdefault(parent_id, [])\n                        logger.info(\"No sub-issues found for parent %s.\", parent_id)\n                        continue\n\n                    conn = issue_node[\"subIssues\"]\n                    child_ids: list[str] = self.parents_sub_issues.setdefault(parent_id, [])\n\n                    for child in conn.get(\"nodes\", []):\n                        child_num = child[\"number\"]\n                        child_org = child[\"repository\"][\"owner\"][\"login\"]\n                        child_repo = child[\"repository\"][\"name\"]\n                        child_id = format_issue_id(child_org, child_repo, child_num)\n                        # Save every direct child in the mapping (no duplicates)\n                        if child_id not in child_ids:\n                            child_ids.append(child_id)\n\n                        # If the child has children, it's a \"new parent\"\n                        if child_id not in originals:\n                            if child[\"subIssues\"][\"totalCount\"] > 0:\n                                new_parents_to_check.add(child_id)\n                            else:\n                                # save no sub-issues for non-parents\n                                self.parents_sub_issues.setdefault(child_id, [])\n\n                    logger.debug(\"Sub-issues found for parent %s: %s\", parent_id, child_ids)\n\n                    page = conn[\"pageInfo\"]\n                    if page[\"hasNextPage\"]:\n                        cursors[(org, repo, parent_num)] = page[\"endCursor\"]\n                    else:\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n\n                # Gentle pacing to avoid secondary limits\n                time.sleep(self._cfg.gentle_pacing_seconds)\n\n        # Deterministic order\n        # return sorted(new_parents_to_check, key=lambda s: (lambda o, r, n: (o, r, n))(*parse_issue_id(s)))\n        return sorted(new_parents_to_check, key=parse_issue_id)\n\n    # ---------- internals ----------\n\n    def _post_graphql(self, payload: dict) -> dict:\n        last_exc: Optional[Exception] = None\n        for attempt in range(1, self._cfg.max_retries + 1):\n            try:\n                logger.debug(\"Posting graphql query\")\n\n[35 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12807,
+        "completion_tokens": 327,
+        "cached_tokens": 10226,
+        "cost_usd": 0.00189858,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 281,
+          "pi_total_tokens": 13134
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "06ae0a81",
+        "pi_parent_id": "876e42e9",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "RgMda_PvNqaskdUPh-WO6Ac",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T08:18:17.119Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_13581886047558194667",
+          "function_name": "read",
+          "arguments": {
+            "offset": 201,
+            "path": "/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py",
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_13581886047558194667",
+            "content": "resp = self._session.post(\n                    self._cfg.api_url,\n                    headers=self._headers,\n                    data=json.dumps(payload),\n                    verify=self._cfg.verify_tls,\n                    timeout=self._cfg.timeout,\n                )\n                resp.raise_for_status()\n                data = resp.json()\n                if data.get(\"errors\"):\n                    logger.error(\"GraphQL errors: %s\", data[\"errors\"])\n                    raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n                logger.debug(\"Posted graphql query\")\n                return data\n            except Exception as e:  # pylint: disable=broad-exception-caught\n                logger.exception(\"GraphQL query failed\")\n                last_exc = e\n                if attempt == self._cfg.max_retries:\n                    raise\n                time.sleep(self._cfg.base_backoff * attempt)\n        if last_exc:\n            raise last_exc\n        raise RuntimeError(\"GraphQL POST failed without exception.\")\n\n    def _find_alias_node(self, repo_block: dict, alias: str) -> Optional[dict]:\n        \"\"\"\n        Given top-level 'data' (mapping of repo aliases -> repo object),\n        return the 'issue' object under whichever repo alias contains our issue alias.\n        \"\"\"\n        for _, repo_obj in repo_block.items():\n            if isinstance(repo_obj, dict) and alias in repo_obj:\n                return repo_obj[alias]\n        return None",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15346,
+        "completion_tokens": 66,
+        "cached_tokens": 12324,
+        "cost_usd": 0.0014413199999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 18,
+          "pi_total_tokens": 15412
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d5dce41a",
+        "pi_parent_id": "b9f94fa6",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "SAMda8DoK4yjvdIPn6nU4QE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T08:18:18.127Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15729058189902914692",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "cd /testbed && pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15729058189902914692",
+            "content": "/bin/bash: line 1: pytest: command not found\n\n\nCommand exited with code 127",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15766,
+        "completion_tokens": 44,
+        "cached_tokens": 12315,
+        "cost_usd": 0.0015147499999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 20,
+          "pi_total_tokens": 15810
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ea9e218d",
+        "pi_parent_id": "58cb2f52",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "SQMda_fxK9HqkdUP_7i74AU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T08:18:19.147Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16404233421219097309",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "/testbed/.venv/bin/pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_16404233421219097309",
+            "content": "/bin/bash: line 1: /testbed/.venv/bin/pytest: No such file or directory\n\n\nCommand exited with code 127",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15844,
+        "completion_tokens": 56,
+        "cached_tokens": 12307,
+        "cost_usd": 0.00157031,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 29,
+          "pi_total_tokens": 15900
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "bb626689",
+        "pi_parent_id": "e7ae732b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "SgMda4vHLL6EkdUPpLrV4Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T08:18:20.216Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6876906309705625657",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -m pytest",
+            "timeout": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6876906309705625657",
+            "content": "/opt/conda/bin/python3: No module named pytest\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15944,
+        "completion_tokens": 45,
+        "cached_tokens": 12299,
+        "cost_usd": 0.0015749699999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 22,
+          "pi_total_tokens": 15989
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d8b74ec4",
+        "pi_parent_id": "8703fbd1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "SwMda9qZLtm_vdIPuvj4qAE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-12T08:18:21.306Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17829950049377181368",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "which python && python --version && which pip && pip list"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17829950049377181368",
+            "content": "/opt/conda/bin/python\nPython 3.12.4\n/opt/conda/bin/pip\nPackage                 Version\n----------------------- --------\nanaconda-anon-usage     0.4.4\narchspec                0.2.3\nargcomplete             3.5.3\nboltons                 23.0.0\nBrotli                  1.0.9\ncertifi                 2024.7.4\ncffi                    1.16.0\ncharset-normalizer      3.3.2\nconda                   24.7.1\nconda-content-trust     0.2.0\nconda-libmamba-solver   24.7.0\nconda-package-handling  2.3.0\nconda_package_streaming 0.10.0\ncryptography            42.0.5\ndecorator               4.4.2\ndistro                  1.9.0\nflake8                  5.0.4\nfrozendict              2.4.2\ngitdb                   4.0.12\nGitPython               3.1.44\nidna                    3.7\njsonpatch               1.33\njsonpointer             2.1\nlibmambapy              1.5.8\nmccabe                  0.7.0\nmenuinst                2.1.2\npackaging               24.1\npip                     24.2\nplatformdirs            3.10.0\npluggy                  1.0.0\npycodestyle             2.9.1\npycosat                 0.6.6\npycparser               2.21\npyflakes                2.5.0\nPySocks                 1.7.1\nrequests                2.32.3\nruamel.yaml             0.17.21\nsetuptools              72.1.0\nsimplejson              3.20.1\nsix                     1.17.0\nsmmap                   5.0.2\ntqdm                    4.66.4\ntruststore              0.8.0\ntyping_extensions       4.12.2\nurllib3                 2.2.2\nwheel                   0.43.0\nytsaurus-client         0.13.24\nytsaurus-yson           0.4.5\nzstandard               0.22.0",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16021,
+        "completion_tokens": 46,
+        "cached_tokens": 12291,
+        "cost_usd": 0.0016027300000000001,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 16067
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "30a10e1c",
+        "pi_parent_id": "a1af975d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "TAMda-C8NaGDkdUPh_6S-AQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-12T08:18:22.785Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_2825972716653543930",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "limit": 100,
+            "path": "/testbed/requirements.txt"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_2825972716653543930",
+            "content": "pytest==8.4.2\npytest-cov==6.3.0\npytest-mock==3.15.0\npylint==3.3.8\nrequests==2.32.5\nblack==25.1.0\nPyYAML==6.0.2\nsemver==3.0.4\nmypy==1.17.1\nmypy-extensions==1.1.0\ntypes-requests==2.32.4.20250809\ntypes-PyYAML==6.0.12.20250822\nPyGithub==2.8.1",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16602,
+        "completion_tokens": 66,
+        "cached_tokens": 14331,
+        "cost_usd": 0.00127623,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 36,
+          "pi_total_tokens": 16668
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8712adf7",
+        "pi_parent_id": "b4237d8c",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "TgMda_mcDcb8nsEP2des6A4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-12T08:18:23.261Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8b4d7605",
+        "pi_parent_id": "3f1b69ca",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 154186,
+    "total_completion_tokens": 1999,
+    "total_cached_tokens": 106488,
+    "total_cost_usd": 0.022501539999999993,
+    "total_steps": 18,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 1492,
+      "pi_total_tokens": 156185
+    }
+  }
+}

@@ -19,7 +19,9 @@ import json
 import shlex
 from pathlib import Path, PurePosixPath
 
-from harbor.agents.installed.pi import Pi
+from pydantic import Field
+
+from harbor.agents.installed.pi import Pi, PiOptions
 
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = PurePosixPath("/tmp/copperline")
@@ -27,11 +29,14 @@ SHIM_REMOTE = REMOTE / "plugin" / "shim" / "index.ts"
 CONFIG_REMOTE = REMOTE / "config.json"
 
 
+class CopperlineOptions(PiOptions):
+    """Harbor rejects unknown --ak keys, so our two settings are declared here (OURS)."""
+    router_config: str = Field(default="best", description="Config name written into every trace record.")
+    router_engine: str = Field(default="rules", description="Decision engine: rules.")
+
+
 class CopperlinePi(Pi):
-    def __init__(self, *args, router_config: str = "best", router_engine: str = "rules", **kwargs):
-        super().__init__(*args, **kwargs)
-        self._router_config = router_config      # name written into every trace record
-        self._router_engine = router_engine
+    options_model = CopperlineOptions
 
     # ---- OURS: put the plugin in the container and write its settings ----
 
@@ -53,8 +58,8 @@ class CopperlinePi(Pi):
             "policy_path": (REMOTE / "policy" / "policy.yaml").as_posix(),
             "trace_path": (PurePosixPath(str(self.environment_logs_dir)) / "trace.jsonl").as_posix(),
             "task_id": Path(str(self.logs_dir)).parent.name,     # the trial folder name
-            "config": self._router_config,
-            "engine": self._router_engine,
+            "config": self.options.router_config,
+            "engine": self.options.router_engine,
         }
         await self._upload_config_text(
             environment, content=json.dumps(settings, indent=2) + "\n",

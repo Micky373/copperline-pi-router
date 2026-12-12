@@ -93,6 +93,9 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, all
                 shutil.copyfile(trial / src_rel, dest / dst_name)
         (dest / "SOURCE.txt").write_text(f"harbor job folder: {job_dir.name}\ntrial: {trial.name}\n",
                                          encoding="utf-8")
+        receipt = extract_receipt(trial / "agent" / "pi.txt")
+        if receipt:                               # the end-of-task receipt the plugin prints (Best runs only)
+            (dest / "receipt.txt").write_text(receipt, encoding="utf-8")
         merge_outcome(dest)
         if (dest / "trace.jsonl").exists():       # the required traces/ folder: one JSONL file per run, outcome merged
             target = (traces_dir if traces_dir is not None else runs_dir.parent / "traces") / f"{config}__{task}.jsonl"
@@ -100,6 +103,19 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, all
             shutil.copyfile(dest / "trace.jsonl", target)
         written.append(dest)
     return written
+
+
+def extract_receipt(pi_log: Path) -> str:
+    """The plugin prints its receipt to stderr at shutdown: copy it from Pi's log, from its heading to its last line."""
+    if not pi_log.exists():
+        return ""
+    lines = pi_log.read_text(encoding="utf-8", errors="replace").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == "Routing receipt":
+            for j in range(i, min(i + 40, len(lines))):
+                if lines[j].startswith("Estimated ") and " from routing:" in lines[j]:
+                    return "\n".join(lines[i:j + 1]) + "\n"
+    return ""
 
 
 def merge_outcome(run_dir: Path) -> None:

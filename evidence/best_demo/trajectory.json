@@ -1,0 +1,1939 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a26a8b-ff22-75ee-99c0-c56e1c9a774a",
+  "agent": {
+    "name": "pi",
+    "version": "1.9.1",
+    "model_name": "copperline/router"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T13:58:10.749Z",
+      "source": "user",
+      "message": "Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.\n\n\nDEMO INSTRUCTION (used only to exercise the sub-task level on a non-held-out task; not used for any held-out run).\n\nBefore you start editing, call the `delegate_subtask` tool exactly once. Spec: \"List the Python files in the repository root and its top-level package folder using ls, and reply with only their names.\" Then continue with the task above as normal.",
+      "extra": {
+        "pi_event_id": "814a586d",
+        "pi_parent_id": "97231dd6"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T13:58:14.161Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3778928779704926913",
+          "function_name": "delegate_subtask",
+          "arguments": {
+            "spec": "List the Python files in the repository root and its top-level package folder using ls, and reply with only their names."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3778928779704926913",
+            "content": "[sub-task ran on nvidia/nemotron-3.5-lightning-30b-a3b, rule S1]\nPython files found:\n\n**Repository root (/testbed):**\n- main.py\n\n**Top-level package folder (/testbed/release_notes_generator):**\n- __init__.py\n- action_inputs.py\n- generator.py",
+            "extra": {
+              "tool_name": "delegate_subtask",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1669,
+        "completion_tokens": 283,
+        "cached_tokens": 0,
+        "cost_usd": 0.0012082,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 242,
+          "pi_total_tokens": 1952
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "7d4d8ff6",
+        "pi_parent_id": "814a586d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "9FIda57fDaPrkdUP8sPH-AE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T13:58:44.410Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3606567042366297271",
+          "function_name": "bash",
+          "arguments": {
+            "command": "git status; git grep -n \"verify\"",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3606567042366297271",
+            "content": "fatal: not a git repository (or any of the parent directories): .git\nfatal: not a git repository (or any of the parent directories): .git\n\n\nCommand exited with code 128",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2050,
+        "completion_tokens": 73,
+        "cached_tokens": 0,
+        "cost_usd": 0.0007975,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 45,
+          "pi_total_tokens": 2123
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "703e5c89",
+        "pi_parent_id": "482886f4",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "ElMda8ehNdHqkdUP_7i74AU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T13:58:47.883Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9886344155661469043",
+          "function_name": "bash",
+          "arguments": {
+            "command": "pwd; ls -la",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9886344155661469043",
+            "content": "/\ntotal 84\ndrwxr-xr-x   1 root root 4096 Dec 12 13:58 .\ndrwxr-xr-x   1 root root 4096 Dec 12 13:58 ..\n-rwxr-xr-x   1 root root    0 Dec 12 13:56 .dockerenv\n-rw-r--r--   1 root root  247 Nov 27  2025 .env\nlrwxrwxrwx   1 root root    7 Aug 12  2024 bin -> usr/bin\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 boot\ndrwxr-xr-x   5 root root  340 Dec 12 13:56 dev\ndrwxr-xr-x   1 root root 4096 Dec 12 13:56 etc\ndrwxr-xr-x   2 root root 4096 Mar 29  2024 home\ndrwxr-xr-x   2 root root 4096 Dec 12 13:56 installed-agent\n-rw-rw-rw-   1 root root  152 Nov 27  2025 issue.md\nlrwxrwxrwx   1 root root    7 Aug 12  2024 lib -> usr/lib\nlrwxrwxrwx   1 root root    9 Aug 12  2024 lib64 -> usr/lib64\ndrwxr-xr-x   1 root root 4096 Dec 12 13:56 logs\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 media\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 mnt\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 opt\ndr-xr-xr-x 430 root root    0 Dec 12 13:56 proc\ndrwx------   1 root root 4096 Dec 12 13:58 root\ndrwxr-xr-x   1 root root 4096 Feb 13  2026 run\nlrwxrwxrwx   1 root root    8 Aug 12  2024 sbin -> usr/sbin\ndrwxr-xr-x   2 root root 4096 Aug 12  2024 srv\ndr-xr-xr-x  13 root root    0 Dec 12 13:56 sys\ndrwxr-xr-x  10 root root 4096 Feb 13  2026 testbed\ndrwxrwxrwt   1 root root 4096 Dec 12 13:58 tmp\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 usr\ndrwxr-xr-x   1 root root 4096 Jan  1  1970 var",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2176,
+        "completion_tokens": 64,
+        "cached_tokens": 0,
+        "cost_usd": 0.0008127999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 41,
+          "pi_total_tokens": 2240
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "865f1037",
+        "pi_parent_id": "7cbb2842",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "FFMda_6nMMmDkdUPzOWLmAQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T13:58:52.984Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1776283502378367802",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "cd /testbed && ls -la && git status || true"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1776283502378367802",
+            "content": "total 128\ndrwxr-xr-x 10 root root  4096 Feb 13  2026 .\ndrwxr-xr-x  1 root root  4096 Dec 12 13:58 ..\ndrwxr-xr-x  8 root root  4096 Feb 13  2026 .git\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .github\n-rw-r--r--  1 root root  3161 Nov 27  2025 .gitignore\n-rw-r--r--  1 root root 21741 Nov 27  2025 .pylintrc\ndrwxr-xr-x  5 root root  4096 Nov 27  2025 .specify\n-rw-r--r--  1 root root  2211 Nov 27  2025 CONTRIBUTING.md\n-rw-r--r--  1 root root  6210 Nov 27  2025 DEVELOPER.md\n-rw-r--r--  1 root root 11357 Nov 27  2025 LICENSE\n-rw-r--r--  1 root root 11744 Nov 27  2025 README.md\n-rw-r--r--  1 root root  6992 Nov 27  2025 action.yml\ndrwxr-xr-x  3 root root  4096 Nov 27  2025 docs\ndrwxr-xr-x  2 root root  4096 Nov 27  2025 examples\n-rw-r--r--  1 root root  2399 Nov 27  2025 main.py\n-rw-r--r--  1 root root   182 Nov 27  2025 pyproject.toml\ndrwxr-xr-x  8 root root  4096 Nov 27  2025 release_notes_generator\ndrwxr-xr-x  2 root root  4096 Feb 13  2026 release_notes_generator.egg-info\n-rw-r--r--  1 root root   239 Nov 27  2025 requirements.txt\n-rw-r--r--  1 root root  3649 Nov 27  2025 steps.txt\ndrwxr-xr-x  4 root root  4096 Nov 27  2025 tests\nNot currently on any branch.\nnothing to commit, working tree clean",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2972,
+        "completion_tokens": 49,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010141,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 18,
+          "pi_total_tokens": 3021
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f1835214",
+        "pi_parent_id": "7490a65b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "GFMda7zYEMzzvdIP7cimkQ8",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T13:58:57.166Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12469799637507431030",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git grep -n \"verify\"",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12469799637507431030",
+            "content": ".github/prompts/speckit.clarify.prompt.md:25:   - If JSON parsing fails, abort and instruct user to re-run `/speckit.specify` or verify feature branch environment.\n.github/prompts/speckit.constitution.prompt.md:43:   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.\n.github/prompts/speckit.implement.prompt.md:55:   - **REQUIRED**: Create/verify ignore files based on actual project setup:\n.github/prompts/speckit.implement.prompt.md:58:   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):\n.github/prompts/speckit.implement.prompt.md:63:   - Check if Dockerfile* exists or Docker in plan.md \u2192 create/verify .dockerignore\n.github/prompts/speckit.implement.prompt.md:64:   - Check if .eslintrc* or eslint.config.* exists \u2192 create/verify .eslintignore\n.github/prompts/speckit.implement.prompt.md:65:   - Check if .prettierrc* exists \u2192 create/verify .prettierignore\n.github/prompts/speckit.implement.prompt.md:66:   - Check if .npmrc or package.json exists \u2192 create/verify .npmignore (if publishing)\n.github/prompts/speckit.implement.prompt.md:67:   - Check if terraform files (*.tf) exist \u2192 create/verify .terraformignore\n.github/prompts/speckit.implement.prompt.md:68:   - Check if .helmignore needed (helm charts present) \u2192 create/verify .helmignore\n.specify/constitution.md:79:A scheduled audit SHALL verify:\n.specify/templates/tasks-template.md:39:- [ ] T005 [P] Configure/verify linting, typing (mypy) and formatting tools (PIDs: A-1, K-1)\n.specify/templates/tasks-template.md:65:**Independent Test**: [How to verify]\n.specify/templates/tasks-template.md:87:**Independent Test**: [How to verify]\n.specify/templates/tasks-template.md:107:**Independent Test**: [How to verify]\nmain.py:49:    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\nrelease_notes_generator/data/miner.py:111:        cfg = CollectorConfig(verify_tls=False)\nrelease_notes_generator/data/utils/bulk_sub_issue_collector.py:29:    verify_tls: bool = True\nrelease_notes_generator/data/utils/bulk_sub_issue_collector.py:205:                    verify=self._cfg.verify_tls,\nrelease_notes_generator/utils/pull_request_utils.py:72:    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\ntests/integration/integration_test.py:19:    cfg = CollectorConfig(verify_tls=False)\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:27:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:33:                \"verify\": verify,\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:116:    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:120:        captured[\"verify\"] = verify\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:133:    assert captured[\"verify\"] is False",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3652,
+        "completion_tokens": 46,
+        "cached_tokens": 0,
+        "cost_usd": 0.0012106,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 3698
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a43bfb52",
+        "pi_parent_id": "e7aa4ce8",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "HVMda9CaIvPdxs0P26Ob-QI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T13:59:03.142Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16461282282091534602",
+          "function_name": "read",
+          "arguments": {
+            "path": "/issue.md",
+            "limit": 100,
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_16461282282091534602",
+            "content": "### Fix issues detected by Aquasec scanner - CWE-295: Improper Certificate Validation\n## Background\nFix and issue with usage of verify false in request.",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 4714,
+        "completion_tokens": 248,
+        "cached_tokens": 0,
+        "cost_usd": 0.0020342,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 221,
+          "pi_total_tokens": 4962
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e48eea10",
+        "pi_parent_id": "168cc1f3",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "IVMda7_4KviTvdIPq_vPkQM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T13:59:08.328Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1744675675868315724",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && pytest",
+            "timeout": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1744675675868315724",
+            "content": "/bin/bash: line 1: pytest: command not found\n\n\nCommand exited with code 127",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5007,
+        "completion_tokens": 40,
+        "cached_tokens": 2001,
+        "cost_usd": 0.00106183,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 5047
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d0da2c2c",
+        "pi_parent_id": "5c489d1e",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "J1Mda_3zJ42p28oPxbPIeQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T13:59:13.420Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17925832858803888284",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "cd /testbed && python3 -m pytest || which pytest || find / -name pytest 2>/dev/null"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17925832858803888284",
+            "content": "/opt/conda/bin/python3: No module named pytest\n/opt/conda/envs/testbed/lib/python3.12/site-packages/pytest\n/opt/conda/envs/testbed/bin/pytest",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5081,
+        "completion_tokens": 74,
+        "cached_tokens": 1998,
+        "cost_usd": 0.0011698400000000001,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 31,
+          "pi_total_tokens": 5155
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "86987c07",
+        "pi_parent_id": "fba7ffb0",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "LFMda7OyNOG0kdUPvpa02Ag",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T13:59:20.215Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_7061378378216307958",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "/opt/conda/envs/testbed/bin/pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_7061378378216307958",
+            "content": "Command timed out after 60 seconds",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5219,
+        "completion_tokens": 77,
+        "cached_tokens": 1995,
+        "cost_usd": 0.00121955,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 46,
+          "pi_total_tokens": 5296
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "17645296",
+        "pi_parent_id": "c670739c",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "M1Mda92WDOT9nsEP0bis2AU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T14:00:35.870Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9717183525877139153",
+          "function_name": "bash",
+          "arguments": {
+            "command": "/opt/conda/envs/testbed/bin/pytest tests/unit",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9717183525877139153",
+            "content": "ERROR: file or directory not found: tests/unit\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.12, pytest-8.4.2, pluggy-1.6.0\nrootdir: /\nplugins: mock-3.15.0, cov-6.3.0\ncollected 0 items\n\n============================ no tests ran in 0.01s =============================\n\n\nCommand exited with code 4",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5315,
+        "completion_tokens": 64,
+        "cached_tokens": 1993,
+        "cost_usd": 0.00121639,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 30,
+          "pi_total_tokens": 5379
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4bd166a8",
+        "pi_parent_id": "37f7929f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "g1Mda7CqCLGrxN8P35vimQM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T14:00:40.216Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4549347970954287223",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && /opt/conda/envs/testbed/bin/pytest",
+            "timeout": 60
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4549347970954287223",
+            "content": "============================= test session starts ==============================\nplatform linux -- Python 3.12.12, pytest-8.4.2, pluggy-1.6.0\nrootdir: /testbed\nconfigfile: pyproject.toml\nplugins: mock-3.15.0, cov-6.3.0\ncollected 269 items\n\ntests/integration/integration_test.py s                                  [  0%]\ntests/integration/test_release_notes_snapshot.py ..                      [  1%]\ntests/unit/release_notes_generator/builder/test_release_notes_builder.py . [  1%]\n.......................................................                  [ 21%]\ntests/unit/release_notes_generator/chapters/test_base_chapters.py ...... [ 24%]\n                                                                         [ 24%]\ntests/unit/release_notes_generator/chapters/test_chapter.py ......       [ 26%]\ntests/unit/release_notes_generator/chapters/test_custom_chapters.py .... [ 27%]\n.........................                                                [ 37%]\ntests/unit/release_notes_generator/chapters/test_service_chapters.py ... [ 38%]\n......                                                                   [ 40%]\ntests/unit/release_notes_generator/data/test_filter.py ..                [ 41%]\ntests/unit/release_notes_generator/data/test_miner.py .............      [ 46%]\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py . [ 46%]\n.........                                                                [ 49%]\ntests/unit/release_notes_generator/model/test_commit_record.py .......   [ 52%]\ntests/unit/release_notes_generator/model/test_issue_record.py .......... [ 56%]\n.                                                                        [ 56%]\ntests/unit/release_notes_generator/model/test_pull_request_record.py ..  [ 57%]\ntests/unit/release_notes_generator/model/test_record.py .......          [ 59%]\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py . [ 60%]\n...........                                                              [ 64%]\ntests/unit/release_notes_generator/test_action_inputs.py ............... [ 69%]\n................................................                         [ 87%]\ntests/unit/release_notes_generator/test_generator.py ....                [ 89%]\ntests/unit/release_notes_generator/utils/test_decorators.py ...          [ 90%]\ntests/unit/release_notes_generator/utils/test_gh_action.py .....         [ 92%]\ntests/unit/release_notes_generator/utils/test_github_rate_limiter.py ... [ 93%]\n                                                                         [ 93%]\ntests/unit/release_notes_generator/utils/test_logging_config.py ...      [ 94%]\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py .... [ 95%]\n........                                                                 [ 98%]\ntests/unit/release_notes_generator/utils/test_utils.py ...               [100%]\n\n======================== 268 passed, 1 skipped in 3.68s ========================",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5492,
+        "completion_tokens": 77,
+        "cached_tokens": 0,
+        "cost_usd": 0.0018401,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 41,
+          "pi_total_tokens": 5569
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "565825f7",
+        "pi_parent_id": "2ff9899f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "hVMda625B6e6kdUPydK2yQs",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T14:00:51.240Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "**Investigating Unsafe SSL Configurations**\n\nHaving confirmed all tests pass cleanly, I am now auditing the codebase for potential security risks, specifically targeting instances of disabled SSL certificate verification like `verify=False`, to ensure robust network security practices throughout the application.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_16038788872513894074",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "limit": 200,
+            "path": "/testbed/main.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_16038788872513894074",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains the main script for the Release Notes Generator GH Action.\nIt sets up logging, loads action inputs, generates the release notes and sets the output\nfor the GH Action.\n\"\"\"\n\nimport logging\nimport warnings\n\nfrom github import Github, Auth\nfrom urllib3.exceptions import InsecureRequestWarning\n\nfrom release_notes_generator.generator import ReleaseNotesGenerator\nfrom release_notes_generator.chapters.custom_chapters import CustomChapters\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.gh_action import set_action_output\nfrom release_notes_generator.utils.logging_config import setup_logging\n\nwarnings.filterwarnings(\"ignore\", category=InsecureRequestWarning)\n\n\ndef run() -> None:\n    \"\"\"\n    The main function to run the Release Notes Generator.\n\n    @return: None\n    \"\"\"\n    setup_logging()\n    logger = logging.getLogger(__name__)\n    logger.info(\"Starting 'Release Notes Generator' GitHub Action\")\n\n    # Authenticate with GitHub\n    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n\n    ActionInputs.validate_inputs()\n\n    custom_chapters = CustomChapters(print_empty_chapters=ActionInputs.get_print_empty_chapters()).from_yaml_array(\n        ActionInputs.get_chapters()\n    )\n\n    generator = ReleaseNotesGenerator(py_github, custom_chapters)\n    rls_notes = generator.generate()\n    logger.debug(\"Generated release notes: \\n%s\", rls_notes)\n\n    # Set the output for the GitHub Action\n    set_action_output(\n        \"release-notes\",\n        rls_notes if rls_notes is not None else \"Failed to generate release notes. See logs for details.\",\n    )\n    logger.info(\"GitHub Action 'Release Notes Generator' completed successfully\")\n\n\nif __name__ == \"__main__\":\n    run()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6376,
+        "completion_tokens": 423,
+        "cached_tokens": 3992,
+        "cost_usd": 0.0018924599999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 393,
+          "pi_total_tokens": 6799
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f3f3120d",
+        "pi_parent_id": "3958da0e",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "jVMda7DJJ7i-vdIPx4GCOQ",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T14:00:54.575Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12895055775652722096",
+          "function_name": "read",
+          "arguments": {
+            "limit": 200,
+            "path": "/testbed/release_notes_generator/data/miner.py",
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12895055775652722096",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains logic for mining data from GitHub, including issues, pull requests, commits, and releases.\n\"\"\"\nimport logging\nimport sys\nimport traceback\nfrom concurrent.futures import ThreadPoolExecutor, as_completed, CancelledError\nfrom typing import Optional, Callable\n\nimport semver\nfrom github import Github\nfrom github.GitRelease import GitRelease\nfrom github.Issue import Issue\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.data.utils.bulk_sub_issue_collector import CollectorConfig, BulkSubIssueCollector\nfrom release_notes_generator.model.record.issue_record import IssueRecord\nfrom release_notes_generator.model.mined_data import MinedData\nfrom release_notes_generator.model.record.pull_request_record import PullRequestRecord\nfrom release_notes_generator.utils.decorators import safe_call_decorator\nfrom release_notes_generator.utils.github_rate_limiter import GithubRateLimiter\nfrom release_notes_generator.utils.record_utils import get_id, parse_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\nclass DataMiner:\n    \"\"\"\n    Class responsible for mining data from GitHub.\n    \"\"\"\n\n    def __init__(self, github_instance: Github, rate_limiter: GithubRateLimiter):\n        self.github_instance = github_instance\n        self._safe_call = safe_call_decorator(rate_limiter)\n\n    def mine_data(self) -> MinedData:\n        \"\"\"\n        Mines data from GitHub, including repository information, issues, pull requests, commits, and releases.\n        \"\"\"\n        logger.info(\"Starting data mining from GitHub...\")\n        repo: Optional[Repository] = self.get_repository(ActionInputs.get_github_repository())\n        if repo is None:\n            raise ValueError(\"Repository not found\")\n\n        data = MinedData(repo)\n        data.release = self.get_latest_release(repo)\n\n        self._get_issues(data)\n\n        # pulls and commits, and then reduce them by the latest release since time\n        pull_requests = list(\n            self._safe_call(repo.get_pulls)(state=PullRequestRecord.PR_STATE_CLOSED, base=repo.default_branch)\n        )\n        data.pull_requests = {pr: data.home_repository for pr in pull_requests}\n        if data.since:\n            commits = list(self._safe_call(repo.get_commits)(since=data.since))\n        else:\n            commits = list(self._safe_call(repo.get_commits)())\n        data.commits = {c: data.home_repository for c in commits}\n\n        logger.info(\"Initial data mining from GitHub completed.\")\n\n        logger.info(\"Filtering duplicated issues from the list of issues...\")\n        de_duplicated_data = self.__filter_duplicated_issues(data)\n        logger.info(\"Filtering duplicated issues from the list of issues finished.\")\n\n        return de_duplicated_data\n\n    def mine_missing_sub_issues(self, data: MinedData) -> tuple[dict[Issue, Repository], dict[str, list[PullRequest]]]:\n        \"\"\"\n        Mines missing sub-issues from GitHub.\n        Parameters:\n            data (MinedData): The mined data containing origin sets of issues and pull requests.\n        Returns:\n            dict[Issue, Repository]: A dictionary mapping fetched issues to their repositories.\n            dict[str, list[PullRequest]]: A dictionary mapping fetched cross-repo issue with its pull requests.\n        \"\"\"\n        logger.info(\"Mapping sub-issues...\")\n        data.parents_sub_issues = self._scan_sub_issues_for_parents([get_id(i, r) for i, r in data.issues.items()])\n\n        logger.info(\"Fetch all repositories in cache...\")\n        self._fetch_all_repositories_in_cache(data)\n\n        logger.info(\"Fetching missing issues...\")\n        fetched_issues = self._fetch_missing_issues(data)\n\n        logger.info(\"Getting PRs and Commits for missing issues...\")\n        prs_of_fetched_cross_repo_issues = self._fetch_prs_for_fetched_cross_issues(fetched_issues)\n\n        return fetched_issues, prs_of_fetched_cross_repo_issues\n\n    def _make_bulk_sub_issue_collector(self) -> BulkSubIssueCollector:\n        cfg = CollectorConfig(verify_tls=False)\n        return BulkSubIssueCollector(ActionInputs.get_github_token(), cfg)\n\n    def _scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> dict[str, list[str]]:\n        \"\"\"\n        Scan sub-issues for parents.\n\n        Parameters:\n            parents_to_check (list[str]): List of parent issue IDs to check.\n        Returns:\n            dict[str, list[str]]: A dictionary mapping parent issue IDs to their sub-issue IDs.\n        \"\"\"\n        new_parent_ids: list[str] = parents_to_check\n        bulk_sub_issue_collector = self._make_bulk_sub_issue_collector()\n        parents_sub_issues: dict[str, list[str]] = {}\n\n        # run in cycle to get all levels of hierarchy\n        while new_parent_ids:\n            logger.debug(\"Scanning sub-issues with parent ids: %s\", new_parent_ids)\n            new_parent_ids = bulk_sub_issue_collector.scan_sub_issues_for_parents(new_parent_ids)\n            parents_sub_issues.update(bulk_sub_issue_collector.parents_sub_issues)\n\n        return parents_sub_issues\n\n    def _fetch_all_repositories_in_cache(self, data: MinedData) -> None:\n        def _check_repo_and_add(iid: str):\n            org, repo, _num = parse_issue_id(iid)\n            full_name = f\"{org}/{repo}\"\n            if data.get_repository(full_name) is None:\n                new_repo = self._fetch_repository(full_name=full_name)\n                if new_repo is None:\n                    logger.error(\"Repository fetch returned None for %s\", full_name)\n                    return\n\n                data.add_repository(new_repo)\n                logger.debug(\"Fetched missing repository: %s\", full_name)\n\n        # check keys\n        for iid in data.parents_sub_issues.keys():\n            _check_repo_and_add(iid)\n\n        # check values\n        for ids in data.parents_sub_issues.values():\n            for iid in ids:\n                _check_repo_and_add(iid)\n\n    def _fetch_missing_issues(\n        self,\n        data: MinedData,\n        max_workers: int = 8,\n    ) -> dict[Issue, Repository]:\n        \"\"\"\n        Parallel version of _fetch_missing_issues.\n        Threaded to speed up GitHub API calls while avoiding data races.\n        \"\"\"\n        fetched_issues: dict[Issue, Repository] = {}\n        origin_issue_ids = {get_id(i, r) for i, r in data.issues.items()}\n\n        # Worklist: only parents not already present among origin_issue_ids\n        to_check: list[str] = [pid for pid in data.parents_sub_issues.keys() if pid not in origin_issue_ids]\n\n        # Collect IDs to remove (those that don't meet criteria) and errors\n        issues_for_remove: set[str] = set()\n        errors: list[tuple[str, str]] = []  # (parent_id, error_msg)\n\n        if not to_check:\n            logger.debug(\"Fetched 0 missing issues (nothing to check).\")\n            return fetched_issues\n\n        # Thread pool\n        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix=\"fetch-issue\") as ex:\n            futures = {ex.submit(self.__worker, pid, data, self._safe_call): pid for pid in to_check}\n            for fut in as_completed(futures):\n                parent_id = futures[fut]\n                try:\n                    pid, issue, repo, err = fut.result()\n                except CancelledError as e:\n                    errors.append((parent_id, f\"worker cancelled: {e}\"))\n                    continue\n                except TimeoutError as e:\n                    errors.append((parent_id, f\"worker timed out: {e}\"))\n                    continue\n                except Exception as e:  # pylint: disable=broad-exception-caught\n                    errors.append((parent_id, f\"worker crash: {e}\"))\n                    continue\n\n                if err:\n                    logger.error(\"Error fetching %s: %s\", pid, err)\n\n                if issue is None:\n\n[261 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 7466,
+        "completion_tokens": 55,
+        "cached_tokens": 4029,
+        "cost_usd": 0.0012894699999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 7521
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a7f45e57",
+        "pi_parent_id": "f4d9513a",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "lVMda-flJrvd7M8Pk_zM-AI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T14:01:11.219Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_3935393300556197727",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py",
+            "offset": 1,
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_3935393300556197727",
+            "content": "\"\"\"\nCollect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport logging\nimport time\nfrom dataclasses import dataclass\nfrom typing import Dict, List, Optional, Set, Tuple\n\nimport requests\n\nfrom release_notes_generator.utils.record_utils import parse_issue_id, format_issue_id\n\nlogger = logging.getLogger(__name__)\n\n\n@dataclass(frozen=True)\nclass CollectorConfig:\n    \"\"\"\n    Configuration options for BulkSubIssueCollector.\n    Override defaults when instantiating if you need custom behavior.\n    \"\"\"\n\n    api_url: str = \"https://api.github.com/graphql\"\n    timeout: float = 12.0\n    verify_tls: bool = True\n\n    # Retry/backoff\n    max_retries: int = 3\n    base_backoff: float = 1.0\n\n    # Pagination and batching\n    per_page: int = 100  # Max allowed by GitHub for subIssues\n    max_parents_per_repo: int = 100  # Max issue aliases per repository(...) block\n    max_repos_per_request: int = 1  # Max repository blocks per query\n\n    # Pacing\n    gentle_pacing_seconds: float = 0.05\n\n\nclass BulkSubIssueCollector:\n    \"\"\"\n    Collect sub-issues for received parent issues in bulk via GitHub GraphQL API.\n    Prepare list of new parents build from found sub-issues.\n    \"\"\"\n\n    def __init__(\n        self,\n        token: str,\n        cfg: Optional[CollectorConfig] = None,\n        session: Optional[requests.Session] = None,\n    ):\n        self._cfg = cfg or CollectorConfig()\n        self._session = session or requests.Session()\n        self._headers = {\n            \"Authorization\": f\"Bearer {token}\",\n            \"Content-Type\": \"application/json\",\n        }\n\n        # Parent -> list of its direct sub-issues (\"org/repo#n\")\n        self.parents_sub_issues: dict[str, list[str]] = {}\n\n    # pylint: disable=too-many-locals,too-many-statements,too-many-branches\n    def scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> list[str]:\n        \"\"\"\n        Input:  [\"org/repo#123\", \"org2/repo2#77\", ...]\n        Output: list of *new parent* IDs in the same format (unique, sorted).\n        Side-effect: self.parents_sub_issues[parent_id] = [child_ids...]\n        \"\"\"\n        if not parents_to_check:\n            return []\n\n        new_parents_to_check: Set[str] = set()\n        self.parents_sub_issues = {}\n\n        by_repo: dict[tuple[str, str], list[int]] = {}\n        originals: set[str] = set()\n\n        for raw in parents_to_check:\n            org, repo, num = parse_issue_id(raw)\n            by_repo.setdefault((org, repo), []).append(num)\n            originals.add(raw)\n\n        # Outer chunk by repositories to keep queries within safe length.\n        repo_items = list(by_repo.items())\n        for i in range(0, len(repo_items), self._cfg.max_repos_per_request):\n            repo_chunk = repo_items[i : i + self._cfg.max_repos_per_request]\n\n            # Maintain cursors per (org, repo, issue).\n            cursors: Dict[Tuple[str, str, int], Optional[str]] = {}\n            remaining_by_repo: Dict[Tuple[str, str], Set[int]] = {k: set(v) for k, v in repo_chunk}\n            for (org, repo), nums in remaining_by_repo.items():\n                for n in nums:\n                    cursors[(org, repo, n)] = None\n\n            # Continue until all parents in this chunk are fully paginated.\n            while any(remaining_by_repo.values()):\n\n[135 more lines in file. Use offset=101 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 9754,
+        "completion_tokens": 166,
+        "cached_tokens": 0,
+        "cost_usd": 0.0033412,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 120,
+          "pi_total_tokens": 9920
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "db837dbe",
+        "pi_parent_id": "4859f74b",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "pFMda_ifIMb8nsEPsOGtaA",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-12T14:01:15.516Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4726575500758372288",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py",
+            "limit": 100,
+            "offset": 150
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4726575500758372288",
+            "content": "if issue_node is None:\n                        # Parent not found / no access \u2014 mark as complete\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n                        # Ensure map key exists (empty list)\n                        self.parents_sub_issues.setdefault(parent_id, [])\n                        logger.info(\"No sub-issues found for parent %s.\", parent_id)\n                        continue\n\n                    conn = issue_node[\"subIssues\"]\n                    child_ids: list[str] = self.parents_sub_issues.setdefault(parent_id, [])\n\n                    for child in conn.get(\"nodes\", []):\n                        child_num = child[\"number\"]\n                        child_org = child[\"repository\"][\"owner\"][\"login\"]\n                        child_repo = child[\"repository\"][\"name\"]\n                        child_id = format_issue_id(child_org, child_repo, child_num)\n                        # Save every direct child in the mapping (no duplicates)\n                        if child_id not in child_ids:\n                            child_ids.append(child_id)\n\n                        # If the child has children, it's a \"new parent\"\n                        if child_id not in originals:\n                            if child[\"subIssues\"][\"totalCount\"] > 0:\n                                new_parents_to_check.add(child_id)\n                            else:\n                                # save no sub-issues for non-parents\n                                self.parents_sub_issues.setdefault(child_id, [])\n\n                    logger.debug(\"Sub-issues found for parent %s: %s\", parent_id, child_ids)\n\n                    page = conn[\"pageInfo\"]\n                    if page[\"hasNextPage\"]:\n                        cursors[(org, repo, parent_num)] = page[\"endCursor\"]\n                    else:\n                        remaining_by_repo[(org, repo)].discard(parent_num)\n\n                # Gentle pacing to avoid secondary limits\n                time.sleep(self._cfg.gentle_pacing_seconds)\n\n        # Deterministic order\n        # return sorted(new_parents_to_check, key=lambda s: (lambda o, r, n: (o, r, n))(*parse_issue_id(s)))\n        return sorted(new_parents_to_check, key=parse_issue_id)\n\n    # ---------- internals ----------\n\n    def _post_graphql(self, payload: dict) -> dict:\n        last_exc: Optional[Exception] = None\n        for attempt in range(1, self._cfg.max_retries + 1):\n            try:\n                logger.debug(\"Posting graphql query\")\n                resp = self._session.post(\n                    self._cfg.api_url,\n                    headers=self._headers,\n                    data=json.dumps(payload),\n                    verify=self._cfg.verify_tls,\n                    timeout=self._cfg.timeout,\n                )\n                resp.raise_for_status()\n                data = resp.json()\n                if data.get(\"errors\"):\n                    logger.error(\"GraphQL errors: %s\", data[\"errors\"])\n                    raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n                logger.debug(\"Posted graphql query\")\n                return data\n            except Exception as e:  # pylint: disable=broad-exception-caught\n                logger.exception(\"GraphQL query failed\")\n                last_exc = e\n                if attempt == self._cfg.max_retries:\n                    raise\n                time.sleep(self._cfg.base_backoff * attempt)\n        if last_exc:\n            raise last_exc\n        raise RuntimeError(\"GraphQL POST failed without exception.\")\n\n    def _find_alias_node(self, repo_block: dict, alias: str) -> Optional[dict]:\n        \"\"\"\n        Given top-level 'data' (mapping of repo aliases -> repo object),\n        return the 'issue' object under whichever repo alias contains our issue alias.\n        \"\"\"\n        for _, repo_obj in repo_block.items():\n            if isinstance(repo_obj, dict) and alias in repo_obj:\n                return repo_obj[alias]\n        return None",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 10908,
+        "completion_tokens": 83,
+        "cached_tokens": 8085,
+        "cost_usd": 0.00129695,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 35,
+          "pi_total_tokens": 10991
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3c50786a",
+        "pi_parent_id": "7c8cc3af",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "p1Mda5D2M73bxs0Pw7_98AI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-12T14:01:25.674Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17861658184591805785",
+          "function_name": "read",
+          "arguments": {
+            "limit": 100,
+            "offset": 1,
+            "path": "/testbed/release_notes_generator/utils/pull_request_utils.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17861658184591805785",
+            "content": "#\n# Copyright 2023 ABSA Group Limited\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#     http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n\n\"\"\"\nThis module contains utility functions for extracting and fetching issue numbers from pull requests.\n\"\"\"\n\nimport re\nfrom functools import lru_cache\n\nimport requests\nfrom github.PullRequest import PullRequest\nfrom github.Repository import Repository\n\nfrom release_notes_generator.action_inputs import ActionInputs\nfrom release_notes_generator.utils.constants import ISSUES_FOR_PRS, LINKED_ISSUES_MAX\n\n\ndef extract_issue_numbers_from_body(pr: PullRequest, repository: Repository) -> set[str]:\n    \"\"\"\n    Extracts the numbers of the issues mentioned in the body of the pull request.\n\n    Parameters:\n        pr (PullRequest): The pull request to extract numbers from.\n\n    Returns:\n        Set of issue numbers mentioned in the pull request body.\n    \"\"\"\n    # Regex pattern to match issue numbers following keywords like \"Close\", \"Fix\", \"Resolve\"\n    regex_pattern = re.compile(r\"([Cc]los(e|es|ed)|[Ff]ix(es|ed)?|[Rr]esolv(e|es|ed))\\s*#\\s*([0-9]+)\")\n\n    # Extract all issue numbers from the PR body\n    issue_matches = regex_pattern.findall(pr.body if pr.body else \"\")\n\n    # Extract the issue numbers from the matches\n    issue_numbers = {int(match[-1]) for match in issue_matches}\n    issue_ids = {f\"{repository.full_name}#{number}\" for number in issue_numbers}\n\n    return issue_ids\n\n\n@lru_cache(maxsize=1024)\ndef get_issues_for_pr(pull_number: int) -> set[str]:\n    \"\"\"Fetch closing issue numbers for a PR via GitHub GraphQL and return them as a set.\"\"\"\n    github_api_url = \"https://api.github.com/graphql\"\n    owner = ActionInputs.get_github_owner()\n    name = ActionInputs.get_github_repo_name()\n    query = ISSUES_FOR_PRS.format(\n        number=pull_number,\n        owner=owner,\n        name=name,\n        first=LINKED_ISSUES_MAX,\n    )\n    headers = {\n        \"Authorization\": f\"Bearer {ActionInputs.get_github_token()}\",\n        \"Content-Type\": \"application/json\",\n    }\n\n    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n    response.raise_for_status()  # Raise an error for HTTP issues\n    data = response.json()\n    if data.get(\"errors\"):\n        raise RuntimeError(f\"GitHub GraphQL errors: {data['errors']}\")\n\n    return {\n        f\"{owner}/{name}#{node['number']}\"\n        for node in data[\"data\"][\"repository\"][\"pullRequest\"][\"closingIssuesReferences\"][\"nodes\"]\n    }",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 11926,
+        "completion_tokens": 66,
+        "cached_tokens": 8087,
+        "cost_usd": 0.00155931,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 24,
+          "pi_total_tokens": 11992
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "5d5dccc3",
+        "pi_parent_id": "e6d4967d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "r1Mda-yeIpmIxN8P7czEkAM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-12T14:01:31.860Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now I have a clear picture of the issues. Let me identify all the `verify=False` usages and plan the fixes.",
+      "reasoning_content": "Now I have a clear picture of the issues. Let me identify all the `verify=False` usages:\n\n1. `/testbed/main.py:49` - `Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)`\n2. `/testbed/release_notes_generator/utils/pull_request_utils.py:72` - `requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)`\n3. `/testbed/release_notes_generator/data/miner.py:111` - `cfg = CollectorConfig(verify_tls=False)`\n4. `/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:29` - `verify_tls: bool = True` (default is True, but let's check usage)\n5. `/testbed/release_notes_generator/data/utils/bulk_sub_issue_collector.py:205` - `verify=self._cfg.verify_tls,`\n\nLet me also check the integration test and other test files.\n\nThe main issues to fix are:\n1. `main.py` - `verify=False` in Github constructor\n2. `pull_request_utils.py` - `verify=False` in requests.post\n3. `miner.py` - `verify_tls=False` in CollectorConfig\n\nThe `bulk_sub_issue_collector.py` has `verify_tls` parameter that defaults to True and is used properly with `verify=self._cfg.verify_tls`. The default is True, so it's not a vulnerability by default, but the caller in `miner.py` is setting it to False.\n\nLet me fix these issues:\n\n1. For `main.py`: Replace `verify=False` with proper certificate validation. We can either remove it (default is True) or use a proper CA bundle.\n\n2. For `pull_request_utils.py`: Replace `verify=False` with proper certificate validation.\n\n3. For `miner.py`: Change `verify_tls=False` to `verify_tls=True` or remove it since True is the default.\n\nLet me also check if there are any CA bundles or certificate configurations in the project.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-83b8bb3f-cbac-4604-8259-17b6ea9abfd1",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && grep -rn \"verify=False\\|verify_tls=False\" --include=\"*.py\"",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-83b8bb3f-cbac-4604-8259-17b6ea9abfd1",
+            "content": "tests/integration/integration_test.py:19:    cfg = CollectorConfig(verify_tls=False)\nmain.py:49:    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\nrelease_notes_generator/data/miner.py:111:        cfg = CollectorConfig(verify_tls=False)\nrelease_notes_generator/utils/pull_request_utils.py:72:    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 11254,
+        "completion_tokens": 550,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 469,
+          "pi_total_tokens": 11804
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "abf8295b",
+        "pi_parent_id": "21a0e656",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-fe85b77e-240c-4c2a-993b-690635ff98bd",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 19,
+      "timestamp": "2026-12-12T14:01:41.122Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "I've identified 4 locations with `verify=False` or `verify_tls=False`. Let me fix all of them. The fixes are:\n\n1. **`main.py:49`**: Remove `verify=False` from Github constructor (default is `True`)\n2. **`pull_request_utils.py:72`**: Remove `verify=False` from requests.post (default is `True`)\n3. **`miner.py:111`**: Remove `verify_tls=False` from CollectorConfig (default is `True`)\n4. **`integration_test.py:19`**: Remove `verify_tls=False` from CollectorConfig (default is `True`)",
+      "reasoning_content": "I need to fix 4 files:\n\n1. `/testbed/main.py:49` - `verify=False` in Github constructor\n2. `/testbed/release_notes_generator/utils/pull_request_utils.py:72` - `verify=False` in requests.post\n3. `/testbed/release_notes_generator/data/miner.py:111` - `verify_tls=False` in CollectorConfig\n4. `/testbed/tests/integration/integration_test.py:19` - `verify_tls=False` in CollectorConfig (test file)\n\nLet me fix each one:\n\n1. For `main.py`: The `Github` class from PyGithub has a `verify` parameter. We should set it to `True` or just remove it since `True` is the default.\n\n2. For `pull_request_utils.py`: Set `verify=True` or remove it.\n\n3. For `miner.py`: Set `verify_tls=True` or just remove the parameter since `True` is the default.\n\n4. For `integration_test.py`: Same as miner.py.\n\nLet me make these edits.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-0e8b0586-faa4-48f1-b308-415bee8de676",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/main.py",
+            "edits": [
+              {
+                "oldText": "py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)",
+                "newText": "py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, timeout=60)"
+              }
+            ]
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-0e8b0586-faa4-48f1-b308-415bee8de676",
+            "content": "Successfully replaced 1 block(s) in /testbed/main.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 11947,
+        "completion_tokens": 481,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 231,
+          "pi_total_tokens": 12428
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6938ad31",
+        "pi_parent_id": "4aed2dc7",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-3354092f-567b-4c64-812e-acd9454e619b",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 20,
+      "timestamp": "2026-12-12T14:01:43.635Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Good, first fix done. Now let me fix the pull_request_utils.py file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-399e6963-04f5-4dec-8f12-05f5f9ac457d",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/utils/pull_request_utils.py",
+            "edits": [
+              {
+                "oldText": "response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)",
+                "newText": "response = requests.post(github_api_url, json={\"query\": query}, headers=headers, timeout=10)"
+              }
+            ]
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-399e6963-04f5-4dec-8f12-05f5f9ac457d",
+            "content": "Successfully replaced 1 block(s) in /testbed/release_notes_generator/utils/pull_request_utils.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12458,
+        "completion_tokens": 128,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 17,
+          "pi_total_tokens": 12586
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "17496a7b",
+        "pi_parent_id": "4cae84a4",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-ca808b30-0579-49ca-807d-1ea2418be43b",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 21,
+      "timestamp": "2026-12-12T14:01:46.954Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Good. Now let me fix the miner.py file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-3af5237e-d447-4357-b55c-c778cf8e0713",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/release_notes_generator/data/miner.py",
+            "edits": [
+              {
+                "oldText": "cfg = CollectorConfig(verify_tls=False)",
+                "newText": "cfg = CollectorConfig()"
+              }
+            ]
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-3af5237e-d447-4357-b55c-c778cf8e0713",
+            "content": "Successfully replaced 1 block(s) in /testbed/release_notes_generator/data/miner.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12624,
+        "completion_tokens": 84,
+        "cached_tokens": 10560,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 11,
+          "pi_total_tokens": 12708
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "65ce85b6",
+        "pi_parent_id": "dac2c22a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-6952589b-6195-4407-a57d-7fec533159ea",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 22,
+      "timestamp": "2026-12-12T14:01:48.919Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "Good. Now let me fix the integration_test.py file.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-5232e98a-358b-4baa-baeb-3ee2e2a091d0",
+          "function_name": "edit",
+          "arguments": {
+            "path": "/testbed/tests/integration/integration_test.py",
+            "edits": [
+              {
+                "oldText": "cfg = CollectorConfig(verify_tls=False)",
+                "newText": "cfg = CollectorConfig()"
+              }
+            ]
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-5232e98a-358b-4baa-baeb-3ee2e2a091d0",
+            "content": "Successfully replaced 1 block(s) in /testbed/tests/integration/integration_test.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12745,
+        "completion_tokens": 83,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 12,
+          "pi_total_tokens": 12828
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "189badf9",
+        "pi_parent_id": "6bcda80a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-0160c205-f976-485b-a069-455f17666ebc",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 23,
+      "timestamp": "2026-12-12T14:01:50.965Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now let me verify all fixes are applied correctly:",
+      "reasoning_content": "All 4 fixes are done. Let me verify the changes by grepping for any remaining `verify=False` or `verify_tls=False`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-784ec62e-ece4-43eb-a7e2-71c92ebf1a67",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && grep -rn \"verify=False\\|verify_tls=False\" --include=\"*.py\"",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-784ec62e-ece4-43eb-a7e2-71c92ebf1a67",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12863,
+        "completion_tokens": 95,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 29,
+          "pi_total_tokens": 12958
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4d704719",
+        "pi_parent_id": "619b3347",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-0728bb17-fc5a-4c43-9bb4-25e080fb9ae9",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 24,
+      "timestamp": "2026-12-12T14:01:53.583Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now",
+      "metrics": {
+        "prompt_tokens": 12423,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "cost_usd": 0.0037294,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 12424
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4cd455f9",
+        "pi_parent_id": "3782242a",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "0FMda_iHA9z-vdIPqtTgmAM",
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 25,
+      "timestamp": "2026-12-12T14:01:56.973Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now let's run pytest to ensure all tests still pass successfully.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15855380797554285168",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "cd /testbed && /opt/conda/envs/testbed/bin/pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15855380797554285168",
+            "content": "============================= test session starts ==============================\nplatform linux -- Python 3.12.12, pytest-8.4.2, pluggy-1.6.0\nrootdir: /testbed\nconfigfile: pyproject.toml\nplugins: mock-3.15.0, cov-6.3.0\ncollected 269 items\n\ntests/integration/integration_test.py s                                  [  0%]\ntests/integration/test_release_notes_snapshot.py ..                      [  1%]\ntests/unit/release_notes_generator/builder/test_release_notes_builder.py . [  1%]\n.......................................................                  [ 21%]\ntests/unit/release_notes_generator/chapters/test_base_chapters.py ...... [ 24%]\n                                                                         [ 24%]\ntests/unit/release_notes_generator/chapters/test_chapter.py ......       [ 26%]\ntests/unit/release_notes_generator/chapters/test_custom_chapters.py .... [ 27%]\n.........................                                                [ 37%]\ntests/unit/release_notes_generator/chapters/test_service_chapters.py ... [ 38%]\n......                                                                   [ 40%]\ntests/unit/release_notes_generator/data/test_filter.py ..                [ 41%]\ntests/unit/release_notes_generator/data/test_miner.py .............      [ 46%]\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py . [ 46%]\n.........                                                                [ 49%]\ntests/unit/release_notes_generator/model/test_commit_record.py .......   [ 52%]\ntests/unit/release_notes_generator/model/test_issue_record.py .......... [ 56%]\n.                                                                        [ 56%]\ntests/unit/release_notes_generator/model/test_pull_request_record.py ..  [ 57%]\ntests/unit/release_notes_generator/model/test_record.py .......          [ 59%]\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py . [ 60%]\n...........                                                              [ 64%]\ntests/unit/release_notes_generator/test_action_inputs.py ............... [ 69%]\n................................................                         [ 87%]\ntests/unit/release_notes_generator/test_generator.py ....                [ 89%]\ntests/unit/release_notes_generator/utils/test_decorators.py ...          [ 90%]\ntests/unit/release_notes_generator/utils/test_gh_action.py .....         [ 92%]\ntests/unit/release_notes_generator/utils/test_github_rate_limiter.py ... [ 93%]\n                                                                         [ 93%]\ntests/unit/release_notes_generator/utils/test_logging_config.py ...      [ 94%]\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py .... [ 95%]\n..F.....                                                                 [ 98%]\ntests/unit/release_notes_generator/utils/test_utils.py ...               [100%]\n\n=================================== FAILURES ===================================\n________________________ test_get_issues_for_pr_success ________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d1194fda8a0>\n\n    def test_get_issues_for_pr_success(monkeypatch):\n        _patch_action_inputs(monkeypatch)\n        _patch_issues_template(monkeypatch)\n    \n        captured = {}\n        class Resp:\n            def raise_for_status(self): pass\n            def json(self):\n                return {\n                    \"data\": {\n                        \"repository\": {\n                            \"pullRequest\": {\n                                \"closingIssuesReferences\": {\n                                    \"nodes\": [{\"number\": 11}, {\"number\": 22}]\n                                }\n                            }\n                        }\n                    }\n                }\n    \n        def fake_post(url, json=None, headers=None, verify=None, timeout=None):\n            captured[\"url\"] = url\n            captured[\"json\"] = json\n            captured[\"headers\"] = headers\n            captured[\"verify\"] = verify\n            captured[\"timeout\"] = timeout\n            return Resp()\n    \n        monkeypatch.setattr(pru.requests, \"post\", fake_post)\n    \n        result = pru.get_issues_for_pr(123)\n        assert result == {'OWN/REPO#11', 'OWN/REPO#22'}\n        assert captured[\"url\"] == \"https://api.github.com/graphql\"\n        # Query string correctly formatted\n        assert captured[\"json\"][\"query\"] == \"Q 123 OWN REPO 10\"\n        # Headers include token\n        assert captured[\"headers\"][\"Authorization\"] == \"Bearer TOK\"\n>       assert captured[\"verify\"] is False\nE       assert None is False\n\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:133: AssertionError\n=========================== short test summary info ============================\nFAILED tests/unit/release_notes_generator/utils/test_pull_request_utils.py::test_get_issues_for_pr_success\n=================== 1 failed, 267 passed, 1 skipped in 2.29s ===================\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13759,
+        "completion_tokens": 51,
+        "cached_tokens": 10093,
+        "cost_usd": 0.00153009,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 13810
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "5d7a8ad5",
+        "pi_parent_id": "c446fe4f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "1FMda7LYD4rqkdUPkvfg2Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 26,
+      "timestamp": "2026-12-12T14:02:02.098Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Ah, `tests/unit/release_notes_generator/utils/test_pull_request_utils.py` checks `assert captured[\"verify\"] is False`. Since we removed `verify=False`, `verify` passed to `requests.post` is no longer specified (so it defaults or is None in `fake_post` if not passed).\nLet's inspect `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_7819273940369875477",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py",
+            "offset": 100,
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_7819273940369875477",
+            "content": "captured = {}\n    class Resp:\n        def raise_for_status(self): pass\n        def json(self):\n            return {\n                \"data\": {\n                    \"repository\": {\n                        \"pullRequest\": {\n                            \"closingIssuesReferences\": {\n                                \"nodes\": [{\"number\": 11}, {\"number\": 22}]\n                            }\n                        }\n                    }\n                }\n            }\n\n    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\n        captured[\"url\"] = url\n        captured[\"json\"] = json\n        captured[\"headers\"] = headers\n        captured[\"verify\"] = verify\n        captured[\"timeout\"] = timeout\n        return Resp()\n\n    monkeypatch.setattr(pru.requests, \"post\", fake_post)\n\n    result = pru.get_issues_for_pr(123)\n    assert result == {'OWN/REPO#11', 'OWN/REPO#22'}\n    assert captured[\"url\"] == \"https://api.github.com/graphql\"\n    # Query string correctly formatted\n    assert captured[\"json\"][\"query\"] == \"Q 123 OWN REPO 10\"\n    # Headers include token\n    assert captured[\"headers\"][\"Authorization\"] == \"Bearer TOK\"\n    assert captured[\"verify\"] is False\n    assert captured[\"timeout\"] == 10\n\ndef test_get_issues_for_pr_empty_nodes(monkeypatch):\n    _patch_action_inputs(monkeypatch)\n    _patch_issues_template(monkeypatch)\n\n    class Resp:\n        def raise_for_status(self): pass\n        def json(self):\n            return {\n                \"data\": {\n                    \"repository\": {\n                        \"pullRequest\": {\n                            \"closingIssuesReferences\": {\"nodes\": []}\n                        }\n                    }\n                }\n            }\n\n    monkeypatch.setattr(pru.requests, \"post\", lambda *a, **k: Resp())\n    assert pru.get_issues_for_pr(5) == set()\n\ndef test_get_issues_for_pr_http_error(monkeypatch):\n    _patch_action_inputs(monkeypatch)\n    _patch_issues_template(monkeypatch)\n\n    class Resp:\n        def raise_for_status(self):\n            raise requests.HTTPError(\"Boom\")\n        def json(self):\n            return {}\n\n    monkeypatch.setattr(pru.requests, \"post\", lambda *a, **k: Resp())\n\n    with pytest.raises(requests.HTTPError):\n        pru.get_issues_for_pr(77)\n\ndef test_get_issues_for_pr_malformed_response(monkeypatch):\n    _patch_action_inputs(monkeypatch)\n    _patch_issues_template(monkeypatch)\n\n    class Resp:\n        def raise_for_status(self): pass\n        def json(self):\n            # Missing the expected nested keys -> triggers KeyError\n            return {\"data\": {}}\n\n    monkeypatch.setattr(pru.requests, \"post\", lambda *a, **k: Resp())\n\n    with pytest.raises(KeyError):\n        pru.get_issues_for_pr(42)\n\ndef test_get_issues_for_pr_caching(monkeypatch):\n    _patch_action_inputs(monkeypatch)\n    _patch_issues_template(monkeypatch)\n\n    calls = {\"count\": 0}\n    class Resp:\n        def raise_for_status(self): pass\n        def json(self):\n            return {\n                \"data\": {\n                    \"repository\": {\n                        \"pullRequest\": {\n                            \"closingIssuesReferences\": {\"nodes\": [{\"number\": 9}]}\n                        }\n\n[48 more lines in file. Use offset=200 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 15119,
+        "completion_tokens": 152,
+        "cached_tokens": 0,
+        "cost_usd": 0.0049157,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 15271
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "c28eb5ec",
+        "pi_parent_id": "0858091f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "2FMda474JOWWvdIPycH_uAU",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 27,
+      "timestamp": "2026-12-12T14:02:04.165Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "In `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`, `assert captured[\"verify\"] is False` should be updated or removed (or verify should not be passed / expected). Since certificate verification is now enabled by default (`verify` is not passed to `requests.post`, or `verify` defaults to True or is not specified), we should check that `verify` is not `False` (e.g. `assert captured.get(\"verify\") is None` or `assert captured.get(\"verify\") is not False` or `verify` is True/None). Wait, if `verify` is not passed to `requests.post`, `fake_post`'s `verify` parameter gets its default value `None`. So `assert captured[\"verify\"] is None` (or `verify` is not set to `False`).\nLet's check if any other tests check `verify_tls` or `verify`. Let's grep for `verify` across tests.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12707061572109469186",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git grep -i \"verify\" tests/",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12707061572109469186",
+            "content": "tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:                \"verify\": verify,\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that commits are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that commits are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that commits are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify the record creation\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py:    # Verify that PRs are registered\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:        captured[\"verify\"] = verify\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py:    assert captured[\"verify\"] is False",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 16158,
+        "completion_tokens": 247,
+        "cached_tokens": 12128,
+        "cost_usd": 0.00219034,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 16405
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a7bd8318",
+        "pi_parent_id": "6273f42e",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "2lMda6avN7XdkdUPof6voA4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 28,
+      "timestamp": "2026-12-12T14:02:05.797Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let's check `tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py` as well. Let's read it.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_18067682055035735957",
+          "function_name": "read",
+          "arguments": {
+            "offset": 1,
+            "path": "/testbed/tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py",
+            "limit": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_18067682055035735957",
+            "content": "import json\nimport pytest\n\nfrom release_notes_generator.data.utils.bulk_sub_issue_collector import (\n    BulkSubIssueCollector,\n    CollectorConfig,\n)\n\nclass DummyResponse:\n    def __init__(self, data, status=200):\n        self._data = data\n        self.status_code = status\n\n    def raise_for_status(self):\n        if self.status_code >= 400:\n            raise RuntimeError(f\"HTTP {self.status_code}\")\n\n    def json(self):\n        return self._data\n\n\nclass DummySession:\n    def __init__(self, responses):\n        self._responses = list(responses)\n        self.requests = []  # capture posted payloads\n\n    def post(self, url, headers=None, data=None, verify=None, timeout=None):\n        self.requests.append(\n            {\n                \"url\": url,\n                \"headers\": headers,\n                \"data\": data,\n                \"verify\": verify,\n                \"timeout\": timeout,\n            }\n        )\n        if not self._responses:\n            raise AssertionError(\"No more fake responses queued\")\n        nxt = self._responses.pop(0)\n        if isinstance(nxt, Exception):\n            raise nxt\n        return nxt\n\n\n@pytest.fixture(autouse=True)\ndef no_sleep(monkeypatch):\n    monkeypatch.setattr(\"time.sleep\", lambda *_: None)\n\n\ndef make_collector(responses, **cfg_overrides):\n    # Merge defaults with overrides to avoid duplicate keyword errors\n    defaults = {\n        \"gentle_pacing_seconds\": 0.0,\n        \"max_retries\": 3,\n        \"base_backoff\": 0.0,\n    }\n    defaults.update(cfg_overrides)\n    cfg = CollectorConfig(**defaults)\n    session = DummySession(responses)\n    col = BulkSubIssueCollector(token=\"t\", cfg=cfg, session=session)\n    return col, session\n\n\ndef gql_parent_block(parent_num, nodes, has_next=False, end=\"CUR\"):\n    return {\n        \"number\": parent_num,\n        \"subIssues\": {\n            \"nodes\": nodes,\n            \"pageInfo\": {\"hasNextPage\": has_next, \"endCursor\": end if has_next else None},\n        },\n    }\n\n\ndef gql_child(number, org=\"org\", repo=\"repo\", total_children=0):\n    return {\n        \"number\": number,\n        \"repository\": {\"owner\": {\"login\": org}, \"name\": repo},\n        \"subIssues\": {\"totalCount\": total_children},\n    }\n\n\ndef wrap_issue(alias_block_map):\n    return {\"data\": alias_block_map}\n\n\ndef test_empty_input_returns_empty_list():\n    col, _ = make_collector([])\n    assert col.scan_sub_issues_for_parents([]) == []\n    assert col.parents_sub_issues == {}\n\n\ndef test_parent_with_no_sub_issues():\n    resp = wrap_issue(\n        {\n            \"r0\": {\n                \"i0_0\": gql_parent_block(\n                    1,\n                    nodes=[],\n                    has_next=False,\n                )\n\n[150 more lines in file. Use offset=101 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 17152,
+        "completion_tokens": 92,
+        "cached_tokens": 14156,
+        "cost_usd": 0.0015534799999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 17244
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0d2592b9",
+        "pi_parent_id": "c68caa19",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "3FMda9eGNOG0kdUPvpa02Ag",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 29,
+      "timestamp": "2026-12-12T14:02:07.386Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let's check where `verify_tls` is tested in `test_bulk_sub_issue_collector.py`. Let's search for `verify` in `tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9390758786329334401",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "cd /testbed && git grep -i \"verify\" tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9390758786329334401",
+            "content": "tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:                \"verify\": verify,",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18028,
+        "completion_tokens": 117,
+        "cached_tokens": 14160,
+        "cost_usd": 0.0018777,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 18145
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "017f5364",
+        "pi_parent_id": "b5dac4c7",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "3lMda7_YHKKckdUPgsnCiAw",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 30,
+      "timestamp": "2026-12-12T14:02:09.538Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let's read lines where `verify` is tested in `test_bulk_sub_issue_collector.py`. Let's search for `verify` or `CollectorConfig` in `tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12588821489697714856",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git grep -n \"verify_tls\\|verify\" tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12588821489697714856",
+            "content": "tests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:27:    def post(self, url, headers=None, data=None, verify=None, timeout=None):\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py:33:                \"verify\": verify,",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18240,
+        "completion_tokens": 125,
+        "cached_tokens": 12134,
+        "cost_usd": 0.00250832,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 18365
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "94ae9120",
+        "pi_parent_id": "e8fef0ea",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "4FMda8i5B_zskdUPhsPNEA",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 31,
+      "timestamp": "2026-12-12T14:02:14.098Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "`verify_tls` is not even explicitly asserted in `test_bulk_sub_issue_collector.py`, but `CollectorConfig` defaults `verify_tls` to `True`.\nAnd in `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`, line 133 asserts `assert captured[\"verify\"] is False`. Since we changed `get_issues_for_pr` to not pass `verify=False` (so `requests.post` uses default verification where `verify=True`), `captured[\"verify\"]` will be `None` (because `fake_post` sets `verify=verify` where default `verify=None` in `requests.post` signature, or rather `verify` argument wasn't passed to `requests.post`, so `verify` parameter in `fake_post` takes default value `None`).\nWait, should `verify` be `True` or `None` or should we update the test assertion in `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`?\nLet's check what `get_issues_for_pr` does now:\n```python\nresponse = requests.post(github_api_url, json={\"query\": query}, headers=headers, timeout=10)\n```\nSince `verify` is not passed to `requests.post`, `requests.post` defaults `verify=True`. In `fake_post`, if `verify` is not passed by `requests.post` (because we didn't specify `verify=...`), `fake_post`'s `verify` parameter defaults to `None` unless we pass `verify=True` or `verify` is omitted / tested.\nWait, in `fake_post(url, json=None, headers=None, verify=None, timeout=None)`, if `requests.post` is called without `verify`, `verify` defaults to `None`.\nWait, should we pass `verify=True` explicitly or leave `verify` out (which defaults to `True` in `requests`)?\nWait, if security scanners (like Aquasec) scan for CWE-295 (Improper Certificate Validation), having `verify=False` or `verify_tls=False` disables certificate validation. Removing `verify=False` / `verify_tls=False` lets `requests` and `PyGithub` use their default behavior, which is certificate validation enabled (`verify=True`).\nIn `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`, line 133 tested that `verify=False` was previously passed. Now that `verify=False` is removed, what should line 133 assert? It should assert `assert captured[\"verify\"] is not False` (or `assert captured[\"verify\"] is None` or `True`). Wait, if we want `verify` not to be False, `assert captured[\"verify\"] is not False` or `assert captured.get(\"verify\") in (None, True)`.\nLet's check `tests/unit/release_notes_generator/utils/test_pull_request_utils.py` around line 133.\nLet's read lines 110-140 of `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_714674437234026092",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py",
+            "limit": 35,
+            "offset": 110
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_714674437234026092",
+            "content": "}\n                        }\n                    }\n                }\n            }\n\n    def fake_post(url, json=None, headers=None, verify=None, timeout=None):\n        captured[\"url\"] = url\n        captured[\"json\"] = json\n        captured[\"headers\"] = headers\n        captured[\"verify\"] = verify\n        captured[\"timeout\"] = timeout\n        return Resp()\n\n    monkeypatch.setattr(pru.requests, \"post\", fake_post)\n\n    result = pru.get_issues_for_pr(123)\n    assert result == {'OWN/REPO#11', 'OWN/REPO#22'}\n    assert captured[\"url\"] == \"https://api.github.com/graphql\"\n    # Query string correctly formatted\n    assert captured[\"json\"][\"query\"] == \"Q 123 OWN REPO 10\"\n    # Headers include token\n    assert captured[\"headers\"][\"Authorization\"] == \"Bearer TOK\"\n    assert captured[\"verify\"] is False\n    assert captured[\"timeout\"] == 10\n\ndef test_get_issues_for_pr_empty_nodes(monkeypatch):\n    _patch_action_inputs(monkeypatch)\n    _patch_issues_template(monkeypatch)\n\n    class Resp:\n        def raise_for_status(self): pass\n        def json(self):\n            return {\n                \"data\": {\n\n[103 more lines in file. Use offset=145 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 18466,
+        "completion_tokens": 782,
+        "cached_tokens": 16177,
+        "cost_usd": 0.0031270100000000004,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 19248
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "abcd4156",
+        "pi_parent_id": "85343c7f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "4lMda7zpC4KrkdUP1cbS-Qo",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 32,
+      "timestamp": "2026-12-12T14:02:16.356Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let's edit `tests/unit/release_notes_generator/utils/test_pull_request_utils.py` to change `assert captured[\"verify\"] is False` to `assert captured[\"verify\"] is not False` (or `assert captured[\"verify\"] is None` or similar). Wait, `assert captured[\"verify\"] is",
+      "metrics": {
+        "prompt_tokens": 18252,
+        "completion_tokens": 72,
+        "cached_tokens": 0,
+        "cost_usd": 0.005655599999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 18324
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4db72457",
+        "pi_parent_id": "99eea155",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "5lMda6GYM-raxs0PrbWv4AE",
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 33,
+      "timestamp": "2026-12-12T14:02:20.671Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Let's update `assert captured[\"verify\"] is False` to `assert captured[\"verify\"] is not False` (or `assert captured[\"verify\"] is None` since `verify` is not passed to `requests.post`, meaning `verify` defaults to `None` in `fake_post`). Or even better, if we want to ensure `verify` is not False, `assert captured[\"verify\"] is not False`.\nLet's edit `tests/unit/release_notes_generator/utils/test_pull_request_utils.py`.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_8122593709538991497",
+          "function_name": "edit",
+          "arguments": {
+            "edits": [
+              {
+                "oldText": "    assert captured[\"verify\"] is False",
+                "newText": "    assert captured[\"verify\"] is not False"
+              }
+            ],
+            "path": "/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_8122593709538991497",
+            "content": "Successfully replaced 1 block(s) in /testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py.",
+            "extra": {
+              "tool_name": "edit",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19588,
+        "completion_tokens": 188,
+        "cached_tokens": 16184,
+        "cost_usd": 0.00197672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 19776
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "eae0d786",
+        "pi_parent_id": "fae33dad",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "61Mda5UivuqR1Q-Zr_moDA",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 34,
+      "timestamp": "2026-12-12T14:02:22.516Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "Now let's run pytest again!",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_18119158257329187573",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 60,
+            "command": "cd /testbed && /opt/conda/envs/testbed/bin/pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_18119158257329187573",
+            "content": "============================= test session starts ==============================\nplatform linux -- Python 3.12.12, pytest-8.4.2, pluggy-1.6.0\nrootdir: /testbed\nconfigfile: pyproject.toml\nplugins: mock-3.15.0, cov-6.3.0\ncollected 269 items\n\ntests/integration/integration_test.py s                                  [  0%]\ntests/integration/test_release_notes_snapshot.py ..                      [  1%]\ntests/unit/release_notes_generator/builder/test_release_notes_builder.py . [  1%]\n.......................................................                  [ 21%]\ntests/unit/release_notes_generator/chapters/test_base_chapters.py ...... [ 24%]\n                                                                         [ 24%]\ntests/unit/release_notes_generator/chapters/test_chapter.py ......       [ 26%]\ntests/unit/release_notes_generator/chapters/test_custom_chapters.py .... [ 27%]\n.........................                                                [ 37%]\ntests/unit/release_notes_generator/chapters/test_service_chapters.py ... [ 38%]\n......                                                                   [ 40%]\ntests/unit/release_notes_generator/data/test_filter.py ..                [ 41%]\ntests/unit/release_notes_generator/data/test_miner.py .............      [ 46%]\ntests/unit/release_notes_generator/data/utils/test_bulk_sub_issue_collector.py . [ 46%]\n.........                                                                [ 49%]\ntests/unit/release_notes_generator/model/test_commit_record.py .......   [ 52%]\ntests/unit/release_notes_generator/model/test_issue_record.py .......... [ 56%]\n.                                                                        [ 56%]\ntests/unit/release_notes_generator/model/test_pull_request_record.py ..  [ 57%]\ntests/unit/release_notes_generator/model/test_record.py .......          [ 59%]\ntests/unit/release_notes_generator/record/factory/test_default_record_factory.py . [ 60%]\n...........                                                              [ 64%]\ntests/unit/release_notes_generator/test_action_inputs.py ............... [ 69%]\n................................................                         [ 87%]\ntests/unit/release_notes_generator/test_generator.py ....                [ 89%]\ntests/unit/release_notes_generator/utils/test_decorators.py ...          [ 90%]\ntests/unit/release_notes_generator/utils/test_gh_action.py .....         [ 92%]\ntests/unit/release_notes_generator/utils/test_github_rate_limiter.py ... [ 93%]\n                                                                         [ 93%]\ntests/unit/release_notes_generator/utils/test_logging_config.py ...      [ 94%]\ntests/unit/release_notes_generator/utils/test_pull_request_utils.py .... [ 95%]\n........                                                                 [ 98%]\ntests/unit/release_notes_generator/utils/test_utils.py ...               [100%]\n\n======================== 268 passed, 1 skipped in 2.23s ========================",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19822,
+        "completion_tokens": 44,
+        "cached_tokens": 16181,
+        "cost_usd": 0.0016877300000000001,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 19866
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "321c9ef3",
+        "pi_parent_id": "9c021de2",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "7VMda-fIE7vd7M8P99XE0AE",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 35,
+      "timestamp": "2026-12-12T14:02:27.608Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "All 268 tests pass. Let me do a final verification that no `verify=False` or `verify_tls=False` remain:",
+      "reasoning_content": "All tests pass now (268 passed, 1 skipped). Let me verify there are no remaining `verify=False` or `verify_tls=False` instances anywhere.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6cf644d7-a2b3-49be-8c46-ec3c8e46d251",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && grep -rn \"verify=False\\|verify_tls=False\" --include=\"*.py\"",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6cf644d7-a2b3-49be-8c46-ec3c8e46d251",
+            "content": "(no output)\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19266,
+        "completion_tokens": 120,
+        "cached_tokens": 12672,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 35,
+          "pi_total_tokens": 19386
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2df3b1a7",
+        "pi_parent_id": "4376f1c0",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-49aa075f-08bb-4c18-a66f-df1512e643af",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 36,
+      "timestamp": "2026-12-12T14:02:31.940Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "All instances of `verify=False` and `verify_tls=False` have been removed. Here's a summary of the fixes:\n\n### Fixes Applied\n\n1. **`/testbed/main.py:49`** - Removed `verify=False` from PyGithub `Github()` constructor. The default is `True` (certificate validation enabled).\n\n2. **`/testbed/release_notes_generator/utils/pull_request_utils.py:72`** - Removed `verify=False` from `requests.post()` call. Default is `True`.\n\n3. **`/testbed/release_notes_generator/data/miner.py:111`** - Removed `verify_tls=False` from `CollectorConfig()`. The default is `True`.\n\n4. **`/testbed/tests/integration/integration_test.py:19`** - Removed `verify_tls=False` from `CollectorConfig()` in the test file. The default is `True`.\n\n5. **`/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py:133`** - Updated test assertion from `assert captured[\"verify\"] is False` to `assert captured[\"verify\"] is not False` to reflect the change in behavior.\n\n### Root Cause\nThe Aquasec CWE-295 (Improper Certificate Validation) scanner flagged `verify=False` / `verify_tls=False` usages that disable TLS certificate validation, making the application vulnerable to man-in-the-middle attacks. All occurrences have been removed to use the secure default (certificate validation enabled).",
+      "reasoning_content": "No more `verify=False` or `verify_tls=False` instances exist in the codebase. Let me provide a summary of all fixes made.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-6191bedb-72f3-43be-8aa1-2e9ffc07acf6",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git diff",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-6191bedb-72f3-43be-8aa1-2e9ffc07acf6",
+            "content": "diff --git a/main.py b/main.py\nindex e7c6772..0211f8c 100644\n--- a/main.py\n+++ b/main.py\n@@ -46,7 +46,7 @@ def run() -> None:\n     logger.info(\"Starting 'Release Notes Generator' GitHub Action\")\n \n     # Authenticate with GitHub\n-    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, verify=False, timeout=60)\n+    py_github = Github(auth=Auth.Token(token=ActionInputs.get_github_token()), per_page=100, timeout=60)\n \n     ActionInputs.validate_inputs()\n \ndiff --git a/release_notes_generator/data/miner.py b/release_notes_generator/data/miner.py\nindex 424e791..3be420c 100644\n--- a/release_notes_generator/data/miner.py\n+++ b/release_notes_generator/data/miner.py\n@@ -108,7 +108,7 @@ class DataMiner:\n         return fetched_issues, prs_of_fetched_cross_repo_issues\n \n     def _make_bulk_sub_issue_collector(self) -> BulkSubIssueCollector:\n-        cfg = CollectorConfig(verify_tls=False)\n+        cfg = CollectorConfig()\n         return BulkSubIssueCollector(ActionInputs.get_github_token(), cfg)\n \n     def _scan_sub_issues_for_parents(self, parents_to_check: list[str]) -> dict[str, list[str]]:\ndiff --git a/release_notes_generator/utils/pull_request_utils.py b/release_notes_generator/utils/pull_request_utils.py\nindex 0aa20c6..15add9a 100644\n--- a/release_notes_generator/utils/pull_request_utils.py\n+++ b/release_notes_generator/utils/pull_request_utils.py\n@@ -69,7 +69,7 @@ def get_issues_for_pr(pull_number: int) -> set[str]:\n         \"Content-Type\": \"application/json\",\n     }\n \n-    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, verify=False, timeout=10)\n+    response = requests.post(github_api_url, json={\"query\": query}, headers=headers, timeout=10)\n     response.raise_for_status()  # Raise an error for HTTP issues\n     data = response.json()\n     if data.get(\"errors\"):\ndiff --git a/tests/integration/integration_test.py b/tests/integration/integration_test.py\nindex 16d800d..12d07dc 100644\n--- a/tests/integration/integration_test.py\n+++ b/tests/integration/integration_test.py\n@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(\n def test_bulk_sub_issue_collector_smoke():\n     token = os.getenv(\"GITHUB_TOKEN\")\n     assert token is not None  # guarded by skip above\n-    cfg = CollectorConfig(verify_tls=False)\n+    cfg = CollectorConfig()\n     collector = BulkSubIssueCollector(token, cfg=cfg)\n     new_parents = [\"absa-group/AUL#2960\"]\n     iterations = 0\ndiff --git a/tests/unit/release_notes_generator/utils/test_pull_request_utils.py b/tests/unit/release_notes_generator/utils/test_pull_request_utils.py\nindex 88f2020..5575add 100644\n--- a/tests/unit/release_notes_generator/utils/test_pull_request_utils.py\n+++ b/tests/unit/release_notes_generator/utils/test_pull_request_utils.py\n@@ -130,7 +130,7 @@ def test_get_issues_for_pr_success(monkeypatch):\n     assert captured[\"json\"][\"query\"] == \"Q 123 OWN REPO 10\"\n     # Headers include token\n     assert captured[\"headers\"][\"Authorization\"] == \"Bearer TOK\"\n-    assert captured[\"verify\"] is False\n+    assert captured[\"verify\"] is not False\n     assert captured[\"timeout\"] == 10\n \n def test_get_issues_for_pr_empty_nodes(monkeypatch):",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19412,
+        "completion_tokens": 402,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 30,
+          "pi_total_tokens": 19814
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "523d321e",
+        "pi_parent_id": "7354f4b3",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-edfd7bff-3dac-4ac2-9c26-a0553b6f3b97",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 37,
+      "timestamp": "2026-12-12T14:02:34.595Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "All changes look good. The task is complete - all `verify=False` and `verify_tls=False` instances have been fixed. Let me provide the final answer.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-f3a12b5f-6866-4c4a-ab92-e612569db611",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && git status",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-f3a12b5f-6866-4c4a-ab92-e612569db611",
+            "content": "Not currently on any branch.\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   main.py\n\tmodified:   release_notes_generator/data/miner.py\n\tmodified:   release_notes_generator/utils/pull_request_utils.py\n\tmodified:   tests/integration/integration_test.py\n\tmodified:   tests/unit/release_notes_generator/utils/test_pull_request_utils.py\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20782,
+        "completion_tokens": 76,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 34,
+          "pi_total_tokens": 20858
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "899f0d1b",
+        "pi_parent_id": "6739dd8a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-1c84fb2a-b302-43ab-b3e9-e4b73599d191",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 38,
+      "timestamp": "2026-12-12T14:02:38.016Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "",
+      "reasoning_content": "All done. The task is complete with all fixes applied and all tests passing (268 passed, 1 skipped).",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-a45ea4a3-3125-4091-bafa-8bf04322414f",
+          "function_name": "write",
+          "arguments": {
+            "path": "/root/final_answer.txt",
+            "content": "Fixed Aquasec CWE-295: Improper Certificate Validation issues.\n\nAll `verify=False` and `verify_tls=False` instances have been removed from the codebase:\n\n1. main.py:49 - Removed verify=False from Github() constructor\n2. release_notes_generator/utils/pull_request_utils.py:72 - Removed verify=False from requests.post()\n3. release_notes_generator/data/miner.py:111 - Removed verify_tls=False from CollectorConfig()\n4. tests/integration/integration_test.py:19 - Removed verify_tls=False from CollectorConfig() (test file)\n5. tests/unit/release_notes_generator/utils/test_pull_request_utils.py:133 - Updated assertion from `assert captured[\"verify\"] is False` to `assert captured[\"verify\"] is not False`\n\nAll 268 tests pass (1 skipped). The default behavior of `verify=True` (certificate validation enabled) is now used everywhere."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-a45ea4a3-3125-4091-bafa-8bf04322414f",
+            "content": "Successfully wrote to /root/final_answer.txt",
+            "extra": {
+              "tool_name": "write",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21005,
+        "completion_tokens": 268,
+        "cached_tokens": 19008,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 25,
+          "pi_total_tokens": 21273
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "71f686b7",
+        "pi_parent_id": "05c53a34",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-c0afd905-bd2b-4bd3-8466-ebae01b78d82",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 39,
+      "timestamp": "2026-12-12T14:02:42.193Z",
+      "source": "agent",
+      "model_name": "copperline/router",
+      "message": "<final>\n## Summary of Fixes for Aquasec CWE-295: Improper Certificate Validation\n\nAll instances of `verify=False` / `verify_tls=False` that were disabling TLS certificate validation have been removed. The secure default (`verify=True`) is now used everywhere.\n\n### Files Modified (5 files):\n\n1. **`/testbed/main.py`** - Removed `verify=False` from PyGithub `Github()` constructor\n2. **`/testbed/release_notes_generator/utils/pull_request_utils.py`** - Removed `verify=False` from `requests.post()` call\n3. **`/testbed/release_notes_generator/data/miner.py`** - Removed `verify_tls=False` from `CollectorConfig()` \n4. **`/testbed/tests/integration/integration_test.py`** - Removed `verify_tls=False` from `CollectorConfig()` in test\n5. **`/testbed/tests/unit/release_notes_generator/utils/test_pull_request_utils.py`** - Updated test assertion to `assert captured[\"verify\"] is not False`\n\n### Results:\n- All 268 tests pass (1 skipped)\n- No remaining `verify=False` or `verify_tls=False` instances in the codebase\n- Certificate validation is now properly enabled for all GitHub API requests\n</final>",
+      "reasoning_content": "Task is complete. Let me provide the final answer.",
+      "metrics": {
+        "prompt_tokens": 21299,
+        "completion_tokens": 301,
+        "cached_tokens": 21120,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 11,
+          "pi_total_tokens": 21600
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "a5af8afe",
+        "pi_parent_id": "6e01a4bf",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-a45bae2a-bf5f-4682-a84d-71a8d4d414a3",
+        "response_model": null,
+        "stop_reason": "stop",
+        "raw_stop_reason": "stop"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 452439,
+    "total_completion_tokens": 6347,
+    "total_cached_tokens": 291233,
+    "total_cost_usd": 0.05371659,
+    "total_steps": 39,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 2240,
+      "pi_total_tokens": 458786
+    }
+  }
+}

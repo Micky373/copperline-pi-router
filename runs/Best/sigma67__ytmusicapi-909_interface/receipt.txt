@@ -1,0 +1,10 @@
+Routing receipt
+---------------
+Calls: 1    Switches: 0
+  gemini-3.5-flash-lite                        1 calls  $0.0000 reference
+Cache hit rate: n/a
+Median time per call: 136.0 s (target 20 s per call, 1 calls over it)
+Reference cost (what these tokens would cost at list prices): $0.0000
+Actual spend: $0.00 (free tiers)
+ESTIMATE, not a measurement: pinned to gemini-3.5-flash-lite the same work would cost about $0.0000
+Estimated saving from routing: $0.0000

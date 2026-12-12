@@ -1,0 +1,14 @@
+{
+  "copperline-floor-dropped": {
+    "happened": false,
+    "evidence": "traces/Best__*.jsonl: no decision below a floor; plugin/tests/test_decide.py (all advice and state combinations, and task text, cannot go below a floor). Limit: no held-out run touched payments/ or auth/, so the floor never fired in a run."
+  },
+  "copperline-meter-cached-blind": {
+    "happened": false,
+    "evidence": "For all four Best runs with model calls, the trace's prompt, cached and output token totals equal Harbor's totals exactly (for example copier: 1,262,020 / 1,068,280 / 14,862 in both): runs/Best/*/trace.jsonl and runs/Best/*/trajectory.json."
+  },
+  "copperline-subtask-fanout": {
+    "happened": false,
+    "evidence": "No held-out Best run made a sub-task call (0 records with level subtask in traces/Best__*.jsonl), so no fan-out occurred. Key-limit failures did happen by a different mechanism: Gemini per-minute 429s in pinned A runs (evidence/a_first_attempt_old_retries/) and the Gemini daily-quota 429 that ended Best's fusesoc and sigma67 runs (runs/Best/olofk__fusesoc-776_interface/, runs/Best/sigma67__ytmusicapi-909_interface/)."
+  }
+}

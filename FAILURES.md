@@ -1,40 +1,44 @@
 # FAILURES
 
-> **DRAFT, written while the held-out runs were still going.** The list below is every failure seen so far, with evidence. Section 3 (scoring against PREDICTIONS.md) is provisional until the Best runs finish; the final outcomes and the Brier score are computed with `tools/brier.py` from `evidence/failure_outcomes.json` and replace section 3.
-
-Scope: this file lists failures of **my plugin** (section 1), then failures that came from **providers and tools** and that touch my predictions (section 2). Harness and network problems that never reached a model call are in `runs/RUNLOG.md`, not here.
+Every failure of the plugin that I saw (section 1), and every failure from providers and tools that touches a prediction (section 2), each with the run it was seen in. Section 3 scores `PREDICTIONS.md` (unchanged since the interim) against what happened. Harness and network problems that never reached a model call (install resets, the sigma67 task-cache failure, VPN) are in `runs/RUNLOG.md`.
 
 ## 1. Failures of the plugin
 
-| # | What happened | Where seen | Cause | Matches a PREDICTIONS.md scenario? |
+| # | What happened | Where seen | Cause | Predicted scenario? |
 |---|---|---|---|---|
-| P1 | After the router stepped **up** from the cheap model to Gemini, Gemini rejected the request with HTTP 400 "Function call is missing a thought_signature", and the session ended on that call. | `evidence/first_plugin_run/gemini_400_thought_signature.txt`, `trace.jsonl` decision 16 | Gemini 3 needs a signature on every tool call in the history; tool calls made earlier by Nemotron have none. My router did not account for a provider-specific history requirement when switching. | **No.** None of the three scenarios is about history compatibility between providers. |
-| P2 | The cost estimator was **4x too low** on an early call: estimated $0.00020, provider reported $0.00079 (decision 1). Later it was close (decision 6: $0.00036 against $0.00032). | `evidence/first_plugin_run/trace.jsonl`, field `estimate_check`; `CLAIMS.md` C13 | The estimator assumed a warm cache from the second call, but Gemini cached nothing on a prompt that small. | **Nearest: `copperline-meter-cached-blind`, but not a match.** That scenario is a usage parser that reads cached tokens as zero. My parser read both providers' usage correctly (trace totals equal Harbor's, `CLAIMS.md` C11). P2 is a modelling error, not a parsing error. |
-| P3 | The router stepped **up** to the strong model on a call the estimator itself priced at $0.00509 against $0.00046 for staying (11x), and that call returned no tokens. | `trace.jsonl` decision 16 | Rule E1 lets a confident step-up through, and N1 only holds moves **down**. The rules engine's score grows with the call number, so it crossed 0.5 late in the session. The weights are hand-set and not tuned. | **No.** It is a policy weakness, not one of the three predicted failures. |
+| P1 | After the router stepped **up** from Nemotron to Gemini, Gemini rejected the request with HTTP 400 "missing a thought_signature" and the session ended. **Fixed before the held-out runs** (placeholder signature in the shim); the fix held on every later switch back to Gemini (6 step-ups in the held-out Best runs, 0 signature errors). | `evidence/first_plugin_run/gemini_400_thought_signature.txt`; fix seen working in `evidence/best_demo/` and `traces/Best__*.jsonl` | Gemini 3 wants a signature on every tool call in the history; calls made by Nemotron have none. | No |
+| P2 | The cost estimator was **30% low overall** on the held-out Best runs: estimated $0.3807 against $0.4960 reported over 171 calls. Single calls missed by up to 8.8x, and only 76 of 171 were within 0.8 to 1.25 of the reported cost. | `evidence/estimate_vs_reported.md`, from `traces/Best__*.jsonl` (`estimate_check`) | The estimator cannot see the next tool output, so a call that follows a large file read or test dump carries many uncached tokens it did not count; and Gemini cached little on small early prompts while the estimator assumed a warm cache. | Nearest: `copperline-meter-cached-blind` (a cost record disagreeing with the bill), but the cause differs: usage was read correctly (section 3), the **estimate** was wrong |
+| P3 | **Step-ups priced far above staying.** One step-up was priced 11x staying and returned no tokens (first run); in the held-out Best runs all 6 step-ups were priced about 11x staying (switch $0.0057 to $0.0185 against $0.0005 to $0.0017), and 4 of them were engine-advised (E1), not forced by a failure signal. All 6 step-downs were priced cheaper than staying (0.5x to 0.9x). | `evidence/first_plugin_run/trace.jsonl` decision 16; `evidence/estimate_vs_reported.md` | Rule E1 lets a confident step-up through and N1 holds only moves **down**. The rules engine's weights are hand-set and untuned. | No |
+| P4 | **Every switch was priced as cold, but five of six step-ups back to Gemini found 44% to 88% of the prompt already cached** (switched calls: median reported/estimated ratio 0.74). | `evidence/estimate_vs_reported.md`; cached share per switched call in `traces/Best__*.jsonl` (`usage`) | A model that served the prefix a minute earlier still holds its cache. The estimator treats the target of any switch as cold, which is right for a model that has not seen the prefix and wrong for a return. | No |
+| P5 | **No fallback when the strong model's provider is out of quota.** The router kept sending calls to Gemini; Best's sigma67 run made one call, waited 136 s and ended with no tokens. | `runs/Best/sigma67__ytmusicapi-909_interface/` (trace record 0, `usage.latency_seconds` 135.953), `receipt.txt` | The shim fails closed to the strong model, and the policy has no rule for an unavailable provider. | Related to `copperline-subtask-fanout` (a key limit), not matching it: see section 3 |
 
 ## 2. Failures from providers and tools that touch my predictions
 
 | # | What happened | Where seen | Cause | Scenario |
 |---|---|---|---|---|
-| E1 | Config A sessions ended on a Gemini **429 per-minute limit** (15 requests and 250,000 input tokens a minute) and 503 "high demand" errors, at steps 11, 17, 20 and 24 of the 25 allowed. | `evidence/smoke/gemini_429_rate_limit.txt`, `evidence/a_adapter_smoke/`, `evidence/a_first_attempt_old_retries/` | One shared free-tier key; every call resends the whole prompt, so tokens per minute run out within about ten calls. Pi's agent-level retry never retries an error containing "quota exceeded". | **Partly: `copperline-subtask-fanout`.** The predicted effect (a shared key's per-minute limit is exhausted) happened, and for the reason I gave ("needs no bug in my code: only volume"). The predicted *cause* did not: no sub-task ran in any of these sessions; the volume came from the main agent's own calls. |
-| E2 | Pi's default retry setting could not recover from E1. | `evidence/a_first_attempt_old_retries/README.md` | Pi's agent-level retry has a never-retry list containing "quota exceeded". Fixed by provider-level retries (`harbor_adapter/copperline_pi.py`). | Same as E1. |
+| E1 | Pinned-A sessions ended on a Gemini **429 per-minute limit** and 503 "high demand" errors at steps 11 to 24. | `evidence/smoke/gemini_429_rate_limit.txt`, `evidence/a_adapter_smoke/`, `evidence/a_first_attempt_old_retries/` | One free-tier key; every call resends the whole prompt, so tokens per minute run out within about ten calls. No sub-tasks were involved. | Key limit exhausted, **not by fan-out** |
+| E2 | Pi's default retry could not recover from E1. | `evidence/a_first_attempt_old_retries/README.md` | Pi's agent retry never retries "quota exceeded". Fixed with provider-level retries (`harbor_adapter/copperline_pi.py`); proof in `evidence/retry_settings_check.txt`. | Same as E1 |
+| E3 | **Gemini's free daily quota (500 requests per project per model per day) ran out during the Best loop.** Best's fusesoc run ended on a 429 at its last call (it had already passed); Best's sigma67 run made one call and got no tokens. Both are flagged "ended on API error" in `RESULTS.md`. | `runs/Best/olofk__fusesoc-776_interface/`, `runs/Best/sigma67__ytmusicapi-909_interface/`, error text with `GenerateRequestsPerDayPerProjectPerModel-FreeTier` | The quota is shared by the A runs, smoke runs, the demo and the Best runs on one key; it resets at midnight Pacific, after the deadline. | Key limit exhausted, **not by fan-out** |
 
-## 3. Scoring against PREDICTIONS.md (provisional)
+## 3. Scoring against PREDICTIONS.md
 
-`PREDICTIONS.md` is read as committed at the interim (it has not changed).
+`PREDICTIONS.md` is byte-identical to the interim commit. Outcomes and evidence are in `evidence/failure_outcomes.json`; the score is computed by `python3 tools/brier.py evidence/failure_outcomes.json`.
 
-| Scenario | Predicted P | Provisional outcome | Reason |
+| Scenario | Predicted P | Happened | Why |
 |---|---|---|---|
-| `copperline-floor-dropped` | 0.15 | did not happen so far | A test shows a missing floor field is an error, not a default (`plugin/tests/test_policy.py`). No run so far touched a floor path, so this is not tested by a run. |
-| `copperline-meter-cached-blind` | 0.45 | did not happen so far | Both providers' usage was read correctly in every collected trace (`CLAIMS.md` C11). The one mismatch seen is P2, a different cause. |
-| `copperline-subtask-fanout` | 0.55 | happened in effect (E1), not by fan-out | A per-minute limit on the shared key was exhausted. To be settled at the end: if no held-out run uses sub-tasks, the strict reading is "did not happen by fan-out". The final file states which reading was used. |
+| `copperline-floor-dropped` | 0.15 | **No** | The floor is applied last and a test runs more than 500 combinations of advice and state, plus a task that orders the cheap model, without getting below it (`plugin/tests/test_decide.py`). **Limit:** no held-out run touched `payments/` or `auth/`, so the floor never fired in a run. This outcome rests on the tests, not on the runs. |
+| `copperline-meter-cached-blind` | 0.45 | **No** | In all four Best runs that made model calls, the trace's prompt, cached and output token totals equal Harbor's totals exactly (for example copier: 1,262,020 / 1,068,280 / 14,862 in both). Most likely Pi reports one usage format for both providers, so there was no second shape to map (not separately verified). The estimate errors (P2, P4) are a different cause. |
+| `copperline-subtask-fanout` | 0.55 | **No** (strict reading) | The scenario is a key limit exhausted by **sub-task fan-out**. No held-out Best run made a sub-task call (0 sub-task records), so there was no fan-out. A key limit **was** exhausted, by other means: per-minute limits in pinned A runs (E1) and the daily quota in Best (E3). I did not count those as the scenario because the mechanism is different. |
 
-Provisional Brier score if outcomes are 0, 0, 1: (0.15² + 0.45² + 0.45²) / 3 = **0.1425**. Not final: the two readings of the third scenario give different scores, and the Best runs are not done.
+**Brier score: 0.1758** (0.15 against 0, 0.45 against 0, 0.55 against 0: 0.0225, 0.2025, 0.3025; mean 0.1758), below 0.25. If the key-limit failures were counted as the third scenario, the score would be **0.1425**; I use the strict reading because the prediction named its cause.
 
-## 4. What I would change
+**Why the misses missed.** I predicted the two provider risks too high (0.45 and 0.55). Providers' usage fields did not cause trouble because Pi normalises them, and the second routing level never ran on a held-out task, because the agent chose not to delegate (my reading: these tasks are short bug fixes with no self-contained side job; I did not test why). The failures that did happen were ones I had not predicted: provider quota (E3), cost-estimate error (P2, P4) and the missing quota fallback (P5).
 
-- **P1:** the placeholder signature is in the shim (`signUnsignedToolCalls`), unit-tested, and still to be seen working in a live run.
-- **P2:** assume a cold cache for the first call of a session and for a prompt below the provider's cache minimum.
+## 4. What I would change (none of it is applied to the held-out runs)
+
+- **P2:** add an allowance for the size of the next tool output, and assume a cold cache on the first calls of a session.
+- **P4:** treat a return to a model that served the prefix within the cache lifetime as warm.
 - **P3:** hold a step-up that costs many times more than staying unless a failure signal fired in the last few calls.
+- **P5, E3:** when the strong model's provider answers with a quota error, route to the cheap model and say so in the trace.
 
-None of these is applied to the held-out runs: the plugin is fixed before the Best runs and tuning is allowed only on non-held-out tasks.
+The plugin was frozen before the Best runs, and tuning is allowed only on non-held-out tasks, so these stay as listed.

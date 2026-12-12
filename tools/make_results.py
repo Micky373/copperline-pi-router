@@ -321,6 +321,10 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
             worse.append(f"- **{task}**: A passed, Best did not.")
         if b.get("cost_total") is not None and a.get("cost_total") is not None and b["cost_total"] > a["cost_total"]:
             worse.append(f"- **{task}**: Best cost more than A ({_money(b['cost_total'])} against {_money(a['cost_total'])}).")
+        if b.get("ended_on_error"):
+            worse.append(f"- **{task}**: Best's last model call ended on an API error, so the run may have stopped early. "
+                         f"Model calls with tokens: {b['n_calls']}; cost {_money(b['cost_total'])} (it leaves out the failed call). "
+                         f"A's cost on this task was {_money(a['cost_total'])}.")
     both = [t for t in ids if grid["A"][t] and grid["Best"][t]]
     if not both:
         lines.append("Not yet comparable: no task has both an A run and a Best run.")
@@ -328,6 +332,17 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
         lines += [f"Compared on {len(both)} task(s) that have both runs:", ""] + worse
     else:
         lines.append(f"On the {len(both)} task(s) that have both runs, Best was no worse than A on pass/fail or on reference cost.")
+
+    # The fair cost comparison: only tasks that BOTH A and Best passed (a failed task's spend, and a run cut short
+    # by an API error, would otherwise flatter or penalise the per-passed-task figure).
+    solved = [t for t in both if grid["A"][t]["passed"] and grid["Best"][t]["passed"]]
+    if solved:
+        ca = sum(grid["A"][t]["cost_total"] for t in solved)
+        cb = sum(grid["Best"][t]["cost_total"] for t in solved)
+        lines += ["", f"On the {len(solved)} task(s) that both A and Best passed ({', '.join(solved)}), A cost {_money(ca)} in total "
+                      f"and Best {_money(cb)}: Best was {abs(100 * (cb - ca) / ca):.1f}% {'lower' if cb < ca else 'higher'}. "
+                      "The per-passed-task figures in the table above also count the cost of failed tasks and of runs cut short by an "
+                      "API error, so they are not a like-for-like saving."]
 
     lines += ["", "## How these were computed", "",
               "- Passed means the Harbor verifier gave reward 1.0 and the trial had no exception.",

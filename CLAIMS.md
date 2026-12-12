@@ -40,6 +40,13 @@ Held-out claims are limited to these five tasks, one run per task per configurat
 | C16 | Pi's retry settings written by the adapter reached Pi: A's retry events show `maxAttempts` 15, and the 503 errors that ended earlier A runs were retried through (8 retries, none failed). | High for that run | `evidence/retry_settings_check.txt` |
 | C17 | The sub-task level works live: a sub-task ran on the cheap model under S1 with its usage and cost recorded, and the main session continued. | Medium (one sub-task, one run, a non-held-out task with an instruction that forced the call) | `evidence/best_demo/trace.jsonl` (record 1), `evidence/best_demo/receipt.txt` |
 | C18 | Switching back from Nemotron to Gemini no longer fails: the router switched back at call 23 in the demo with no HTTP 400 and no thought-signature error. | Medium (one switch back, one run) | `evidence/best_demo/trace.jsonl` (decision 23), compare `evidence/first_plugin_run/gemini_400_thought_signature.txt` |
+| C19 | Best passed every held-out task that A passed (pyinfra, copier, fusesoc) and failed the two that A failed: 3 of 5 for both. | Low as evidence that routing keeps quality: one run per task, five tasks, and with five tasks the smallest visible change is one task in five (20 points), so a smaller loss in pass rate could not be seen. Best's sigma67 run is invalid (C23). | `RESULTS.md`, `runs/Best/*/reward.txt`, `runs/A/*/reward.txt` |
+| C20 | On the three tasks both A and Best passed, Best cost 8.9% less in total ($0.3434 against $0.3769): pyinfra 2.8% less, copier 2.5% more, fusesoc 20.5% less. | Low: three tasks, one run each, and the differences go both ways; it is not a demonstrated saving. | `RESULTS.md` ("Where Best did worse than A"), `runs/*/*/result.json`, `traces/Best__*.jsonl` |
+| C21 | Best answered 51 of its 171 calls (30%) on the cheap model, with 12 switches (6 down under D1, 6 up: 4 under E1, 1 under U1, 1 under U2). | High (read from the traces) | `traces/Best__*.jsonl` (`decision`, `policy.rule`), `RESULTS.md` |
+| C22 | The cost estimator was 30% low in total on the held-out Best calls ($0.3807 estimated, $0.4960 reported, 171 calls), accurate within 0.8 to 1.25 on 76 of 171 calls, and priced step-ups at about 11x staying. | High (computed from the traces by `tools/estimate_vs_reported.py`) | `evidence/estimate_vs_reported.md`, `traces/Best__*.jsonl` |
+| C23 | Gemini's daily free quota (500 requests per model per day) ended Best's fusesoc run on its last call (the run had passed) and Best's sigma67 run on its first, so Best's sigma67 result is not a valid test and Best's cost total is understated. | High that it happened; the effect on Best's pass rate cannot be known | `runs/Best/olofk__fusesoc-776_interface/`, `runs/Best/sigma67__ytmusicapi-909_interface/`, `RESULTS.md` (flags), `FAILURES.md` E3 |
+| C24 | In every Best run with model calls the trace's token totals equal Harbor's totals exactly, and no held-out run used a sub-task, touched a floor path or compacted. | High | `runs/Best/*/trace.jsonl`, `runs/Best/*/trajectory.json`, `evidence/failure_outcomes.json` |
+| C25 | I have not shown that routing saves money. The receipts' own estimate against staying pinned says routing saved $0.0011 on nesquena and cost extra $0.0027 (pyinfra), $0.0256 (copier) and $0.0216 (fusesoc), net about $0.049 more over the four runs; measured A against Best on the three tasks both passed says Best was 8.9% cheaper (C20). The two disagree, and five tasks cannot settle it. | Low | `runs/Best/*/receipt.txt`, `RESULTS.md` |
 
 ## Pool probe
 
@@ -48,7 +55,9 @@ Held-out claims are limited to these five tasks, one run per task per configurat
 | C7 | A request of about 47K to 52K tokens with a tool returned a tool call from Gemini 3.5 Flash-Lite and Nemotron 3.5 Lightning. | High | `evidence/pool_probe_results.json`, `tools/pool_probe.py` |
 | C8 | The same text counted 52,316 tokens on Gemini and 47,337 on NVIDIA (ratio 0.9048). The estimator uses this ratio when converting between the two. | Medium (one text sample) | `evidence/pool_probe_results.json` |
 
-## Not yet claimed
+## Not claimed
 
-- That the plugin loads in a Harbor run, and that a model change takes effect at the next call (needs `runs/` and `traces/`).
-- Any cost, pass-rate or latency figure for A, B or Best on the held-out tasks (needs `RESULTS.md`).
+- Any saving or loss of quality beyond these five tasks, or any statistical claim (one run per task, five tasks).
+- That the second routing level saves money (no held-out run used it).
+- That the path floors work in a run (no held-out run touched one; only unit tests show it).
+- That routing works under compaction (none occurred).

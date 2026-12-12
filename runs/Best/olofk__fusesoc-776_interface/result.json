@@ -1,0 +1,145 @@
+{
+    "schema_version": 1,
+    "id": "80f026dc-bfa6-408a-bb46-1f989f254a23",
+    "task_name": "swe-rebench/olofk__fusesoc-776_interface",
+    "trial_name": "olofk__fusesoc-776_interface__x7WgdMr",
+    "trial_uri": "file:///home/micky/Desktop/trp_2/week_1_new/copperline-pi-router/jobs/Best__olofk__fusesoc-776_interface__173507/olofk__fusesoc-776_interface__x7WgdMr",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "olofk__fusesoc-776_interface",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "62fd9c4efc2c3c01c38d0979f9adb8bede0d9e3dc71062e894c2938b39ad8833",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/olofk__fusesoc-776_interface",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "olofk__fusesoc-776_interface__x7WgdMr",
+        "trials_dir": "jobs/Best__olofk__fusesoc-776_interface__173507",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_adapter.copperline_pi:CopperlinePi",
+            "import_path": null,
+            "model_name": "copperline/router",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.9.1",
+                "max_turns": 50,
+                "router_config": "best"
+            },
+            "env": {
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "NVIDIA_API_KEY": "${NVIDIA_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "cdb87272-6ef2-49f0-aeb7-a2e30c05e083",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.9.1",
+        "model_info": {
+            "name": "copperline/router",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1705788,
+        "n_cache_tokens": 1472992,
+        "n_output_tokens": 15356,
+        "cost_usd": 0.1134477,
+        "model_usage": {
+            "copperline/router": {
+                "n_input_tokens": 1705788,
+                "n_cache_tokens": 1472992,
+                "n_output_tokens": 15356,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T14:35:14.583281Z",
+    "finished_at": "2026-12-12T14:48:30.269704Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T14:35:14.605925Z",
+        "finished_at": "2026-12-12T14:35:21.013847Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T14:35:21.013945Z",
+        "finished_at": "2026-12-12T14:37:05.112157Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T14:37:05.112727Z",
+        "finished_at": "2026-12-12T14:48:12.802368Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T14:48:13.435650Z",
+        "finished_at": "2026-12-12T14:48:18.066606Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

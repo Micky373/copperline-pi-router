@@ -1,7 +1,7 @@
 # copperline-pi-router
 
 A model router plugin for the [Pi coding agent](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), built for the TRP2 Week 1 final ("Routed Harness").
-Status: work in progress. Sections marked **pending** are not yet proven by a run.
+Status: final. A, B and Best were each run once on all five held-out tasks; every figure is in `RESULTS.md` and computed from `runs/` and `traces/`. Best's sigma67 run was cut short by Gemini's daily free quota (`FAILURES.md` E3); the limits are in `KNOWN_GAPS.md`.
 
 ## What is in this repo
 
@@ -86,6 +86,7 @@ The runner's exact command is in `tools/run_config.sh`. Common settings: `--ak v
 - `max_turns=50` caps the model calls per run, the same for all three configs.
 - Harbor installs Node and Pi inside each container, which takes 5 to 9 minutes and sometimes fails on the network; the adapter retries only that install (up to 4 times). Pi's own API retries are set to 15 attempts up to 60 s, because Gemini's free tier rate-limits and sometimes answers 503.
 - The router writes its decision trace inside the container to `/logs/agent/trace.jsonl`; Harbor copies it to `jobs/<job>/<trial>/agent/trace.jsonl`, and `collect` copies it into `runs/Best/<task id>/trace.jsonl`.
+- **Gemini's free tier allows 500 requests per model per day.** Config A and Best both use Gemini; running all fifteen runs, plus any smoke runs, on one key can exhaust it (it did, near the end of the Best loop: `FAILURES.md` E3). Check the quota before a full run.
 - A trial that ends with an exception is refused by `collect` and printed as `[FAIL]`, so it never fills a table cell.
 
 To run a single task by hand, copy the command from `tools/run_config.sh` and add `-t swe-rebench/<task id> --job-name <name>`.

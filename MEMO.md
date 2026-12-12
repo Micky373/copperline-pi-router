@@ -10,11 +10,11 @@
 
 ## What routing saved and cost on these tasks
 
-| Configuration | Tasks resolved (of 5) | Reference cost per resolved task | Seconds between model calls (median, includes tool time) |
+| Configuration | Tasks resolved (of 5) | Reference cost per resolved task | Median seconds per model call |
 |---|---|---|---|
-| A: always the strong model (Gemini 3.5 Flash-Lite) | 3 | $0.31 | 4.1 |
-| B: always the cheap model (Nemotron 3.5 Lightning) | 1 | $0.30 | 3.3 |
-| Best: Pi with the router | 3 | $0.17 (see below) | 3.4 |
+| A: always the strong model (Gemini 3.5 Flash-Lite) | 3 | $0.31 | 3.15 |
+| B: always the cheap model (Nemotron 3.5 Lightning) | 1 | $0.30 | 3.43 |
+| Best: Pi with the router | 3 | $0.17 (see below) | 2.88 |
 
 All costs are reference costs at published prices; the actual spend was **$0** (free tiers). Source: `RESULTS.md`, computed from `runs/`.
 

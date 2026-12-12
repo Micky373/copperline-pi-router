@@ -224,3 +224,23 @@ class SmokeRunCrossCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionLatency(unittest.TestCase):
+    """Per-call latency comes from Pi's session file: entry timestamp minus message.timestamp."""
+
+    def test_latency_is_entry_time_minus_request_start_for_assistant_messages_only(self):
+        import json
+        import tempfile
+        lines = [
+            {"type": "session", "timestamp": "2026-12-12T11:00:36.874Z"},
+            {"type": "message", "timestamp": "2026-12-12T11:00:37.182Z", "message": {"role": "user", "timestamp": 1797073237179}},
+            {"type": "message", "timestamp": "2026-12-12T11:00:42.609Z", "message": {"role": "assistant", "timestamp": 1797073237221}},
+            {"type": "message", "timestamp": "2026-12-12T11:00:42.640Z", "message": {"role": "toolResult", "timestamp": 1797073242640}},
+            {"type": "message", "timestamp": "2026-12-12T11:00:49.466Z", "message": {"role": "assistant", "timestamp": 1797073242643}},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "s.jsonl"
+            f.write_text("\n".join(json.dumps(x) for x in lines) + "\nnot json\n", encoding="utf-8")
+            got = mr.session_call_latencies(f)
+        self.assertEqual(got, [5.388, 6.823])

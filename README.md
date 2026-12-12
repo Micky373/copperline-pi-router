@@ -95,6 +95,7 @@ To run a single task by hand, copy the command from `tools/run_config.sh` and ad
 
 ```bash
 python3 tools/make_results.py collect jobs/<job folder> --config A      # or B, or Best (the runner does this for you)
+python3 tools/make_results.py backfill-latency                          # per-call latency (call_latency.json) for runs collected earlier
 python3 tools/make_results.py build                                    # writes RESULTS.md
 python3 tools/brier.py evidence/failure_outcomes.json                  # Brier score for FAILURES.md
 python3 tools/estimate_vs_reported.py traces/Best__*.jsonl -o evidence/estimate_vs_reported.md

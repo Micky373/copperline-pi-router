@@ -30,11 +30,11 @@ Config A is pinned to the strong model, B to the cheap model, Best is Pi with th
 | Reference cost, output (all runs) | $0.2372 | $0.0135 | $0.1526 |
 | Cache hit rate (cached / prompt tokens) | 83.3% | 92.8% | 86.4% |
 | Median seconds between model calls (includes tool time) | 4.08 | 3.34 | 3.44 |
-| Median latency per model call, seconds (router trace; A and B do not log it) | not logged | not logged | 3.15 |
+| Median latency per model call, seconds (all calls of all runs pooled; from Pi's session file) | 3.15 | 3.43 | 2.88 |
 | Median wall-clock seconds per task (setup + agent) | 827.2 | 481.9 | 532.0 |
 | Median agent seconds per task (excludes setup) | 607.8 | 288.8 | 422.4 |
 | Median setup seconds per task | 212.2 | 197.5 | 109.7 |
-| Switches (from traces) | - (no router) | - (no router) | 12 |
+| Switches (Best: from traces; A and B are pinned to one model) | 0 (pinned: no router) | 0 (pinned: no router) | 12 |
 
 ## Where Best did worse than A
 
@@ -54,6 +54,8 @@ On the 3 task(s) that both A and Best passed (pyinfra-dev__pyinfra-1679_interfac
   Each call is priced at its own tier's price.
 - Reference cost per passed task = the total reference cost of all five runs of that configuration (failed
   tasks included) divided by the number of tasks it passed; the uncached, cached and output rows split that figure.
-- Seconds between calls are gaps between step timestamps, so they include tool execution time. Per-call latency
-  is logged only by the router trace (Best); Pi's own event timestamps do not give a call's duration.
+- Median latency per model call = the median over all calls of all runs of a configuration of (the time Pi wrote the
+  model's answer minus the time it sent the request), both read from Pi's session file (`call_latency.json` in each run folder).
+  For Best the same figure can be read from the router trace: over 172 calls the two differ by at most 0.09 s.
+- Seconds between calls are gaps between step timestamps, so they include tool execution time.
 - Single run per task and configuration; see KNOWN_GAPS.md.

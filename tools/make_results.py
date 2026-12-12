@@ -93,6 +93,7 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, all
                 shutil.copyfile(trial / src_rel, dest / dst_name)
         (dest / "SOURCE.txt").write_text(f"harbor job folder: {job_dir.name}\ntrial: {trial.name}\n",
                                          encoding="utf-8")
+        write_call_latency(trial, dest)
         receipt = extract_receipt(trial / "agent" / "pi.txt")
         if receipt:                               # the end-of-task receipt the plugin prints (Best runs only)
             (dest / "receipt.txt").write_text(receipt, encoding="utf-8")
@@ -103,6 +104,48 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, all
             shutil.copyfile(dest / "trace.jsonl", target)
         written.append(dest)
     return written
+
+
+def session_call_latencies(session_file: Path) -> List[float]:
+    """Seconds each model call took, from Pi's session file (one JSON object per line).
+
+    An assistant entry carries two times: the entry's own `timestamp` (written when the call finished) and
+    `message.timestamp` (milliseconds, set when the request started). Their difference is the call's duration.
+    The same method works for every configuration; for Best it matches the router trace's latency to within 0.1 s.
+    """
+    out: List[float] = []
+    for line in session_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        m = e.get("message") or {}
+        if e.get("type") == "message" and m.get("role") == "assistant" and m.get("timestamp") and e.get("timestamp"):
+            out.append(round(_ts(e["timestamp"]).timestamp() - m["timestamp"] / 1000.0, 3))
+    return out
+
+
+def write_call_latency(trial: Path, dest: Path) -> bool:
+    """Write dest/call_latency.json from the trial's Pi session file. False when there is no session file."""
+    sessions = sorted((trial / "agent" / "pi" / "sessions").glob("*.jsonl"))
+    if not sessions:
+        return False
+    secs = session_call_latencies(sessions[0])
+    (dest / "call_latency.json").write_text(json.dumps(
+        {"method": "assistant entry timestamp minus message.timestamp, from Pi's session file",
+         "source": sessions[0].name, "seconds": secs}, indent=1) + "\n", encoding="utf-8")
+    return True
+
+
+def backfill_latency(runs_dir: Path, jobs_dir: Path) -> List[Path]:
+    """Write call_latency.json for runs collected before this existed, using the job named in SOURCE.txt."""
+    done = []
+    for src in sorted(runs_dir.glob("*/*/SOURCE.txt")):
+        info = dict(line.split(": ", 1) for line in src.read_text(encoding="utf-8").splitlines() if ": " in line)
+        trial = jobs_dir / info.get("harbor job folder", "?") / info.get("trial", "?")
+        if write_call_latency(trial, src.parent):
+            done.append(src.parent)
+    return done
 
 
 def extract_receipt(pi_log: Path) -> str:
@@ -175,7 +218,11 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
             prev_ts = ts or prev_ts
     out["trace_decisions"] = None
     out["switches"] = None
-    out["median_call_latency_seconds"] = None     # only the router trace logs latency per call
+    out["median_call_latency_seconds"] = None     # the router trace's own latency (Best only)
+    out["call_latencies"] = None                  # per-call seconds from Pi's session file (every configuration)
+    lat_file = run_dir / "call_latency.json"
+    if lat_file.exists():
+        out["call_latencies"] = json.loads(lat_file.read_text(encoding="utf-8"))["seconds"]
     trace = run_dir / "trace.jsonl"
     if trace.exists():
         records = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -186,6 +233,7 @@ def load_run(run_dir: Path, policy) -> Dict[str, Any]:
         traced = [r["usage"] for r in records if r.get("usage")]
         lats = [u["latency_seconds"] for u in traced if u.get("latency_seconds") is not None]
         out["median_call_latency_seconds"] = statistics.median(lats) if lats else None
+        out["trace_latencies"] = [round(x, 3) for x in lats]
         calls = [{"model": u["model"], "tier": u["tier"],
                   "prompt": u["uncached_input_tokens"] + u["cached_input_tokens"],
                   "cached": u["cached_input_tokens"], "output": u["output_tokens"]}
@@ -289,9 +337,11 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
         vals = [r["median_call_gap_seconds"] for r in runs if r["median_call_gap_seconds"] is not None]
         return _num(statistics.median(vals), 2) if vals else "n/a"
 
-    def switches(runs):
+    def switches(runs, pinned=False):
         vals = [r["switches"] for r in runs if r["switches"] is not None]
-        return str(sum(vals)) if vals else "- (no router)"
+        if vals:
+            return str(sum(vals))
+        return "0 (pinned: no router)" if pinned and runs else "n/a"
 
     row("Tasks passed", passed_of)
     row("Runs whose last model call ended on an API error", lambda runs: str(sum(bool(r["ended_on_error"]) for r in runs)))
@@ -305,19 +355,20 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
     row("Cache hit rate (cached / prompt tokens)", hit)
     row("Median seconds between model calls (includes tool time)", gap)
     def latency(runs):
-        vals = [r["median_call_latency_seconds"] for r in runs if r["median_call_latency_seconds"] is not None]
-        return _num(statistics.median(vals), 2) if vals else "not logged"
+        pooled = [x for r in runs if r.get("call_latencies") for x in r["call_latencies"]]
+        return _num(statistics.median(pooled), 2) if pooled else "not logged"
 
     def wall(runs):
         vals = [r["agent_seconds"] + r["setup_seconds"] for r in runs
                 if r["agent_seconds"] is not None and r["setup_seconds"] is not None]
         return _num(statistics.median(vals)) if vals else "n/a"
 
-    row("Median latency per model call, seconds (router trace; A and B do not log it)", latency)
+    row("Median latency per model call, seconds (all calls of all runs pooled; from Pi's session file)", latency)
     row("Median wall-clock seconds per task (setup + agent)", wall)
     row("Median agent seconds per task (excludes setup)", med("agent_seconds"))
     row("Median setup seconds per task", med("setup_seconds"))
-    row("Switches (from traces)", switches)
+    lines.append("| Switches (Best: from traces; A and B are pinned to one model) | " + " | ".join(
+        switches([r for r in grid[c].values() if r], pinned=(c != "Best")) for c in CONFIGS) + " |")
 
     # Where Best did worse than A, computed from the runs (the rubric asks for this to be stated plainly).
     lines += ["", "## Where Best did worse than A", ""]
@@ -353,6 +404,14 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
                       "The per-passed-task figures in the table above also count the cost of failed tasks and of runs cut short by an "
                       "API error, so they are not a like-for-like saving."]
 
+    diffs = []
+    for r in (r for r in grid["Best"].values() if r):
+        tr = r.get("trace_latencies")
+        if tr and r.get("call_latencies") and len(tr) == len(r["call_latencies"]):
+            diffs += [abs(a - b) for a, b in zip(tr, r["call_latencies"])]
+    validation = (f"For Best the same figure can be read from the router trace: over {len(diffs)} calls the two differ by at most "
+                  f"{max(diffs):.2f} s." if diffs else "")
+
     lines += ["", "## How these were computed", "",
               "- Passed means the Harbor verifier gave reward 1.0 and the trial had no exception.",
               "- Tokens come from each run's `trajectory.json` (one entry per model call). For a routed run Harbor",
@@ -360,8 +419,10 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
               "  Each call is priced at its own tier's price.",
               "- Reference cost per passed task = the total reference cost of all five runs of that configuration (failed",
               "  tasks included) divided by the number of tasks it passed; the uncached, cached and output rows split that figure.",
-              "- Seconds between calls are gaps between step timestamps, so they include tool execution time. Per-call latency",
-              "  is logged only by the router trace (Best); Pi's own event timestamps do not give a call's duration.",
+              "- Median latency per model call = the median over all calls of all runs of a configuration of (the time Pi wrote the",
+              "  model's answer minus the time it sent the request), both read from Pi's session file (`call_latency.json` in each run folder).",
+              "  " + validation,
+              "- Seconds between calls are gaps between step timestamps, so they include tool execution time.",
               "- Single run per task and configuration; see KNOWN_GAPS.md.", ""]
     return "\n".join(lines)
 
@@ -375,6 +436,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     c.add_argument("--force", action="store_true")
     c.add_argument("--allow-error", action="store_true", help="also collect a trial that ended with an exception")
     c.add_argument("--runs", type=Path, default=REPO / "runs")
+    f = sub.add_parser("backfill-latency", help="write call_latency.json into runs collected before it existed")
+    f.add_argument("--runs", type=Path, default=REPO / "runs")
+    f.add_argument("--jobs", type=Path, default=REPO / "jobs")
     b = sub.add_parser("build")
     b.add_argument("--runs", type=Path, default=REPO / "runs")
     b.add_argument("--heldout", type=Path, default=REPO / "HELDOUT.md")
@@ -384,6 +448,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.cmd == "collect":
         for path in collect(args.job_dir, args.config, args.runs, args.force, args.allow_error):
             print("collected", path)
+    elif args.cmd == "backfill-latency":
+        for path in backfill_latency(args.runs, args.jobs):
+            print("wrote call_latency.json in", path)
     else:
         args.out.write_text(build(args.runs, args.heldout, args.policy), encoding="utf-8")
         print("wrote", args.out)

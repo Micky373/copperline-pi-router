@@ -1,0 +1,7 @@
+{
+ "method": "assistant entry timestamp minus message.timestamp, from Pi's session file",
+ "source": "2026-12-12T14-50-37-318Z_01a26abc-0785-772f-a9b9-0c0bd7b0dc8d.jsonl",
+ "seconds": [
+  135.878
+ ]
+}

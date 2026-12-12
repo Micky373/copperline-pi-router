@@ -1,0 +1,293 @@
+"""Collect Harbor runs into runs/ and compute RESULTS.md from them. Nothing else produces a number.
+
+Two commands (run from the repo root):
+
+  python3 tools/make_results.py collect <harbor job folder> --config A|B|Best [--force]
+      Copies each trial's evidence into runs/<config>/<task id>/ and, when the run has a router
+      trace, writes the verifier's pass/fail into every record of that trace (the shim leaves it null).
+
+  python3 tools/make_results.py build [--out RESULTS.md]
+      Reads runs/<config>/<task id>/ for every held-out id (HELDOUT.md) and every config, and writes
+      one table. A cell with no run folder prints MISSING; the script never fills a gap with a guess.
+
+Costs are REFERENCE costs: tokens from each run's trajectory.json priced with policy/policy.yaml.
+Actual spend is $0 (free tiers). Every figure comes from the files in runs/.
+"""
+import argparse
+import json
+import re
+import shutil
+import statistics
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "plugin"))
+
+from router.estimator import Estimator          # noqa: E402
+from router.policy import load_policy           # noqa: E402
+
+CONFIGS = ("A", "B", "Best")
+EVIDENCE_FILES = (("result.json", "result.json"),
+                  ("agent/trajectory.json", "trajectory.json"),
+                  ("agent/trace.jsonl", "trace.jsonl"),
+                  ("verifier/reward.txt", "reward.txt"))
+
+
+# ---------------------------------------------------------------- helpers
+
+def heldout_ids(path: Path) -> List[str]:
+    """The ids listed in HELDOUT.md, one per numbered line, in order."""
+    ids = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^\s*\d+[.)]\s+([A-Za-z0-9_.\-]+)\s*$", line)
+        if match:
+            ids.append(match.group(1))
+    return ids
+
+
+def _ts(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def _seconds(start: Optional[str], end: Optional[str]) -> Optional[float]:
+    return (_ts(end) - _ts(start)).total_seconds() if start and end else None
+
+
+def tier_of(model_name: str, policy) -> str:
+    """Which tier answered. Fails loudly on a model that is not in the policy."""
+    for tier, spec in policy.models.items():
+        if model_name == spec.id or model_name.endswith("/" + spec.id):
+            return tier
+    raise ValueError(f"model {model_name!r} is not in the policy; cannot price it")
+
+
+# ---------------------------------------------------------------- collect
+
+def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False) -> List[Path]:
+    """Copy every trial of a Harbor job into runs/<config>/<task id>/. Returns the folders written."""
+    if config not in CONFIGS:
+        raise ValueError(f"config must be one of {CONFIGS}")
+    written = []
+    trials = sorted(p.parent for p in job_dir.glob("*/result.json"))
+    if not trials:
+        raise FileNotFoundError(f"no trial folders (with result.json) under {job_dir}")
+    for trial in trials:
+        result = json.loads((trial / "result.json").read_text(encoding="utf-8"))
+        task = result["task_id"]["name"]
+        dest = runs_dir / config / task
+        if dest.exists() and not force:
+            raise FileExistsError(f"{dest} exists; pass --force to replace it")
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        for src_rel, dst_name in EVIDENCE_FILES:
+            if (trial / src_rel).exists():
+                shutil.copyfile(trial / src_rel, dest / dst_name)
+        (dest / "SOURCE.txt").write_text(f"harbor job folder: {job_dir.name}\ntrial: {trial.name}\n",
+                                         encoding="utf-8")
+        merge_outcome(dest)
+        written.append(dest)
+    return written
+
+
+def merge_outcome(run_dir: Path) -> None:
+    """Write the verifier's result into every record of the run's trace (if it has one)."""
+    trace = run_dir / "trace.jsonl"
+    if not trace.exists():
+        return
+    summary = load_run(run_dir, policy=None)
+    outcome = {"resolved": summary["passed"], "reward": summary["reward"],
+               "source": "harbor verifier reward.txt / result.json"}
+    records = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for rec in records:
+        rec["outcome"] = outcome
+    trace.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in records), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- read one run
+
+def load_run(run_dir: Path, policy) -> Dict[str, Any]:
+    """Everything the results table needs from one collected run. `policy` may be None (no pricing)."""
+    result = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+    rewards = ((result.get("verifier_result") or {}).get("rewards")) or {}
+    reward = rewards.get("reward")
+    out: Dict[str, Any] = {
+        "task": result["task_id"]["name"],
+        "error": result.get("exception_info"),
+        "reward": reward,
+        "passed": bool(reward is not None and reward >= 1.0 and not result.get("exception_info")),
+        "agent_seconds": _seconds((result.get("agent_execution") or {}).get("started_at"),
+                                  (result.get("agent_execution") or {}).get("finished_at")),
+        "setup_seconds": _seconds((result.get("agent_setup") or {}).get("started_at"),
+                                  (result.get("agent_setup") or {}).get("finished_at")),
+        "total_seconds": _seconds(result.get("started_at"), result.get("finished_at")),
+        "harbor_cost_usd": (result.get("agent_result") or {}).get("cost_usd"),
+        "harbor_tokens": {k: (result.get("agent_result") or {}).get(k)
+                          for k in ("n_input_tokens", "n_cache_tokens", "n_output_tokens")},
+    }
+    traj_path = run_dir / "trajectory.json"
+    calls, gaps = [], []
+    if traj_path.exists():
+        steps = json.loads(traj_path.read_text(encoding="utf-8"))["steps"]
+        prev_ts = None
+        for step in steps:
+            ts = _ts(step["timestamp"]) if step.get("timestamp") else None
+            metrics = step.get("metrics") or {}
+            if step.get("source") == "agent" and metrics.get("prompt_tokens"):
+                calls.append({"model": step.get("model_name"),
+                              "prompt": metrics["prompt_tokens"],
+                              "cached": metrics.get("cached_tokens") or 0,
+                              "output": metrics.get("completion_tokens") or 0})
+                if ts and prev_ts:
+                    gaps.append((ts - prev_ts).total_seconds())
+            prev_ts = ts or prev_ts
+    out["calls"] = calls
+    out["n_calls"] = len(calls)
+    out["median_call_gap_seconds"] = statistics.median(gaps) if gaps else None
+    out["trace_decisions"] = None
+    out["switches"] = None
+    trace = run_dir / "trace.jsonl"
+    if trace.exists():
+        records = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines() if line.strip()]
+        out["trace_decisions"] = len(records)
+        out["switches"] = sum(1 for r in records if r["decision"]["switched"])
+    if policy is not None:
+        est = Estimator(policy)
+        unc = cac = outp = 0.0
+        prompt_total = cached_total = 0
+        for call in calls:
+            tier = tier_of(call["model"], policy)
+            uncached = call["prompt"] - call["cached"]
+            m = policy.models[tier]
+            unc += uncached * m.input / 1e6
+            cac += call["cached"] * m.cached_input / 1e6
+            outp += call["output"] * m.output / 1e6
+            prompt_total += call["prompt"]
+            cached_total += call["cached"]
+        out.update(cost_uncached=unc, cost_cached=cac, cost_output=outp, cost_total=unc + cac + outp,
+                   cache_hit_rate=(cached_total / prompt_total) if prompt_total else None)
+    return out
+
+
+# ---------------------------------------------------------------- build RESULTS.md
+
+def _money(x: Optional[float]) -> str:
+    return "n/a" if x is None else f"${x:.4f}"
+
+
+def _num(x: Optional[float], digits: int = 1) -> str:
+    return "n/a" if x is None else f"{x:.{digits}f}"
+
+
+def cell(run: Optional[Dict[str, Any]]) -> str:
+    if run is None:
+        return "MISSING"
+    if run["error"]:
+        return "ERROR (not counted as passed)"
+    return f"{'PASS' if run['passed'] else 'FAIL'} {_money(run.get('cost_total'))}"
+
+
+def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
+    policy = load_policy(str(policy_path))
+    ids = heldout_ids(heldout)
+    if not ids:
+        raise ValueError(f"no ids found in {heldout}")
+    grid: Dict[str, Dict[str, Optional[Dict[str, Any]]]] = {c: {} for c in CONFIGS}
+    for config in CONFIGS:
+        for task in ids:
+            d = runs_dir / config / task
+            grid[config][task] = load_run(d, policy) if (d / "result.json").exists() else None
+
+    lines = ["# RESULTS", "",
+             "Generated by `tools/make_results.py build` from the run folders in `runs/`. Do not edit by hand.",
+             "A cell that says MISSING has no run folder behind it. Costs are **reference costs**: each run's",
+             "tokens priced at the published prices in `policy/policy.yaml`. Actual spend was $0 (free tiers).",
+             "Config A is pinned to the strong model, B to the cheap model, Best is Pi with the plugin.", "",
+             "## Per task: result and reference cost", "",
+             "| Held-out id | A | B | Best |", "|---|---|---|---|"]
+    for task in ids:
+        lines.append(f"| {task} | " + " | ".join(cell(grid[c][task]) for c in CONFIGS) + " |")
+
+    lines += ["", "## Per configuration", "",
+              "| Figure | A | B | Best |", "|---|---|---|---|"]
+
+    def row(label: str, fn) -> None:
+        lines.append(f"| {label} | " + " | ".join(fn([r for r in grid[c].values() if r]) for c in CONFIGS) + " |")
+
+    def passed_of(runs): return f"{sum(r['passed'] for r in runs)} of {len(ids)} ({len(runs)} runs found)"
+
+    def per_pass(runs):
+        n = sum(r["passed"] for r in runs)
+        total = sum(r["cost_total"] for r in runs)
+        return _money(total / n) if n else f"n/a (0 passed; total {_money(total)})"
+
+    def split(key):
+        return lambda runs: _money(sum(r[key] for r in runs)) if runs else "n/a"
+
+    def hit(runs):
+        p = sum(c["prompt"] for r in runs for c in r["calls"])
+        k = sum(c["cached"] for r in runs for c in r["calls"])
+        return f"{100 * k / p:.1f}%" if p else "n/a"
+
+    def med(key):
+        def fn(runs):
+            vals = [r[key] for r in runs if r[key] is not None]
+            return _num(statistics.median(vals)) if vals else "n/a"
+        return fn
+
+    def gap(runs):
+        vals = [r["median_call_gap_seconds"] for r in runs if r["median_call_gap_seconds"] is not None]
+        return _num(statistics.median(vals), 2) if vals else "n/a"
+
+    def switches(runs):
+        vals = [r["switches"] for r in runs if r["switches"] is not None]
+        return str(sum(vals)) if vals else "- (no router)"
+
+    row("Tasks passed", passed_of)
+    row("Reference cost per passed task", per_pass)
+    row("Reference cost, uncached input (all runs)", split("cost_uncached"))
+    row("Reference cost, cached input (all runs)", split("cost_cached"))
+    row("Reference cost, output (all runs)", split("cost_output"))
+    row("Cache hit rate (cached / prompt tokens)", hit)
+    row("Median seconds between model calls (includes tool time)", gap)
+    row("Median agent seconds per task (excludes setup)", med("agent_seconds"))
+    row("Median setup seconds per task", med("setup_seconds"))
+    row("Switches (from traces)", switches)
+
+    lines += ["", "## How these were computed", "",
+              "- Passed means the Harbor verifier gave reward 1.0 and the trial had no exception.",
+              "- Tokens come from each run's `trajectory.json` (one entry per model call); the model that",
+              "  answered each call is priced at its own tier's price.",
+              "- Seconds between calls are gaps between step timestamps, so they include tool execution time.",
+              "- Single run per task and configuration; see KNOWN_GAPS.md.", ""]
+    return "\n".join(lines)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("collect")
+    c.add_argument("job_dir", type=Path)
+    c.add_argument("--config", required=True, choices=CONFIGS)
+    c.add_argument("--force", action="store_true")
+    c.add_argument("--runs", type=Path, default=REPO / "runs")
+    b = sub.add_parser("build")
+    b.add_argument("--runs", type=Path, default=REPO / "runs")
+    b.add_argument("--heldout", type=Path, default=REPO / "HELDOUT.md")
+    b.add_argument("--policy", type=Path, default=REPO / "policy" / "policy.yaml")
+    b.add_argument("--out", type=Path, default=REPO / "RESULTS.md")
+    args = ap.parse_args(argv)
+    if args.cmd == "collect":
+        for path in collect(args.job_dir, args.config, args.runs, args.force):
+            print("collected", path)
+    else:
+        args.out.write_text(build(args.runs, args.heldout, args.policy), encoding="utf-8")
+        print("wrote", args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

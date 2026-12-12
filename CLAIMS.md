@@ -11,7 +11,7 @@ Files: `evidence/smoke/trajectory.json`, `evidence/smoke/trial_result.json`, `ev
 | # | Claim | Evidence |
 |---|-------|----------|
 | C1 | The run finished with no exception and a reward of 0.0. It is a failed attempt, not a harness error. | `evidence/smoke/job_result.json`, `evidence/smoke/reward.txt` |
-| C2 | The session made 17 model calls. | `evidence/smoke/trajectory.json` (one step per call) |
+| C2 | The session has 17 agent steps; 16 of them report token usage (the last is an empty closing step). Per-call figures in this repo use the 16. | `evidence/smoke/trajectory.json` |
 | C3 | Pi's first request was about 1,410 tokens, not the roughly 33K the tutor guide suggests. The prompt grew to 16,602 tokens by call 17. | `evidence/smoke/trajectory.json`, per-step metrics |
 | C4 | Total prompt tokens were 154,186, of which 106,488 were served from cache (about 69%). Output was 1,999 tokens (1,492 of them reasoning). | `evidence/smoke/trial_result.json` |
 | C5 | Harbor reported a cost of $0.02250154. The estimator's formula `(prompt - cached) x 0.30 + cached x 0.03 + output x 2.50` (per million) gives the same figure, so the formula and the reading of Pi's usage fields are right. | `evidence/smoke/trial_result.json`, `evidence/prices.md` |

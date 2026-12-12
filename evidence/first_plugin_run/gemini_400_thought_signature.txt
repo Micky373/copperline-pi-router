@@ -1,0 +1,4 @@
+Error returned by Google on the last call of the first plugin run (after the router switched from Nemotron back to Gemini).
+Source: jobs/2026-12-12__11-32-07 agent/pi.txt, first errorMessage.
+
+{"error":{"message":"{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:bash` , position 14. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n","code":400,"status":"Bad Request"}}

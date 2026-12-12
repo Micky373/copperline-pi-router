@@ -22,6 +22,7 @@
  */
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -80,14 +81,18 @@ export default function (pi: ExtensionAPI) {
   let seen = 0;                       // messages already turned into facts
   let routedAt = 0;                   // when the current call was routed (for latency)
 
+  // Settings come from environment variables, else from the JSON file the Harbor adapter writes.
+  const configFile = process.env.ROUTER_CONFIG_FILE ?? "/tmp/copperline/config.json";
+  const fileConfig: Record<string, string> = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
+
   function init(): Promise<boolean> {
     ready ??= python.send({
       op: "init",
-      policy_path: process.env.ROUTER_POLICY ?? path.resolve(PLUGIN_DIR, "..", "policy", "policy.yaml"),
-      trace_path: process.env.ROUTER_TRACE ?? path.resolve(process.cwd(), "traces", "trace.jsonl"),
-      task_id: process.env.ROUTER_TASK_ID ?? "unknown-task",
-      config: process.env.ROUTER_CONFIG ?? "best",
-      engine: process.env.ROUTER_ENGINE ?? "rules",
+      policy_path: process.env.ROUTER_POLICY ?? fileConfig.policy_path ?? path.resolve(PLUGIN_DIR, "..", "policy", "policy.yaml"),
+      trace_path: process.env.ROUTER_TRACE ?? fileConfig.trace_path ?? path.resolve(process.cwd(), "traces", "trace.jsonl"),
+      task_id: process.env.ROUTER_TASK_ID ?? fileConfig.task_id ?? "unknown-task",
+      config: process.env.ROUTER_CONFIG ?? fileConfig.config ?? "best",
+      engine: process.env.ROUTER_ENGINE ?? fileConfig.engine ?? "rules",
     }).then((r) => {
       if (r.error) { console.error("[router] init failed:", r.error); return false; }
       models = r.models;

@@ -9,26 +9,26 @@ Config A is pinned to the strong model, B to the cheap model, Best is Pi with th
 
 | Held-out id | A | B | Best |
 |---|---|---|---|
-| nesquena__hermes-webui-330_interface | FAIL $0.0482 (ended on API error) | FAIL $0.0329 | MISSING |
-| pyinfra-dev__pyinfra-1679_interface | MISSING | FAIL $0.0102 | MISSING |
-| copier-org__copier-2646 | MISSING | FAIL $0.0077 | MISSING |
-| olofk__fusesoc-776_interface | MISSING | MISSING | MISSING |
-| sigma67__ytmusicapi-909_interface | MISSING | MISSING | MISSING |
+| nesquena__hermes-webui-330_interface | FAIL $0.4047 | FAIL $0.0810 | MISSING |
+| pyinfra-dev__pyinfra-1679_interface | PASS $0.1007 | FAIL $0.0277 | MISSING |
+| copier-org__copier-2646 | PASS $0.1125 | FAIL $0.0329 | MISSING |
+| olofk__fusesoc-776_interface | PASS $0.1637 | PASS $0.0339 | MISSING |
+| sigma67__ytmusicapi-909_interface | FAIL $0.1517 | FAIL $0.1275 | MISSING |
 
 ## Per configuration
 
 | Figure | A | B | Best |
 |---|---|---|---|
-| Tasks passed | 0 of 5 (1 runs found) | 0 of 5 (3 runs found) | 0 of 5 (0 runs found) |
-| Runs whose last model call ended on an API error | 1 | 0 | 0 |
-| Reference cost per passed task | n/a (0 passed; total $0.0482) | n/a (0 passed; total $0.0508) | n/a (0 passed; total $0.0000) |
-| Reference cost, uncached input (all runs) | $0.0288 | $0.0087 | n/a |
-| Reference cost, cached input (all runs) | $0.0079 | $0.0375 | n/a |
-| Reference cost, output (all runs) | $0.0115 | $0.0046 | n/a |
-| Cache hit rate (cached / prompt tokens) | 73.4% | 89.6% | n/a |
-| Median seconds between model calls (includes tool time) | 2.05 | 4.19 | n/a |
-| Median agent seconds per task (excludes setup) | 99.0 | 165.9 | n/a |
-| Median setup seconds per task | 164.1 | 177.7 | n/a |
+| Tasks passed | 3 of 5 (5 runs found) | 1 of 5 (5 runs found) | 0 of 5 (0 runs found) |
+| Runs whose last model call ended on an API error | 0 | 0 | 0 |
+| Reference cost per passed task | $0.3111 | $0.3029 | n/a (0 passed; total $0.0000) |
+| Reference cost, uncached input (all runs) | $0.4642 | $0.0391 | n/a |
+| Reference cost, cached input (all runs) | $0.2318 | $0.2503 | n/a |
+| Reference cost, output (all runs) | $0.2372 | $0.0135 | n/a |
+| Cache hit rate (cached / prompt tokens) | 83.3% | 92.8% | n/a |
+| Median seconds between model calls (includes tool time) | 4.08 | 3.34 | n/a |
+| Median agent seconds per task (excludes setup) | 607.8 | 288.8 | n/a |
+| Median setup seconds per task | 212.2 | 197.5 | n/a |
 | Switches (from traces) | - (no router) | - (no router) | - (no router) |
 
 ## Where Best did worse than A

@@ -1,0 +1,2 @@
+harbor job folder: B__pyinfra-dev__pyinfra-1679_interface__134111
+trial: pyinfra-dev__pyinfra-1679_interf__rNGqSRM

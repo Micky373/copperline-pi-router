@@ -5,7 +5,8 @@
 #   ENV_FILE=../pi_router/.env tools/run_config.sh A            # all five held-out ids
 #   ENV_FILE=../pi_router/.env tools/run_config.sh B copier-org__copier-2646
 #
-# A and B use Harbor's built-in `pi` agent pinned to one model; Best uses the plugin adapter.
+# All three configs run through the adapter (same Pi retry settings). A and B pin one model with the plugin
+# switched off (router_enabled=false); Best loads the plugin.
 # Retries: -r 1 (one retry after an exception, mostly network flakiness during the container install).
 # Every retry is visible in the job folder and is disclosed in KNOWN_GAPS.md.
 set -uo pipefail
@@ -21,13 +22,18 @@ if [ "$#" -gt 0 ]; then IDS=("$@"); else
 fi
 [ "${#IDS[@]}" -gt 0 ] || { echo "no task ids found"; exit 1; }
 
+ADAPTER=harbor_adapter.copperline_pi:CopperlinePi   # all three configs use it, so retry settings match
 COMMON=(--skip-credential-checks --ak version=1.9.1 --ak max_turns=25
         --agent-setup-timeout-multiplier 3 -n 1 -r 1 -o jobs)
 case "$CONFIG" in
-  A)    CMD=(harbor run -a pi -m google/gemini-3.5-flash-lite "${COMMON[@]}" --ae GEMINI_API_KEY="$GEMINI_API_KEY") ;;
-  B)    CMD=(harbor run -a pi -m nvidia/nemotron-3.5-lightning-30b-a3b "${COMMON[@]}" --ae NVIDIA_API_KEY="$NVIDIA_API_KEY") ;;
+  A)    export PYTHONPATH=.
+        CMD=(harbor run -a "$ADAPTER" -m google/gemini-3.5-flash-lite "${COMMON[@]}" --ak router_enabled=false
+             --ae GEMINI_API_KEY="$GEMINI_API_KEY") ;;
+  B)    export PYTHONPATH=.
+        CMD=(harbor run -a "$ADAPTER" -m nvidia/nemotron-3.5-lightning-30b-a3b "${COMMON[@]}" --ak router_enabled=false
+             --ae NVIDIA_API_KEY="$NVIDIA_API_KEY") ;;
   Best) export PYTHONPATH=.
-        CMD=(harbor run -a harbor_adapter.copperline_pi:CopperlinePi -m copperline/router "${COMMON[@]}"
+        CMD=(harbor run -a "$ADAPTER" -m copperline/router "${COMMON[@]}"
              --ak router_config=best --ae GEMINI_API_KEY="$GEMINI_API_KEY" --ae NVIDIA_API_KEY="$NVIDIA_API_KEY") ;;
   *)    echo "config must be A, B or Best"; exit 1 ;;
 esac

@@ -21,7 +21,7 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import Field
 
-from harbor.agents.installed.pi import Pi, PiOptions
+from harbor.agents.installed.pi import Pi, PiOptions, _REMOTE_PI_CONFIG_DIR
 
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = PurePosixPath("/tmp/copperline")
@@ -33,6 +33,13 @@ class CopperlineOptions(PiOptions):
     """Harbor rejects unknown --ak keys, so our two settings are declared here (OURS)."""
     router_config: str = Field(default="best", description="Config name written into every trace record.")
     router_engine: str = Field(default="rules", description="Decision engine: rules.")
+    router_enabled: bool = Field(default=True, description="False: pinned model, no plugin (configs A and B).")
+
+
+# Pi's default is 3 retries starting at 2 s, which gives up after about 14 s. Gemini's free tier allows
+# 15 requests a minute and asks callers to wait about 37 s, so with the default a run ends on a 429 error
+# around call 16. All three configs get these same settings, so rate limiting does not decide the comparison.
+PI_RETRY_SETTINGS = {"retry": {"enabled": True, "maxRetries": 8, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}
 
 
 class CopperlinePi(Pi):
@@ -42,6 +49,12 @@ class CopperlinePi(Pi):
 
     async def install(self, environment) -> None:
         await super().install(environment)       # Harbor's own Node + Pi install, unchanged
+        await self._ensure_config_dir(environment)
+        await self._upload_config_text(          # same retry settings for A, B and Best
+            environment, content=json.dumps(PI_RETRY_SETTINGS, indent=2) + "\n",
+            remote_path=(_REMOTE_PI_CONFIG_DIR / "settings.json").as_posix(), filename="settings.json")
+        if not self.options.router_enabled:      # configs A and B: pinned model, no plugin
+            return
         await self.exec_as_agent(environment, command=f"mkdir -p {REMOTE}/plugin")
         for local, remote in (("plugin/router", REMOTE / "plugin" / "router"),
                               ("plugin/shim", REMOTE / "plugin" / "shim"),
@@ -69,4 +82,6 @@ class CopperlinePi(Pi):
 
     def build_cli_flags(self) -> str:
         base = super().build_cli_flags()
+        if not self.options.router_enabled:
+            return base
         return (base + " " if base else "") + "--extension " + shlex.quote(SHIM_REMOTE.as_posix())

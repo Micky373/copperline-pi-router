@@ -268,6 +268,12 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
     def split(key):
         return lambda runs: _money(sum(r[key] for r in runs)) if runs else "n/a"
 
+    def split_per_pass(key):
+        def fn(runs):
+            n = sum(r["passed"] for r in runs)
+            return _money(sum(r[key] for r in runs) / n) if n else "n/a (0 passed)"
+        return fn
+
     def hit(runs):
         p = sum(c["prompt"] for r in runs for c in r["calls"])
         k = sum(c["cached"] for r in runs for c in r["calls"])
@@ -290,6 +296,9 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
     row("Tasks passed", passed_of)
     row("Runs whose last model call ended on an API error", lambda runs: str(sum(bool(r["ended_on_error"]) for r in runs)))
     row("Reference cost per passed task", per_pass)
+    row("Reference cost per passed task: uncached input", split_per_pass("cost_uncached"))
+    row("Reference cost per passed task: cached input", split_per_pass("cost_cached"))
+    row("Reference cost per passed task: output", split_per_pass("cost_output"))
     row("Reference cost, uncached input (all runs)", split("cost_uncached"))
     row("Reference cost, cached input (all runs)", split("cost_cached"))
     row("Reference cost, output (all runs)", split("cost_output"))
@@ -349,7 +358,10 @@ def build(runs_dir: Path, heldout: Path, policy_path: Path) -> str:
               "- Tokens come from each run's `trajectory.json` (one entry per model call). For a routed run Harbor",
               "  cannot say which model answered, so the router's `trace.jsonl` supplies the tier of each call.",
               "  Each call is priced at its own tier's price.",
-              "- Seconds between calls are gaps between step timestamps, so they include tool execution time.",
+              "- Reference cost per passed task = the total reference cost of all five runs of that configuration (failed",
+              "  tasks included) divided by the number of tasks it passed; the uncached, cached and output rows split that figure.",
+              "- Seconds between calls are gaps between step timestamps, so they include tool execution time. Per-call latency",
+              "  is logged only by the router trace (Best); Pi's own event timestamps do not give a call's duration.",
               "- Single run per task and configuration; see KNOWN_GAPS.md.", ""]
     return "\n".join(lines)
 

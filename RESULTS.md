@@ -22,6 +22,9 @@ Config A is pinned to the strong model, B to the cheap model, Best is Pi with th
 | Tasks passed | 3 of 5 (5 runs found) | 1 of 5 (5 runs found) | 3 of 5 (5 runs found) |
 | Runs whose last model call ended on an API error | 0 | 0 | 2 |
 | Reference cost per passed task | $0.3111 | $0.3029 | $0.1653 |
+| Reference cost per passed task: uncached input | $0.1547 | $0.0391 | $0.0640 |
+| Reference cost per passed task: cached input | $0.0773 | $0.2503 | $0.0505 |
+| Reference cost per passed task: output | $0.0791 | $0.0135 | $0.0509 |
 | Reference cost, uncached input (all runs) | $0.4642 | $0.0391 | $0.1919 |
 | Reference cost, cached input (all runs) | $0.2318 | $0.2503 | $0.1514 |
 | Reference cost, output (all runs) | $0.2372 | $0.0135 | $0.1526 |
@@ -49,5 +52,8 @@ On the 3 task(s) that both A and Best passed (pyinfra-dev__pyinfra-1679_interfac
 - Tokens come from each run's `trajectory.json` (one entry per model call). For a routed run Harbor
   cannot say which model answered, so the router's `trace.jsonl` supplies the tier of each call.
   Each call is priced at its own tier's price.
-- Seconds between calls are gaps between step timestamps, so they include tool execution time.
+- Reference cost per passed task = the total reference cost of all five runs of that configuration (failed
+  tasks included) divided by the number of tasks it passed; the uncached, cached and output rows split that figure.
+- Seconds between calls are gaps between step timestamps, so they include tool execution time. Per-call latency
+  is logged only by the router trace (Best); Pi's own event timestamps do not give a call's duration.
 - Single run per task and configuration; see KNOWN_GAPS.md.

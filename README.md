@@ -42,25 +42,20 @@ Both run on free tiers, so actual spend is $0; costs in this repo are reference 
 
 ## Install
 
-1. **Docker.** Install Docker Engine and make sure your user can run `docker ps` without sudo.
-2. **Harbor 0.28.0.**
-   ```bash
-   uv tool install harbor==0.28.0
-   harbor --version
-   ```
-3. **Python tools** (policy loader and tests need PyYAML):
-   ```bash
-   python3 -m pip install pyyaml      # or: sudo apt install python3-yaml
-   ```
-4. **Optional, type-check the shim** (never needed to run it):
-   ```bash
-   cd plugin && npm install --ignore-scripts && npm run typecheck
-   ```
-5. **Keys.** Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY` and `NVIDIA_API_KEY`. `.env` is git-ignored. Never commit it.
+**Prerequisites** (once): Docker Engine usable without sudo (`docker ps`), Harbor 0.28.0 (`uv tool install harbor==0.28.0`), Node 22 or newer, and PyYAML (`python3 -m pip install pyyaml`). Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY` and `NVIDIA_API_KEY`; `.env` is git-ignored, never commit it.
 
-Check the tests pass before any run:
+**One command to install the plugin into the pinned Pi:**
 ```bash
-cd plugin && python3 -m unittest discover -s tests
+tools/install_plugin.sh            # installs Pi 1.9.1 and the plugin into ~/.copperline
+```
+It installs Pi 1.9.1 from npm (scripts disabled), checks that `pi --version` says 1.9.1, copies the router, shim and policy next to it, and writes `~/.copperline/bin/pi-routed`, which is `pi` with the plugin loaded. Checked here: `pi-routed --version` prints `1.9.1` and `pi-routed --list-models` lists the virtual model `copperline/router`.
+
+> **Safety:** Pi has no permission prompts and can change anything your user can. Use `pi-routed` only in a sandbox. The benchmark never runs Pi on the host: Harbor runs it in a container, where `harbor_adapter/copperline_pi.py` does the same three steps (install Pi 1.9.1, copy the plugin, load it with `--extension`).
+
+Check the code before any run:
+```bash
+cd plugin && python3 -m unittest discover -s tests       # Python tests
+cd plugin && npm install --ignore-scripts && npm run typecheck && node --test tests/sign_unsigned.test.ts    # shim (optional)
 ```
 
 ## Run

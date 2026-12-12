@@ -27,6 +27,9 @@ Nothing else can run (rule F2). Prices were checked on 2026-12-11. In practice b
 | N2 | A move that was not forced is held if the last switch was fewer than five calls ago. |
 | N1 | A move down is held if switching would cost more than staying on the very next call. A switch is priced first, because a new model cannot reuse the old model's cached conversation. |
 | F1 | Work under `payments/` or `auth/` must always run on the strong model. This is checked last, after every rule above, so nothing, including the router's suggestion and the cost ceiling, can lower it. |
+| S1 | Second level, sub-tasks: when the agent hands a self-contained job to a sub-task, it starts on the cheap model by default. The sub-task sees only the written spec (a fresh context, so nothing is cached and it is priced cold). |
+| S2 | A sub-task spec longer than 2,000 tokens is refused; the agent must write a shorter one. |
+| F1 (sub-tasks) | A spec that names a file under `payments/` or `auth/` runs on the strong model, by the same floor as above. |
 | L1 | The target is 20 seconds or less per model call. It is reported in the receipt, not enforced. |
 | Sub-tasks | A sub-task, handed to a fresh context with a written brief, starts on the cheap model. |
 

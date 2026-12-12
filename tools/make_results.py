@@ -4,7 +4,8 @@ Two commands (run from the repo root):
 
   python3 tools/make_results.py collect <harbor job folder> --config A|B|Best [--force]
       Copies each trial's evidence (a trial that ended with an exception is refused unless --allow-error) into runs/<config>/<task id>/ and, when the run has a router
-      trace, writes the verifier's pass/fail into every record of that trace (the shim leaves it null).
+      trace, writes the verifier's pass/fail into every record of that trace (the shim leaves it null) and copies
+      it to traces/<config>__<task id>.jsonl.
 
   python3 tools/make_results.py build [--out RESULTS.md]
       Reads runs/<config>/<task id>/ for every held-out id (HELDOUT.md) and every config, and writes
@@ -66,7 +67,8 @@ def tier_of(model_name: str, policy) -> str:
 
 # ---------------------------------------------------------------- collect
 
-def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, allow_error: bool = False) -> List[Path]:
+def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, allow_error: bool = False,
+            traces_dir: Optional[Path] = None) -> List[Path]:
     """Copy every trial of a Harbor job into runs/<config>/<task id>/. Returns the folders written."""
     if config not in CONFIGS:
         raise ValueError(f"config must be one of {CONFIGS}")
@@ -92,6 +94,10 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, all
         (dest / "SOURCE.txt").write_text(f"harbor job folder: {job_dir.name}\ntrial: {trial.name}\n",
                                          encoding="utf-8")
         merge_outcome(dest)
+        if (dest / "trace.jsonl").exists():       # the required traces/ folder: one JSONL file per run, outcome merged
+            target = (traces_dir if traces_dir is not None else runs_dir.parent / "traces") / f"{config}__{task}.jsonl"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(dest / "trace.jsonl", target)
         written.append(dest)
     return written
 

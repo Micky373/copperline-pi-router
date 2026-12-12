@@ -166,6 +166,9 @@ class CollectTests(unittest.TestCase):
             self.assertTrue((dest / "trajectory.json").exists())
             records = [json.loads(l) for l in (dest / "trace.jsonl").read_text().splitlines()]
             self.assertTrue(all(r["outcome"]["resolved"] is True for r in records))
+            copy = Path(tmp) / "traces" / "Best__copier-org__copier-2646.jsonl"
+            self.assertTrue(copy.exists(), "the trace is also copied to traces/")
+            self.assertTrue(all(json.loads(l)["outcome"]["resolved"] is True for l in copy.read_text().splitlines()))
             with self.assertRaises(FileExistsError):
                 mr.collect(job, "Best", runs)
             mr.collect(job, "Best", runs, force=True)

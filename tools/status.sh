@@ -10,9 +10,10 @@ for JOB in $(ls -dt jobs/*/ 2>/dev/null | head -4); do
   if [ -f "${JOB}result.json" ] && finished "${JOB}result.json"; then
     [ "$shown" -gt 0 ] && continue          # only show one finished job, the newest
     phase="FINISHED"; [ -f "${TRIAL}verifier/reward.txt" ] && phase="FINISHED, reward $(cat "${TRIAL}verifier/reward.txt")"
-  elif [ -z "$TRIAL" ] || [ ! -f "${TRIAL}trial.log" ]; then phase="starting"
-  elif ! grep -q "pi.txt" "${TRIAL}trial.log"; then phase="INSTALLING Node and Pi (normally 5 to 9 min)"
-  else phase="AGENT RUNNING or being graded"; fi
+  elif [ -z "$TRIAL" ] || [ ! -f "${TRIAL}trial.log" ]; then phase="BUILDING the task image (first time for a task: 3 to 8 min)"
+  elif grep -q "pi.txt" "${TRIAL}trial.log"; then phase="AGENT RUNNING or being graded"
+  elif grep -q "nvm-sh/nvm" "${TRIAL}trial.log"; then phase="INSTALLING Node and Pi in the container (5 to 9 min)"
+  else phase="BUILDING the task image / starting the container"; fi
   printf "%-62s %3dm %02ds  %s\n" "$NAME" $((E/60)) $((E%60)) "$phase"
   shown=$((shown+1))
 done

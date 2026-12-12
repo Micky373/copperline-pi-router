@@ -15,6 +15,7 @@ Run a task with the plugin (from the repo root so Harbor can import this module)
 The trace is written inside the container to /logs/agent/trace.jsonl, which Harbor copies to
 jobs/<job>/<trial>/agent/trace.jsonl.
 """
+import asyncio
 import json
 import shlex
 from pathlib import Path, PurePosixPath
@@ -47,8 +48,28 @@ class CopperlinePi(Pi):
 
     # ---- OURS: put the plugin in the container and write its settings ----
 
+    INSTALL_ATTEMPTS = 4
+
+    async def _install_with_retries(self, environment) -> None:
+        """Harbor's own Node + Pi install, unchanged, tried again when the network resets the download.
+
+        Harbor does not retry an install failure (its default retry policy skips agent errors), and on this
+        connection `git clone` of nvm inside the container is reset about one run in three. Only the install
+        is retried here; a failure while the agent works is never retried.
+        """
+        for attempt in range(1, self.INSTALL_ATTEMPTS + 1):
+            try:
+                await super().install(environment)
+                return
+            except Exception as exc:
+                self.logger.warning("install attempt %d/%d failed: %s", attempt, self.INSTALL_ATTEMPTS, str(exc)[:200])
+                if attempt == self.INSTALL_ATTEMPTS:
+                    raise
+                await self.exec_as_agent(environment, command='rm -rf "$HOME/.nvm"')   # a partial clone breaks the next try
+                await asyncio.sleep(5 * attempt)
+
     async def install(self, environment) -> None:
-        await super().install(environment)       # Harbor's own Node + Pi install, unchanged
+        await self._install_with_retries(environment)
         await self._ensure_config_dir(environment)
         await self._upload_config_text(          # same retry settings for A, B and Best
             environment, content=json.dumps(PI_RETRY_SETTINGS, indent=2) + "\n",

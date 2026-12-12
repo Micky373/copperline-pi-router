@@ -3,7 +3,7 @@
 Two commands (run from the repo root):
 
   python3 tools/make_results.py collect <harbor job folder> --config A|B|Best [--force]
-      Copies each trial's evidence into runs/<config>/<task id>/ and, when the run has a router
+      Copies each trial's evidence (a trial that ended with an exception is refused unless --allow-error) into runs/<config>/<task id>/ and, when the run has a router
       trace, writes the verifier's pass/fail into every record of that trace (the shim leaves it null).
 
   python3 tools/make_results.py build [--out RESULTS.md]
@@ -66,7 +66,7 @@ def tier_of(model_name: str, policy) -> str:
 
 # ---------------------------------------------------------------- collect
 
-def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False) -> List[Path]:
+def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False, allow_error: bool = False) -> List[Path]:
     """Copy every trial of a Harbor job into runs/<config>/<task id>/. Returns the folders written."""
     if config not in CONFIGS:
         raise ValueError(f"config must be one of {CONFIGS}")
@@ -77,6 +77,9 @@ def collect(job_dir: Path, config: str, runs_dir: Path, force: bool = False) -> 
     for trial in trials:
         result = json.loads((trial / "result.json").read_text(encoding="utf-8"))
         task = result["task_id"]["name"]
+        if result.get("exception_info") and not allow_error:
+            raise RuntimeError("trial %s ended with %s; not collected (pass --allow-error to keep an errored trial)"
+                               % (trial.name, result["exception_info"].get("exception_type")))
         dest = runs_dir / config / task
         if dest.exists() and not force:
             raise FileExistsError(f"{dest} exists; pass --force to replace it")
@@ -281,6 +284,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     c.add_argument("job_dir", type=Path)
     c.add_argument("--config", required=True, choices=CONFIGS)
     c.add_argument("--force", action="store_true")
+    c.add_argument("--allow-error", action="store_true", help="also collect a trial that ended with an exception")
     c.add_argument("--runs", type=Path, default=REPO / "runs")
     b = sub.add_parser("build")
     b.add_argument("--runs", type=Path, default=REPO / "runs")
@@ -289,7 +293,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     b.add_argument("--out", type=Path, default=REPO / "RESULTS.md")
     args = ap.parse_args(argv)
     if args.cmd == "collect":
-        for path in collect(args.job_dir, args.config, args.runs, args.force):
+        for path in collect(args.job_dir, args.config, args.runs, args.force, args.allow_error):
             print("collected", path)
     else:
         args.out.write_text(build(args.runs, args.heldout, args.policy), encoding="utf-8")

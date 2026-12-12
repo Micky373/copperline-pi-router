@@ -20,6 +20,7 @@ import sys
 from typing import Any, Dict, Optional
 
 from .decide import decide
+from .engines.llm import LLMEngine
 from .engines.rules import RulesEngine
 from .estimator import Estimator
 from .policy import load_policy
@@ -29,7 +30,7 @@ from .subtask import plan_subtask
 from .trace import TraceWriter, Usage, read_trace
 from .types import Engine, EngineInput
 
-ENGINES = {"rules": RulesEngine}
+ENGINES = {"rules": RulesEngine, "llm": LLMEngine}
 
 
 class RouterServer:

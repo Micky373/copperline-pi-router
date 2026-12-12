@@ -128,6 +128,17 @@ class CollectTests(unittest.TestCase):
                 mr.collect(job, "Best", runs)
             mr.collect(job, "Best", runs, force=True)
 
+    def test_an_errored_trial_is_refused_unless_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp) / "job"
+            write_run(job / "trial1", "copier-org__copier-2646", None, error={"exception_type": "NonZeroAgentExitCodeError"})
+            runs = Path(tmp) / "runs"
+            with self.assertRaises(RuntimeError):
+                mr.collect(job, "A", runs)
+            self.assertFalse((runs / "A").exists())
+            mr.collect(job, "A", runs, allow_error=True)
+            self.assertTrue((runs / "A" / "copier-org__copier-2646" / "result.json").exists())
+
     def test_bad_config_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):

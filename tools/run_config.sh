@@ -7,8 +7,8 @@
 #
 # All three configs run through the adapter (same Pi retry settings). A and B pin one model with the plugin
 # switched off (router_enabled=false); Best loads the plugin.
-# Retries: -r 1 (one retry after an exception, mostly network flakiness during the container install).
-# Every retry is visible in the job folder and is disclosed in KNOWN_GAPS.md.
+# Retries: none by Harbor (-r 1 would not retry install errors). The adapter retries only the container install itself.
+# Every install retry is logged in the trial log and disclosed in KNOWN_GAPS.md.
 set -uo pipefail
 
 CONFIG="${1:?usage: run_config.sh A|B|Best [task id ...]}"; shift
@@ -24,7 +24,7 @@ fi
 
 ADAPTER=harbor_adapter.copperline_pi:CopperlinePi   # all three configs use it, so retry settings match
 COMMON=(--skip-credential-checks --ak version=1.9.1 --ak max_turns=25
-        --agent-setup-timeout-multiplier 3 -n 1 -r 1 -o jobs)
+        --agent-setup-timeout-multiplier 3 -n 1 -r 0 -o jobs)
 case "$CONFIG" in
   A)    export PYTHONPATH=.
         CMD=(harbor run -a "$ADAPTER" -m google/gemini-3.5-flash-lite "${COMMON[@]}" --ak router_enabled=false
